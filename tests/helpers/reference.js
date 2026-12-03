@@ -1,6 +1,6 @@
 // The reference JSON written by tools/oracle/examples.py from find-gamma's code, one file per example. It is made on
-// the development machine and kept there (tests/reference/ is in no repository): in a copy without it, the tests that
-// compare with it are skipped, each saying so (needsReference: a test's options), and one test here says it once.
+// the development machine and is not part of the public repository: in a copy without it, the tests that compare with
+// it are skipped, each saying so (needsReference: a test's options), and one test here says it once.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 

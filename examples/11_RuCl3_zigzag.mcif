@@ -1,0 +1,92 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_RuCl3_zigzag
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'alpha-RuCl3: zigzag order'
+_chemical_formula_sum 'Cl3 Ru'
+_exptl_crystal_magnetic_properties_details
+;
+Honeycomb alpha-RuCl3, a Kitaev candidate: its zigzag order.
+The nuclear structure: Cao et al. (citation 1), single-crystal x-ray diffraction at 60 K, C2/m (unique axis b, cell
+choice 1), a = 5.981(2), b = 10.354(4), c = 6.014(2) A, beta = 108.800(1) deg; Ru on 4h (0,0.16653,1/2), Cl on 4i
+(0.2273,0,0.7359) and 8j (0.2504,0.17388,0.2662).
+The order: Johnson et al. (citation 2; neutron powder diffraction at 6 K, T_N about 13 K): k = (0,1,1/2) of the C2/m
+cell, zigzag ferromagnetic chains along a, antiferromagnetic along b, neighbouring layers opposite; the moment at least
+0.64(4) muB (their lower limit; used here), in the ac plane; their magnetic group Cc2/m. The magnetic cell (a,b,2c).
+The moment's direction: Sears et al. (citation 3; resonant x-ray scattering), in the ac plane at Theta = +32(3) deg out
+of the ab plane, towards an RuCl6 octahedron's face (the other sign, along a Ru-Cl bond, ruled out).
+Cao et al.'s own crystals order otherwise (three-layer stacking, k = (0,1,1/3), 0.60(5) muB modulated, T_N 7 K); the
+two-layer order of Johnson et al.'s and Sears et al.'s is the one built here.
+Moment components in muB along the unit cell vectors. Cl without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'Phys. Rev. B' 93 134423 2016 10.1103/PhysRevB.93.134423 'Low-temperature crystal and magnetic structure of alpha-RuCl3'
+2 'Phys. Rev. B' 92 235119 2015 10.1103/PhysRevB.92.235119 'Monoclinic crystal structure of alpha-RuCl3 and the zigzag antiferromagnetic ground state'
+3 'Nat. Phys.' 16 837 2020 10.1038/s41567-020-0874-0 'Ferromagnetic Kitaev interaction and the origin of large magnetic anisotropy in alpha-RuCl3'
+
+_transition_temperature 13
+_experiment_temperature 6
+_parent_space_group.name_H-M_alt 'C 1 2/m 1'
+_parent_space_group.IT_number 12
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0 1 1/2]
+_parent_space_group.child_transform_Pp_abc 'a,b,2c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc 'a+c,-b,-c;0,0,0'
+_space_group_magn.number_BNS 12.63
+_space_group_magn.name_BNS "C_c2/m"
+_cell_length_a 5.98100
+_cell_length_b 10.35400
+_cell_length_c 12.02800
+_cell_angle_alpha 90.0000
+_cell_angle_beta 108.8000
+_cell_angle_gamma 90.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -x,y,-z,+1
+4 x,-y,z,+1
+5 x,y,z+1/2,-1
+6 -x,-y,-z+1/2,-1
+7 -x,y,-z+1/2,-1
+8 x,-y,z+1/2,-1
+9 x+1/2,y+1/2,z,-1
+10 -x+1/2,-y+1/2,-z,-1
+11 -x+1/2,y+1/2,-z,-1
+12 x+1/2,-y+1/2,z,-1
+13 x+1/2,y+1/2,z+1/2,+1
+14 -x+1/2,-y+1/2,-z+1/2,+1
+15 -x+1/2,y+1/2,-z+1/2,+1
+16 x+1/2,-y+1/2,z+1/2,+1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Ru1 Ru 0.00000 0.16653 0.25000 1
+Cl1 Cl 0.22730 0.00000 0.36795 1
+Cl2 Cl 0.25040 0.17388 0.13310 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Ru1 0.6582 -0.0000 0.3583

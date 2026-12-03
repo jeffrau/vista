@@ -1,0 +1,318 @@
+% Vista's rules for bonds and polyhedra: what is drawn, why, and how it compares with VESTA.
+% Build: latexmk -lualatex drawing-rules.tex (LuaLaTeX, for the STIX Two fonts the site uses).
+\documentclass[10pt]{article}
+\usepackage[a4paper, margin=20mm]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{STIX Two Text}
+\setmathfont{STIX Two Math}
+\usepackage[version=4]{mhchem}
+\usepackage{booktabs, tabularx, array, float}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt}{2pt}
+\setlist{itemsep=1pt, topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\why}{\textit{Why.}~}
+\newcommand{\vesta}{\textit{VESTA.}~}
+\newcommand{\A}{\ifmmode\,\text{Å}\else\,Å\fi}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Bonds and Polyhedra in Vista}\\[4pt]
+  {\large The Rules, Their Reasons, and VESTA's}\\[6pt]
+  {\small 24 October 2026}
+\end{center}
+
+\section{Overview}
+
+Vista decides what to draw from the atoms alone, by general rules built on published quantities, with a few
+exceptions; it keeps no table of element pairs. In order, for a structure as read (its sites in the cell):
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Covalent bonds} between all atoms (§\ref{sec:bonds}), from which come the molecules (§\ref{sec:molecules}),
+        hydrogen bonds and contacts (§\ref{sec:hbonds}).
+  \item \textbf{Centres}: which species may be at the centres of polyhedra (§\ref{sec:centres}).
+  \item \textbf{Ligands}: each centre's ligands, by bond valence, else by distance (§\ref{sec:ligands}).
+  \item \textbf{Polyhedron or sticks}: which centres get polyhedra by default, which get sticks, and how a polyhedron
+        is shaped (§\ref{sec:drawn}).
+  \item \textbf{The boundary}: what is drawn beyond the cells shown so that nothing is cut off (§\ref{sec:boundary}).
+\end{enumerate}
+The data: Cordero's covalent radii~\cite{cordero}; Bondi's van der Waals radii, with Mantina's where Bondi gives
+none~\cite{bondi,mantina}; Shannon's ionic radii, six-fold, one per element~\cite{shannon}, and Pauling's for
+\ce{P^3-} and \ce{As^3-}, which Shannon lacks~\cite{pauling}; Pauling's electronegativities; Brown's bond-valence
+parameters (bvparm2013)~\cite{brown}. Every number below is in Table~\ref{tab:constants}.
+
+\why VESTA starts from a list of 914 element pairs, each with its own longest bond and flags (§\ref{sec:vesta}).
+A list cannot cover every pair (it has no Mn–Te, so our MnTe example would show no polyhedra in it) and cannot tell
+two compounds of one pair apart (\ce{Cu^2+} with and without its Jahn–Teller bonds). Rules from radii, valences and
+electronegativities apply to any pair and to the compound at hand.
+
+\section{Covalent Bonds}\label{sec:bonds}
+
+Two atoms are bonded when
+\[ 0.4\A < d < r_i + r_j + 0.4\A, \]
+with $r$ Cordero's covalent radii (a shared site's weighted by its amounts). This is the Cambridge Structural
+Database's connectivity rule (also Mercury's). Exceptions:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Disorder.} Two alternatives of one disordered part are never bonded: atoms of two groups of one
+        assembly, a negative group's (\textsc{shelxl}'s PART~$-n$) symmetry copies, and two hydrogens either of
+        them partly there (ice~Ih's half hydrogens, 0.76\A\ apart).
+  \item \textbf{Impossible pairs.} Two atoms, one at least partly occupied, closer than $0.75\,(r_i + r_j)$ cannot both
+        be there: no bond, and neither a ligand of the other. (Zeolite~A's Na and Na at 1.53\A, Na and its water
+        site at 1.16\A.)
+  \item \textbf{Water's hydrogens.} A hydrogen bonded to a non-metal is bonded to no metal. (Bassanite's water H is
+        2.15\A\ from Ca, under Ca and H's 2.47\A.) A hydride's hydrogens (\ce{NaAlH4}) keep their bonds.
+  \item \textbf{Metal and carbon.} A metal and a carbon are bonded only within $r_i + r_j$, without the 0.4\A. (The
+        slack past caesium's 2.44\A\ bonded Cs to a cyanide's C at 3.57\A; the cyanide's Fe–C, 2.01\A\ under
+        2.08, stays.)
+\end{enumerate}
+\why The covalent radii and 0.4\A\ of slack are the field's usual rule for connectivity, and find every molecule's
+bonds. The exceptions are where it fails: split sites the file gives as alternatives, or that are too close to be
+both there, and large radii whose slack reaches atoms that are not bonded.
+
+\textit{VESTA, Jmol.}~VESTA bonds only the pairs in its list, by distance alone; its only help with disorder is a
+shortest length, set by hand. Jmol bonds by covalent radii with 0.45\A\ of tolerance.
+
+\section{Molecules}\label{sec:molecules}
+
+The bonds' connected pieces, each followed through the cell's images; a piece that meets itself a lattice vector away
+(a chain, a layer, a framework) is periodic, and the rest are molecules. A molecule of two atoms or more is always drawn
+whole: every image with an atom within the boundary, its atoms beyond the boundary too. A piece with a metal bonded to
+fewer than four of its atoms is no complex but a salt's ions joined by the bond rule (\ce{AgNO2}'s Ag–N at 2.06\A): it is
+split at that metal into its ions, each drawn whole.
+
+\why A molecule cut at the cell's faces is hard to read; \ce{[Cr(NH3)6]^3+} and the \ce{Fe12} wheel stay whole, while a
+salt's cation does not drag its anions half a cell out.
+
+\vesta The same with its ``search molecules'' mode, chosen per pair (on by default for its carbon pairs).
+
+\section{Hydrogen Bonds and Contacts}\label{sec:hbonds}
+
+A hydrogen bond D–H$\cdots$A, drawn dashed, where
+\begin{itemize}
+  \item D is N, O or F, and H is bonded to it;
+  \item A is N, O, F, Cl, Br, I, S or Se, and an anion: bonded to no non-metal more electronegative than it (a
+        sulfate's S is none);
+  \item $d(\mathrm{H}\cdots\mathrm{A}) < r^{\mathrm{vdW}}_{\mathrm{H}} + r^{\mathrm{vdW}}_{\mathrm{A}} - 0.22\A$: 2.50\A\
+        for O, 2.53 N, 2.45 F, 2.73 Cl, 2.78 S, 2.83 Br, 2.88 Se, 2.96 I;
+  \item the angle D–H$\cdots$A is wider than 120°, and A is bonded neither to H nor to D;
+  \item and the file gives the hydrogens: no D$\cdots$A guesses without them (every oxide's O$\cdots$O edges would pass).
+\end{itemize}
+Short contacts (off by default): two atoms of different molecules, not bonded, closer than their van der Waals radii
+summed, never a hydrogen bond's pair.
+
+\why A hydrogen bond is an H$\cdots$A within the van der Waals radii at a near-straight angle (IUPAC~\cite{arunan}); the 0.22\A\
+keeps the 2.50\A\ Vista had for O and scales it to larger acceptors (\ce{[Cr(NH3)6]}'s N–H$\cdots$Cl at 2.53 and
+2.60\A\ in \ce{[Cr(NH3)6][CuCl5]}).
+
+\vesta H$\cdots$O from 1.20 to 2.10\A\ only: no angle, no other acceptor.
+
+\section{Centres of Polyhedra}\label{sec:centres}
+
+In a magnetic CIF, the magnetic ions. Else, the species that may be centres:
+\begin{itemize}
+  \item every metal (all but H, the noble gases, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, Te, I, At; Ge, Sb, Bi and Po
+        count as metals);
+  \item the non-metals of the oxo-anions and their like, B, C, Si, N, P, As, S, Se, Te, Cl, Br and I, where each of
+        their atoms has three non-metal neighbours at least, all of ligand elements and more electronegative than it
+        (\ce{SiO4}, \ce{BO3}, \ce{CO3}, \ce{NO3}, \ce{PO4}, \ce{AsO4}, \ce{SO4}, \ce{SeO3}, \ce{IO3}); never H, nor
+        an organic's C.
+\end{itemize}
+\why A polyhedron shows a cation among its anions. The oxo-anions are drawn so by VESTA too (gilmarite's \ce{AsO4});
+three ligands at least and all more electronegative keep out \ce{P4}'s P, grey arsenic, chlorite's \ce{ClO2} and
+organic carbon.
+
+\vesta Any first element of a listed pair with its polyhedra flag on: every metal with its anions, and C, N, P, S and the
+rest with theirs, whatever their neighbours.
+
+\section{Ligands}\label{sec:ligands}
+
+\subsection{Candidates and Reach}
+A centre's candidate ligands:
+\begin{itemize}
+  \item atoms of the ligand elements N, P, As, O, S, Se, Te, F, Cl, Br and I (the Polyhedra panel's Ligands) that are
+        no centre;
+  \item a carbon closer to a metal centre than $r_i + r_j$ (a cyanide's, a carbonyl's, a carbide's: \ce{Ni(CN)4}'s
+        Ni has NiC$_4$ at 1.92\A, not the N at 3.05\A\ behind them);
+  \item a hydrogen bonded to no non-metal (a hydride's: \ce{NaAlH4}'s \ce{AlH4}).
+\end{itemize}
+An \emph{anion} here is a candidate of one element bonded to no non-metal more electronegative than it (chlorite's Cl
+is none); its radius is Shannon's.
+Each candidate is no farther than the Cutoff, 3.3\A; for a large ion and an anion, as far as
+$1.15\,(r_{\mathrm{ion}} + r_{\mathrm{anion}})$ where that is farther, in proportion to the Cutoff.
+(Cs–O reaches 3.53\A, Ba–As 4.1, Tl–I 4.26.)
+
+\why 3.3\A\ holds most first shells. The large cations' do not: \ce{Cs2B18O28}'s Cs has O to 3.43\A, \ce{BaFe2As2}'s Ba
+has As at 3.37\A. The factor 1.15 is about VESTA's own: its Cs–O 3.54\A, Ba–O 3.15 and Sr–O 2.98 are 1.145 to 1.155 times their
+Shannon sums.
+
+\subsection{By Bond Valence}
+The centre's valence $V$ is the file's, else the one whose bond-valence sum over the candidates comes nearest to it
+(as the atom card infers it). Each anion's bond valence is
+\[ s = \exp\!\left(\frac{R_0 - d}{b}\right), \]
+with Brown's $R_0$ and $b$ for the pair. The ligands are the anions with
+\[ s \ge 0.04\,|V|, \]
+that is, those whose bond carries 4\% of the centre's valence at least. This rule applies where $V$ is known and every
+candidate the distance rule (below) would take has its parameters; else the distance rule.
+
+\why Bond valence knows the valence and the pair: a long bond counts when it carries a real share of the valence, and
+not when it does not, whatever the element. It finds the Jahn–Teller \ce{Cu^2+}'s long bonds (\ce{CuSO4.5H2O}'s and
+\ce{La2CuO4}'s CuO$_6$, 2.39–2.44\A), the -yl ions' trans bonds (vanadyl's VO$_6$, its sixth O at 2.31\A; uranyl's
+UO$_6$, four at 2.30\A\ beside two at 1.76 and 1.78), and lone-pair ions' long bonds (valentinite's SbO$_5$, its two at 2.52 and
+2.62\A\ carrying 0.30 and 0.25 of 3), all of which 1.25 times the nearest cuts off. VESTA's list is the same rule
+(§\ref{sec:vesta}) with a number for each element; one share for all does as well.
+Over the 230 crystals and the examples (696 distinct centre sites), the ligand count agrees with VESTA's at 635 sites,
+against 616 by distance alone; most of the rest are pairs VESTA lacks. The share 4\% agrees best (3\%: 610; 5\%: 638;
+6\%: 614). Where parameters or a valence are missing (98 of the 696 sites: tellurides, selenides and arsenides of Au,
+Ag, Pd, Co, Fe), the distance rule decides.
+
+\subsection{By Distance}
+The candidates within $1.25$ times the nearest one's distance; for an anion larger than the nearest one's, that distance
+plus their radii's difference:
+\[ d \le 1.25\,\bigl(d_{\min} + \max(0,\ r_{\mathrm{anion}} - r_{\mathrm{nearest}})\bigr). \]
+\why A first shell ends where a gap opens; 1.25 is a common width for it. The radii's difference lets a larger anion
+beside a smaller one in (gerstleyite's Na: its water's O at 2.30\A, its S at 2.88 to 3.26).
+
+\section{Polyhedra or Sticks}\label{sec:drawn}
+
+\begin{itemize}
+  \item \textbf{Crowding.} A species with more than eight ligands within the Cutoff at any of its sites gets no
+        polyhedra by default (\ce{SrTiO3}'s \ce{SrO12}, which would hide its \ce{TiO6}), unless it is the only centre,
+        when there is nothing to hide (\ce{LaF3}'s \ce{LaF9}). The Polyhedra panel's Centres choose any.
+  \item \textbf{Standing apart.} A metal with fewer than four ligands at any site, or not less electronegative than its
+        ligands, is drawn with sticks to them, not a polyhedron (AuI's two I in its chains; krennerite's Au, more
+        electronegative than its Te).
+  \item \textbf{Sticks.} No stick joins two cations (metals and the oxo-anions' centres), nor a cation and its ligand,
+        whose polyhedron shows that bond; except an ion that stands apart, and a carbon or hydride ligand of a metal
+        drawn without a polyhedron (ferrocene's Fe, ten C, crowded: its sandwich).
+  \item \textbf{Shape.} A polyhedron is the convex hull of its ligands; a flat polygon where they lie in one plane
+        (within 0.1\A). A centre more than 0.3\A\ outside its ligands' hull, a lone pair's ion, is the polyhedron's
+        apex: proustite's \ce{AsS3} and the selenites' \ce{SeO3} trigonal pyramids, litharge's \ce{PbO4} square
+        pyramid.
+\end{itemize}
+\why Polyhedra show the framework; drawing every large cation's would hide it. Fewer than four ligands make a triangle
+or a line, which reads better as sticks; a metal more electronegative than its ``ligands'' is not their cation. A lone
+pair's ion sits beside its ligands, not among them: a triangle or square with the atom off it reads as a mistake, a
+pyramid as what it is.
+
+\vesta Draws a polyhedron for every listed centre, whatever its number of ligands (\ce{SrO12} over \ce{TiO6};
+valentinite's \ce{SbO3} a bare triangle), and always the hull of the ligands alone.
+
+\section{The Boundary}\label{sec:boundary}
+
+\begin{itemize}
+  \item Atoms within the fractional ranges shown (by default the cell), an atom within $10^{-5}$ of a face drawn on both
+        faces (gilmarite's As at $(-0.0013, 0.0003, 0.0001)$ once, not four times).
+  \item A centre within the boundary has its polyhedron whole: its ligands beyond the boundary are drawn too.
+  \item An ion that stands apart has all its sticks: its ligands beyond the boundary are drawn too (AuI's chains whole).
+  \item A ligand within the boundary whose centres and apart ions all lie beyond it, bonded to nothing drawn, has those
+        drawn beyond it with their polyhedra or sticks (\ce{CrCl3}'s layers, \ce{K2Ta4O9F4}'s \ce{TaO6} above its cell).
+  \item An atom drawn beyond the boundary brings its small covalent group: the atoms joined to it by sticks through no
+        cation, at most five (portlandite's \ce{OH}, a hydrate's \ce{H2O}, \ce{NH4}). A larger group (a framework's
+        linker) brings only the H bonded to the atom itself, and no group brings a polyhedron's centre (a carbonate's O
+        beyond the boundary stays alone). Their hydrogen bonds reach only the atoms already drawn.
+  \item What is drawn beyond the boundary is shown with the polyhedra (or with the bonds beyond the cells).
+  \item Molecules always whole (§\ref{sec:molecules}).
+\end{itemize}
+\why Nothing drawn should be cut from what it is bonded to. A ligand left alone looks unbonded; hiding it would empty
+parts of the cell (half of \ce{K2Ta4O9F4}'s), so its polyhedra are drawn instead. The same holds for a ligand drawn to
+complete a polyhedron: portlandite's \ce{CaO6} completed beyond the cell had its O there without their H. The group is
+kept small, and stops at a cation, so that completing one polyhedron never sets off another.
+
+\vesta Its default boundary mode searches every ligand of a centre within the boundary, beyond it too, and never a
+centre outside: polyhedra are completed as here, and a lone ligand is left loose (an option hides atoms with no bond).
+
+\section{Measures}
+A polyhedron's card gives what VESTA's does: its volume, Baur's distortion index, the quadratic elongation and
+bond-angle variance (tetrahedra and octahedra), Hoppe's effective coordination number, and the centre's bond-valence
+sum with Brown's parameters (VESTA asks for $R_0$ and fixes $b = 0.37\A$).
+
+\section{VESTA's Rules}\label{sec:vesta}
+
+From its manual (§8, §16.5) and the \texttt{style.ini} it starts from. A list of 914 element pairs, each with a shortest
+and longest bond, a search mode, a boundary mode, and whether the first element is a polyhedron's centre; bonds by
+distance alone. The list is not made by hand: 848 of its 890 pairs that Brown's table has are
+\[ d_{\max} = R_0 + b \ln\frac{N}{V} + 0.20\A, \]
+the length of a bond carrying $V/N$ of the centre's valence, $N$ its largest coordination in Shannon's table (Al 6,
+Fe 8, Ba 12), plus 0.2\A; that is, a ligand is one with $s \ge 0.58\,V/N$ (found by fitting; the manual does not say).
+Its gaps and slips: no Au–Te, Ag–Te, Pd–Se, Pd–Te, Nb–Te, Mn–Te or Bi–Te pairs; Ag–I at 2.54\A, shorter than AgI's own
+bonds (2.78–2.89); Ag–Br (2.38\A) below Ag–Cl (3.06), it seems from Brown's ``valence not given'' (9) taken as a valence. Metal–metal pairs: Hg–Hg,
+In–Co and In–Mn only. Hydrides and the transition metals' carbon (Fe, Co, Cu, Pd, Pt) have polyhedra.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}LL@{}}
+\toprule
+ & Vista & VESTA \\
+\midrule
+Which pairs bond & Covalent radii + 0.4\A, any pair; exceptions for disorder, water's H, metal–C & Only the 914 listed pairs \\
+Longest bond & From radii and the compound (bond valence, ionic radii) & One length per pair \\
+Centres & Metals; oxo-anions' non-metals with 3+ more electronegative ligands & Any listed first element \\
+Ligands & Bond valence $\ge 4\%$ of $V$; else $1.25\times$ nearest & $s \ge 0.58\,V/N$, fixed per pair \\
+Many ligands & More than 8: no polyhedra by default, unless the only centre & All drawn \\
+Few ligands & Fewer than 4: sticks & Triangles, lines \\
+Lone pairs & Centre the polyhedron's apex & Ligands' hull alone \\
+Hydrogen bonds & N, O, F to N, O, F, Cl, Br, I, S, Se; vdW $-$ 0.22\A; angle $> 120°$ & H$\cdots$O 1.20–2.10\A; no angle \\
+Disorder & Groups, PART $-n$, impossible pairs & A shortest length by hand \\
+Metal–metal & None & Hg–Hg, In–Co, In–Mn \\
+Boundary & Polyhedra and sticks whole; lone ligands' centres drawn beyond & Polyhedra whole; lone ligands loose \\
+\bottomrule
+\end{tabularx}
+\caption{Vista's rules beside VESTA's.}
+\end{table}
+
+\section{Open Questions}
+\begin{itemize}
+  \item \textbf{Metal–metal bonds.} None are drawn. Covalent radii cannot tell a bond from a contact here (rutile's
+        Ti–Ti at 2.97\A\ and \ce{Cr2O3}'s Cr–Cr at 2.65 are under their sums, as are \ce{SnMo6Cl14}'s \ce{Mo6} cluster
+        at 2.61 and a Pt–Pt bond at 2.51), so intermetallics (\ce{Hf2CuSb3}, \ce{Bi8Ni8SI}, pasavaite) show their atoms
+        without their framework.
+  \item \textbf{Crowding at eight.} Nine-coordinated ions (stillwellite's Ce, apatite's Ca) get no polyhedra by
+        default.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lrL@{}}
+\toprule
+Constant & Value & Use \\
+\midrule
+Bond slack & 0.4\A & Covalent bonds: $d < r_i + r_j + 0.4$ \\
+Closest bond & 0.4\A & Closer: a disordered site's overlap, no bond \\
+Impossible pair & 0.75 & Of $r_i + r_j$, with one atom partly there: alternatives \\
+Hydrogen bond & vdW $-$ 0.22\A; 120° & H$\cdots$A shorter; D–H$\cdots$A wider \\
+Cutoff & 3.3\A & Ligands no farther \\
+Pair reach & 1.15 & Of $r_{\mathrm{ion}} + r_{\mathrm{anion}}$, where beyond the Cutoff \\
+Bond-valence share & 4\% & Of the centre's valence: a ligand's bond \\
+Window & 1.25 & Of the nearest distance, without bond valence \\
+Crowding & 8 & More ligands: no polyhedra by default \\
+Fewest ligands & 4 & Fewer: sticks \\
+Flat & 0.1\A & Ligands within: a flat polygon \\
+Apex & 0.3\A & A centre farther outside its ligands' hull: the apex \\
+Faces & $10^{-5}$ & Fractional: an atom on both faces \\
+\bottomrule
+\end{tabularx}
+\caption{The constants. Within, Cutoff and Valence are the Polyhedra panel's.}
+\label{tab:constants}
+\end{table}
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{cordero} B. Cordero \textit{et al.}, Covalent radii revisited, \textit{Dalton Trans.} 2832 (2008).
+\bibitem{bondi} A. Bondi, van der Waals volumes and radii, \textit{J. Phys. Chem.} \textbf{68}, 441 (1964).
+\bibitem{mantina} M. Mantina \textit{et al.}, Consistent van der Waals radii for the whole main group,
+  \textit{J. Phys. Chem. A} \textbf{113}, 5806 (2009).
+\bibitem{shannon} R. D. Shannon, Revised effective ionic radii, \textit{Acta Cryst. A} \textbf{32}, 751 (1976).
+\bibitem{pauling} L. Pauling, \textit{The Nature of the Chemical Bond}, 3rd ed. (Cornell, 1960).
+\bibitem{brown} I. D. Brown, bond-valence parameters, bvparm2013.cif (IUCr, 2013).
+\bibitem{arunan} E. Arunan \textit{et al.}, Definition of the hydrogen bond, \textit{Pure Appl. Chem.} \textbf{83}, 1637 (2011).
+\bibitem{vesta} K. Momma and F. Izumi, \textit{J. Appl. Cryst.} \textbf{44}, 1272 (2011); VESTA~3 manual (2019).
+\end{thebibliography}
+
+\end{document}

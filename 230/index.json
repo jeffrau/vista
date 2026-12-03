@@ -1,0 +1,4309 @@
+{
+ "title": "The Space Group List Project",
+ "after": {
+  "author": "Frank Hoffmann",
+  "url": "https://crystalsymmetry.wordpress.com/230-2/"
+ },
+ "relations": {
+  "poster": "the poster's compound",
+  "isotype": "a compound with the poster's compound's structure",
+  "parent": "the undoped parent of the poster's compound",
+  "substitute": "another compound in the group: the poster's not openly available, its file found in another group (poster.found), or its file unsound (poster.flaw, said as the reason after \"but\")",
+  "famous": "a better-known compound in the group, in place of the poster's (the audit of 15 November 2026; the poster's compound kept in poster, the entry it replaced in was)"
+ },
+ "entries": [
+  {
+   "number": 1,
+   "symbol": "P1",
+   "name": "Kaolinite",
+   "formula": "Al2Si2O5(OH)4",
+   "relation": "famous",
+   "file": "cif/001_Kaolinite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009234",
+    "url": "https://www.crystallography.net/cod/9009234.html"
+   },
+   "reference": "Bish, D. L. (1993). Rietveld refinement of the kaolinite structure at 1.5 K. Clays and Clay Minerals 41, 738–744",
+   "doi": "10.1346/ccmn.1993.0410613",
+   "poster": {
+    "name": "Gilmarite",
+    "formula": "Cu3(AsO4)(OH)3"
+   },
+   "was": {
+    "name": "Gilmarite",
+    "formula": "Cu3(AsO4)(OH)3",
+    "relation": "poster",
+    "file": "cif/001_Gilmarite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9005406",
+     "url": "https://www.crystallography.net/cod/9005406.html"
+    }
+   }
+  },
+  {
+   "number": 2,
+   "symbol": "P-1",
+   "name": "Chalcanthite",
+   "formula": "CuSO4·5H2O",
+   "relation": "poster",
+   "file": "cif/002_Chalcanthite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008253",
+    "url": "https://www.crystallography.net/cod/9008253.html"
+   },
+   "reference": "Bacon, G. E.; Titterton, D. H. (1975). Neutron-diffraction studies of CuSO4*5(H2O) and CuSO4*5(D2O). Zeitschrift fur Kristallographie 141, 330–341",
+   "doi": "10.1524/zkri.1975.141.5-6.330"
+  },
+  {
+   "number": 3,
+   "symbol": "P2",
+   "name": "β-KYb2F7",
+   "formula": "KYb2F7",
+   "relation": "substitute",
+   "file": "cif/003_beta-KYb2F7.cif",
+   "source": {
+    "database": "COD",
+    "id": "1008916",
+    "url": "https://www.crystallography.net/cod/1008916.html"
+   },
+   "reference": "le Fur, Y et al. (1980). Structure cristalline de la phase β-KYb2F7. Journal of Solid State Chemistry 35, 29–33",
+   "doi": "10.1016/0022-4596(80)90459-4",
+   "poster": {
+    "name": "Thomasclarkite-(Y)",
+    "formula": "(Na,Ce)(Y,REE)(HCO3)(OH)3·4H2O",
+    "flaw": "it has 8 elements"
+   }
+  },
+  {
+   "number": 4,
+   "symbol": "P2_1",
+   "name": "Sucrose",
+   "formula": "C12H22O11",
+   "relation": "famous",
+   "file": "cif/004_Sucrose.cif",
+   "source": {
+    "database": "COD",
+    "id": "2300557",
+    "url": "https://www.crystallography.net/cod/2300557.html"
+   },
+   "reference": "Dmitrienko, Artem O.; Bushmarinov, Ivan S. (2015). Reliable structural data from Rietveld refinements via restraint consistency. Journal of Applied Crystallography 48",
+   "doi": "10.1107/s1600576715018233",
+   "poster": {
+    "name": "Alloclasite",
+    "formula": "CoAsS"
+   },
+   "was": {
+    "name": "Alloclasite",
+    "formula": "CoAsS",
+    "relation": "poster",
+    "file": "cif/004_Alloclasite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9004112",
+     "url": "https://www.crystallography.net/cod/9004112.html"
+    }
+   }
+  },
+  {
+   "number": 5,
+   "symbol": "C2",
+   "name": "Bismuth triborate (BIBO)",
+   "formula": "BiB3O6",
+   "relation": "substitute",
+   "file": "cif/005_BiB3O6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2018871",
+    "url": "https://www.crystallography.net/cod/2018871.html"
+   },
+   "reference": "Liebertz, J.; Froehlich, R.; Bohaty, L. (1984). Die Kristallstruktur von Wismutborat, BiB3O6. Acta Crystallographica C 40, 343–344",
+   "poster": {
+    "name": "Dioxo[(S)-N-salicylidene-3-aminopyrrolidine]vanadium(V) acetonitrile solvate"
+   }
+  },
+  {
+   "number": 6,
+   "symbol": "Pm",
+   "name": "Clinobarylite",
+   "formula": "BaBe2Si2O7",
+   "relation": "poster",
+   "file": "cif/006_Clinobarylite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9016137",
+    "url": "https://www.crystallography.net/cod/9016137.html"
+   },
+   "reference": "Rastsvetaeva, R. K.; Chukanov, N. V. (2003). Crystal structure and microtwinning of a new mineral clinobarylite, BaBe2Si2O7. Doklady Akademii Nauk 388, 205–207 (in English: Doklady Chemistry 388, 23–25)",
+   "doi": "10.1023/a:1022144601118"
+  },
+  {
+   "number": 7,
+   "symbol": "Pc",
+   "name": "",
+   "formula": "Sn2P2S6",
+   "relation": "substitute",
+   "file": "cif/007_Sn2P2S6.cif",
+   "source": {
+    "database": "COD",
+    "id": "7222638",
+    "url": "https://www.crystallography.net/cod/7222638.html"
+   },
+   "reference": "Dittmar, G.; Schaefer, H. (1974). Die Struktur des Di-Zinn-Hexathiohypodiphosphats Sn2P2S6. Zeitschrift fuer Naturforschung, Teil B. Anorganische Chemie, Organische Chemie 29, 312–317",
+   "poster": {
+    "name": "Tashelgite",
+    "formula": "CaMgFe2Al9O16(OH)",
+    "flaw": "its file has 116 sites"
+   }
+  },
+  {
+   "number": 8,
+   "symbol": "Cm",
+   "name": "Gerstleyite",
+   "formula": "Na2(Sb,As)8S13·2H2O",
+   "relation": "poster",
+   "file": "cif/008_Gerstleyite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009996",
+    "url": "https://www.crystallography.net/cod/9009996.html"
+   },
+   "reference": "Nakai, I.; Appleman, D. E. (1981). The crystal structure of gerstleyite Na2(Sb,As)8S13*2H2O: the first sulfosalt mineral of sodium. Chemistry Letters 1981, 1327–1330",
+   "doi": "10.1246/cl.1981.1327"
+  },
+  {
+   "number": 9,
+   "symbol": "Cc",
+   "name": "",
+   "formula": "FeMo2S4",
+   "relation": "poster",
+   "file": "cif/009_FeMo2S4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2106691",
+    "url": "https://www.crystallography.net/cod/2106691.html"
+   },
+   "reference": "Guillevic, J.; le Marouille, J.Y.; Grandjean, D. (1974). Etude structurale de combinaisons sulfurees et seleniees du molybdene. IV. Structures cristallines de Co M O S4 et de Fe M O S4. Acta Crystallographica B (24,1968-38,1982) 30, 111–117",
+   "doi": "10.1107/s0567740874002305"
+  },
+  {
+   "number": 10,
+   "symbol": "P2/m",
+   "name": "Muthmannite",
+   "formula": "AuAgTe2",
+   "relation": "poster",
+   "file": "cif/010_Muthmannite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9003557",
+    "url": "https://www.crystallography.net/cod/9003557.html"
+   },
+   "reference": "Bindi, L.; Cipriani, C. (2004). Ordered distribution of Au and Ag in the crystal structure of muthmannite, AuAgTe2, a rare telluride from Sacarimb, Western Romania. American Mineralogist 89, 1505–1509",
+   "doi": "10.2138/am-2004-1019"
+  },
+  {
+   "number": 11,
+   "symbol": "P2_1/m",
+   "name": "1T′-MoTe2",
+   "formula": "MoTe2",
+   "relation": "famous",
+   "file": "cif/011_MoTe2.cif",
+   "source": {
+    "database": "COD",
+    "id": "2310356",
+    "url": "https://www.crystallography.net/cod/2310356.html"
+   },
+   "reference": "Brown, B.E. (1966). The crystal structures of W Te2 and high-temperature Mo Te2. Acta Crystallographica (1,1948-23,1967) 20, 268–274",
+   "poster": {
+    "name": "",
+    "formula": "CaSb2"
+   },
+   "was": {
+    "name": "",
+    "formula": "CaSb2",
+    "relation": "poster",
+    "file": "cif/011_CaSb2.cif",
+    "source": {
+     "database": "AFLOW",
+     "id": "AB2_mP6_11_e_2e-001",
+     "url": "https://aflow.org/prototype-encyclopedia/AB2_mP6_11_e_2e-001/"
+    }
+   }
+  },
+  {
+   "number": 12,
+   "symbol": "C2/m",
+   "name": "Orthoclase",
+   "formula": "KAlSi3O8",
+   "relation": "famous",
+   "file": "cif/012_Orthoclase.cif",
+   "source": {
+    "database": "COD",
+    "id": "9017214",
+    "url": "https://www.crystallography.net/cod/9017214.html"
+   },
+   "reference": "Angel, R. J. et al. (2013). Structural controls on the anisotropy of tetrahedral frameworks: the example of monoclinic feldspars. European Journal of Mineralogy 25, 597–614",
+   "poster": {
+    "name": "Augelite",
+    "formula": "Al2(PO4)(OH)3"
+   },
+   "was": {
+    "name": "Augelite",
+    "formula": "Al2(PO4)(OH)3",
+    "relation": "poster",
+    "file": "cif/012_Augelite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9000172",
+     "url": "https://www.crystallography.net/cod/9000172.html"
+    }
+   }
+  },
+  {
+   "number": 13,
+   "symbol": "P2/c",
+   "name": "Hübnerite",
+   "formula": "MnWO4",
+   "relation": "famous",
+   "file": "cif/013_Hubnerite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9013907",
+    "url": "https://www.crystallography.net/cod/9013907.html"
+   },
+   "reference": "Macavei, J.; Schulz, H. (1993). The crystal structure of wolframite type tungstates at high pressure. Zeitschrift fur Kristallographie 207, 193–208",
+   "poster": {
+    "name": "Ferberite",
+    "formula": "FeWO4"
+   },
+   "was": {
+    "name": "Ferberite",
+    "formula": "FeWO4",
+    "relation": "poster",
+    "file": "cif/013_Ferberite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9000223",
+     "url": "https://www.crystallography.net/cod/9000223.html"
+    }
+   }
+  },
+  {
+   "number": 14,
+   "symbol": "P2_1/c",
+   "name": "Vanadium dioxide (M1)",
+   "formula": "VO2",
+   "relation": "famous",
+   "file": "cif/014_VO2.cif",
+   "source": {
+    "database": "COD",
+    "id": "3000344",
+    "url": "https://www.crystallography.net/cod/3000344.html"
+   },
+   "reference": "Wilson, Catrina E. et al. (2022). Local structure elucidation of tungsten- substituted vanadium dioxide (V1-xWxO2). Scientific Reports 12, 14767",
+   "poster": {
+    "name": "",
+    "formula": "B8S16"
+   },
+   "was": {
+    "name": "",
+    "formula": "B8S16",
+    "relation": "poster",
+    "file": "cif/014_B8S16.cif",
+    "source": {
+     "database": "COD",
+     "id": "1511701",
+     "url": "https://www.crystallography.net/cod/1511701.html"
+    }
+   }
+  },
+  {
+   "number": 15,
+   "symbol": "C2/c",
+   "name": "Jadeite",
+   "formula": "NaAlSi2O6",
+   "relation": "poster",
+   "file": "cif/015_Jadeite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000143",
+    "url": "https://www.crystallography.net/cod/9000143.html"
+   },
+   "reference": "Prewitt, C. T.; Burnham, C. W. (1966). The crystal structure of jadeite, NaAlSi2O6. American Mineralogist 51, 956–975"
+  },
+  {
+   "number": 16,
+   "symbol": "P222",
+   "name": "",
+   "formula": "AlPS4",
+   "relation": "substitute",
+   "file": "cif/016_AlPS4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1528186",
+    "url": "https://www.crystallography.net/cod/1528186.html"
+   },
+   "reference": "Weiss, A.; Schaefer, H. (1960). Zur Kenntnis von Aluminiumthiophosphat Al P S4. Naturwissenschaften 47, 495–495",
+   "doi": "10.1007/bf00631053",
+   "poster": {
+    "name": "Potassium L-alaninato-dichloridoplatinate(II)",
+    "formula": "K[Pt(L-AlaO)Cl2]"
+   }
+  },
+  {
+   "number": 17,
+   "symbol": "P222_1",
+   "name": "",
+   "formula": "Cs2O(B2O3)9",
+   "relation": "poster",
+   "file": "cif/017_Cs2B18O28.cif",
+   "source": {
+    "database": "COD",
+    "id": "1532792",
+    "url": "https://www.crystallography.net/cod/1532792.html"
+   },
+   "reference": "Wright, A.C.; Sinclair, R.N.; Stone, C.E.; Knight, K.S.; Vedishcheva, N.M.; Polyakova, I.G.; Shakhmatkin, B.A. (2003). Structure of crystalline cesium enneaborate. Physics and Chemistry of Glasses 44, 197–202"
+  },
+  {
+   "number": 18,
+   "symbol": "P2_12_12",
+   "name": "",
+   "formula": "La3InS6",
+   "relation": "poster",
+   "file": "cif/018_La3InS6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2107394",
+    "url": "https://www.crystallography.net/cod/2107394.html"
+   },
+   "reference": "Carre, D.; Guittard, M.; Adolphe, C. (1978). Structure cristalline du sulfure de lanthane et d'indium La3 In S6. Acta Crystallographica B (24,1968-38,1982) 34, 3499–3501",
+   "doi": "10.1107/s0567740878011498"
+  },
+  {
+   "number": 19,
+   "symbol": "P2_12_12_1",
+   "name": "Epsomite",
+   "formula": "MgSO4·7H2O",
+   "relation": "famous",
+   "file": "cif/019_Epsomite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9017892",
+    "url": "https://www.crystallography.net/cod/9017892.html"
+   },
+   "reference": "Mauro, D. et al. (2019). Crystal-chemistry of sulfates From the Apuan Alps (Tuscany, Italy). III. Mg-rich sulfate assemblages from the Fornovolasco mining complex. Atti della Societa Toscana di Scienze Naturali, Memorie, Serie A 126, 33–44",
+   "poster": {
+    "name": "",
+    "formula": "NaAlCl4"
+   },
+   "was": {
+    "name": "",
+    "formula": "NaAlCl4",
+    "relation": "poster",
+    "file": "cif/019_NaAlCl4.cif",
+    "source": {
+     "database": "COD",
+     "id": "1004043",
+     "url": "https://www.crystallography.net/cod/1004043.html"
+    }
+   }
+  },
+  {
+   "number": 20,
+   "symbol": "C222_1",
+   "name": "",
+   "formula": "K2AgSb",
+   "relation": "poster",
+   "file": "cif/020_K2AgSb.cif",
+   "source": {
+    "database": "COD",
+    "id": "7209345",
+    "url": "https://www.crystallography.net/cod/7209345.html"
+   },
+   "reference": "Schaefer, H.; Savelsberg, G. (1977). Darstellung und kristallstruktur von Na2 Cu P, K2 Ag As, K2 Ag Sb und K2 Ag Bi. Zeitschrift fuer Naturforschung, Teil B. Anorganische Chemie, Organische Chemie (2,1947-32,1977) 32, 745–748",
+   "doi": "10.1515/znb-1977-0704"
+  },
+  {
+   "number": 21,
+   "symbol": "C222",
+   "name": "",
+   "formula": "U3O8",
+   "relation": "substitute",
+   "file": "cif/021_U3O8.cif",
+   "source": {
+    "database": "COD",
+    "id": "2310519",
+    "url": "https://www.crystallography.net/cod/2310519.html"
+   },
+   "reference": "Andresen, A.F. (1958). The structure of U3O8 determined by neutron diffraction. Acta Crystallographica 11, 612–614",
+   "poster": {
+    "name": "Godlevskite",
+    "formula": "(Ni,Fe)9S8",
+    "flaw": "its file has 16 of 20 sites partly occupied"
+   }
+  },
+  {
+   "number": 22,
+   "symbol": "F222",
+   "name": "",
+   "formula": "NaAg(NO2)2",
+   "relation": "poster",
+   "file": "cif/022_NaAgNO22.cif",
+   "source": {
+    "database": "COD",
+    "id": "1509469",
+    "url": "https://www.crystallography.net/cod/1509469.html"
+   },
+   "reference": "Gordadze, E.G.; Soboleva, L.V.; Sanadze, V.V. (1983). The decoding of the crystal structure of sodium silver nitrite Na Ag (N O2)2. Soobshcheniya Akademii Nauk Gruzinskoi SSR 112, 281–284"
+  },
+  {
+   "number": 23,
+   "symbol": "I222",
+   "name": "",
+   "formula": "NaFeS2",
+   "relation": "poster",
+   "file": "cif/023_NaFeS2.cif",
+   "source": {
+    "database": "COD",
+    "id": "1535404",
+    "url": "https://www.crystallography.net/cod/1535404.html"
+   },
+   "reference": "Boller, H.; Blaha, H. (1983). Zur Kenntnis des Natriumthioferrates(III). Monatshefte fuer Chemie und verwandte Teile anderer Wissenschaften (109,1978-) 114, 145–154",
+   "doi": "10.1007/bf00798319"
+  },
+  {
+   "number": 24,
+   "symbol": "I2_12_12_1",
+   "name": "",
+   "formula": "K2PdSe10",
+   "relation": "substitute",
+   "file": "cif/024_K2PdSe10.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A2BC10_oI104_24_2d_2a_10d-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A2BC10_oI104_24_2d_2a_10d-001/"
+   },
+   "reference": "K.-W. Kim and M. G. Kanatzidis, Hydrothermal synthesis of K2PdSe10. Coexistence of two large interpenetrating three-dimensional frameworks of [Pd(Se4)2]2- and [Pd(Se6)2]2-, J. Am. Chem. Soc. 114, 4878–4883 (1992).",
+   "doi": "10.1021/ja00038a063",
+   "poster": {
+    "name": "(1R,2R)-1,2-Diaminocyclohexane (2R,3R)-2,3-butanediol"
+   }
+  },
+  {
+   "number": 25,
+   "symbol": "Pmm2",
+   "name": "",
+   "formula": "Ta2O5",
+   "relation": "substitute",
+   "file": "cif/025_Ta2O5.cif",
+   "source": {
+    "database": "COD",
+    "id": "1540126",
+    "url": "https://www.crystallography.net/cod/1540126.html"
+   },
+   "reference": "Hummel, H.U.; Fackler, R.; Remmert, P. (1992). Tantaloxide durch Gasphasenhydrolyse, Druckhydrolyse und Transportreaktion aus 2H-Ta S2: Synthesen von TT-Ta2 O5 und T-Ta2 O5 und Kristallstruktur von T-Ta2 O5. Chemische Berichte 125, 551–556",
+   "doi": "10.1002/cber.19921250304",
+   "poster": {
+    "formula": "GaAs (high pressure)"
+   }
+  },
+  {
+   "number": 26,
+   "symbol": "Pmc2_1",
+   "name": "Stromeyerite",
+   "formula": "AgCuS",
+   "relation": "substitute",
+   "file": "cif/026_Stromeyerite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011276",
+    "url": "https://www.crystallography.net/cod/9011276.html"
+   },
+   "reference": "Baker, C. L.; Lincoln, F. J.; Johnson, A. W. S. (1991). A low-temperature structural phase transformation in CuAgS. Acta Crystallographica, Section B 47, 891–899",
+   "doi": "10.1107/s0108768191008340",
+   "poster": {
+    "name": "Carbocernaite",
+    "formula": "(Ca,Na)(Sr,Ce,Ba)(CO3)2",
+    "flaw": "it has 7 elements"
+   }
+  },
+  {
+   "number": 27,
+   "symbol": "Pcc2",
+   "name": "2,5-Bis(5-bromo-2-thienyl)thiophene",
+   "formula": "C12H6Br2S3",
+   "relation": "poster",
+   "file": "cif/027_Bromoterthiophene.cif",
+   "source": {
+    "database": "COD",
+    "id": "2223164",
+    "url": "https://www.crystallography.net/cod/2223164.html"
+   },
+   "reference": "Bader, Mamoun M. (2009). 2,5-Bis(5-bromo-2-thienyl)thiophene. Acta Crystallographica Section E 65, o2119",
+   "doi": "10.1107/S1600536809030864"
+  },
+  {
+   "number": 28,
+   "symbol": "Pma2",
+   "name": "Krennerite",
+   "formula": "AuTe2",
+   "relation": "poster",
+   "file": "cif/028_Krennerite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1011091",
+    "url": "https://www.crystallography.net/cod/1011091.html"
+   },
+   "reference": "Tunell, G; Ksanda, C J (1936). The crystal structure of Krennerite. Journal of the Washington Academy of Sciences 26, 507–527"
+  },
+  {
+   "number": 29,
+   "symbol": "Pca2_1",
+   "name": "Cobaltite",
+   "formula": "CoAsS",
+   "relation": "poster",
+   "file": "cif/029_Cobaltite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004218",
+    "url": "https://www.crystallography.net/cod/9004218.html"
+   },
+   "reference": "Fleet, M. E.; Burns, P. C. (1990). Structure and twinning of cobaltite. The Canadian Mineralogist 28, 719–723"
+  },
+  {
+   "number": 30,
+   "symbol": "Pnc2",
+   "name": "",
+   "formula": "AgI3O8",
+   "relation": "substitute",
+   "file": "cif/030_AgI3O8.cif",
+   "source": {
+    "database": "COD",
+    "id": "4001944",
+    "url": "https://www.crystallography.net/cod/4001944.html"
+   },
+   "reference": "Xu, Xiang et al. (2014). α-AgI3O8 and β-AgI3O8 with Large SHG Responses: Polymerization of IO3 Groups into the I3O8 Polyiodate Anion. Chemistry of Materials 26, 3219",
+   "doi": "10.1021/cm500898q",
+   "poster": {
+    "name": "Terskite",
+    "formula": "Na4Zr[H4Si6O18]",
+    "flaw": "its file has 30 sites"
+   }
+  },
+  {
+   "number": 31,
+   "symbol": "Pmn2_1",
+   "name": "Enargite",
+   "formula": "Cu3AsS4",
+   "relation": "poster",
+   "file": "cif/031_Enargite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007517",
+    "url": "https://www.crystallography.net/cod/9007517.html"
+   },
+   "reference": "Adiwidjaja, G.; Lohn, J. (1970). Strukturverfeinerung von enargit, Cu3AsS4. Acta Crystallographica, Section B 26, 1878–1879",
+   "doi": "10.1107/S0567740870005034"
+  },
+  {
+   "number": 32,
+   "symbol": "Pba2",
+   "name": "Minyulite",
+   "formula": "KAl2(PO4)2(OH,F)·4H2O",
+   "relation": "poster",
+   "file": "cif/032_Minyulite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000552",
+    "url": "https://www.crystallography.net/cod/9000552.html"
+   },
+   "reference": "Kampf, A. R. (1977). Minyulite: its atomic arrangement. American Mineralogist 62, 256–262"
+  },
+  {
+   "number": 33,
+   "symbol": "Pna2_1",
+   "name": "Potassium titanyl phosphate (KTP)",
+   "formula": "KTiOPO4",
+   "relation": "substitute",
+   "file": "cif/033_KTiOPO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2006468",
+    "url": "https://www.crystallography.net/cod/2006468.html"
+   },
+   "reference": "Dahaoui, Slimane; Hansen, Niels K.; Menaert, Bertrand (1997). NaTiOPO4 and KTiOPO4 at 110 K. Acta Crystallographica, Section C: Crystal Structure Communications 53, 1173–1176",
+   "doi": "10.1107/s0108270197004265",
+   "poster": {
+    "name": "Wakabayashilite",
+    "formula": "[(As,Sb)6S9][As4S5]",
+    "flaw": "its file has 10 of 29 sites partly occupied"
+   }
+  },
+  {
+   "number": 34,
+   "symbol": "Pnn2",
+   "name": "",
+   "formula": "Li2SnTeO6",
+   "relation": "substitute",
+   "file": "cif/034_Li2SnTeO6.cif",
+   "source": {
+    "database": "COD",
+    "id": "1536039",
+    "url": "https://www.crystallography.net/cod/1536039.html"
+   },
+   "reference": "Choisnet, J.; Rulmont, A.; Tarte, P. (1989). Ordering phenomena in the LiSbO3 type structure: The new mixed tellurates Li2TiTeO6 and Li2SnTeO6. Journal of Solid State Chemistry 82, 272–278",
+   "poster": {
+    "formula": "Li2TiTeO6",
+    "flaw": "its file has 4 of 9 sites partly occupied"
+   }
+  },
+  {
+   "number": 35,
+   "symbol": "Cmm2",
+   "name": "",
+   "formula": "V2MoO8",
+   "relation": "substitute",
+   "file": "cif/035_V2MoO8.cif",
+   "source": {
+    "database": "COD",
+    "id": "1538319",
+    "url": "https://www.crystallography.net/cod/1538319.html"
+   },
+   "reference": "Mahe-Pailleret, P. (1970). Contribution a l'etude chimique et structurale des composes A B2 O8 rencontres dans les systemes Mo-V-O, U-V-O et U-Mo-O. Revue de Chimie Minerale 7, 807–846",
+   "poster": {
+    "formula": "KNbW2O9"
+   }
+  },
+  {
+   "number": 36,
+   "symbol": "Cmc2_1",
+   "name": "Spertiniite",
+   "formula": "Cu(OH)2",
+   "relation": "poster",
+   "file": "cif/036_Spertiniite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007849",
+    "url": "https://www.crystallography.net/cod/9007849.html"
+   },
+   "reference": "Oswald, H. R.; Reller, A.; Schmalle, H. W.; Dubler, E. (1990). Structure of copper(II) hydroxide, Cu(OH)2. Acta Crystallographica, Section C 46, 2279–2284",
+   "doi": "10.1107/S0108270190006230"
+  },
+  {
+   "number": 37,
+   "symbol": "Ccc2",
+   "name": "",
+   "formula": "Li2Si2O5",
+   "relation": "substitute",
+   "file": "cif/037_Li2Si2O5.cif",
+   "source": {
+    "database": "COD",
+    "id": "2003027",
+    "url": "https://www.crystallography.net/cod/2003027.html"
+   },
+   "reference": "de Jong, B. H. W. S.; Supèr, H. T. J.; Spek, A. L.; Veldman, N.; Nachtegaal, G.; Fischer, J. C. (1998). Mixed Alkali Systems: Structure and 29Si MASNMR of Li2Si2O5 and K2Si2O5. Acta Crystallographica Section B 54, 568–577",
+   "doi": "10.1107/S0108768198001062",
+   "poster": {
+    "name": "ZP-4",
+    "formula": "KZnPO4·0.8H2O"
+   }
+  },
+  {
+   "number": 38,
+   "symbol": "Amm2",
+   "name": "",
+   "formula": "BaTiO3",
+   "relation": "famous",
+   "file": "cif/038_BaTiO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "9014645",
+    "url": "https://www.crystallography.net/cod/9014645.html"
+   },
+   "reference": "Kwei, G. H. et al. (1993). Structures of the ferroelectric phases of barium titanate. Journal of Physical Chemistry 97, 2368–2377",
+   "doi": "10.1021/j100112a043",
+   "poster": {
+    "name": "Shortite",
+    "formula": "Na2Ca2(CO3)3"
+   },
+   "was": {
+    "name": "Shortite",
+    "formula": "Na2Ca2(CO3)3",
+    "relation": "poster",
+    "file": "cif/038_Shortite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9009888",
+     "url": "https://www.crystallography.net/cod/9009888.html"
+    }
+   }
+  },
+  {
+   "number": 39,
+   "symbol": "Aem2",
+   "name": "",
+   "formula": "Bi2TeO5",
+   "relation": "substitute",
+   "file": "cif/039_Bi2TeO5.cif",
+   "source": {
+    "database": "COD",
+    "id": "4319514",
+    "url": "https://www.crystallography.net/cod/4319514.html"
+   },
+   "reference": "Kang Min Ok; N. S. P. Bhuvanesh; P. Shiv Halasyamani (2001). Bi2TeO5: Synthesis, Structure, and Powder Second Harmonic Generation Properties. Inorganic Chemistry 40, 1978–1980",
+   "doi": "10.1021/ic001224l",
+   "poster": {
+    "name": "2,5-Bis(4-bromobenzylidene)cyclopentanone"
+   }
+  },
+  {
+   "number": 40,
+   "symbol": "Ama2",
+   "name": "",
+   "formula": "LiBH4",
+   "relation": "poster",
+   "file": "cif/040_LiBH4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1528472",
+    "url": "https://www.crystallography.net/cod/1528472.html"
+   },
+   "reference": "Filinchuk, Ya.; Chernyshov, D.; Nevidomskyy, A.; Dmitriev, V. (2008). High-pressure polymorphism as a step towards destabilization of Li B H4. Angew. Chem. Int. ed. 47, 529–532",
+   "doi": "10.1002/anie.200704777"
+  },
+  {
+   "number": 41,
+   "symbol": "Aea2",
+   "name": "",
+   "formula": "Si2CN4",
+   "relation": "poster",
+   "file": "cif/041_Si2CN4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526366",
+    "url": "https://www.crystallography.net/cod/1526366.html"
+   },
+   "reference": "Riedel, R.; Greiner, A.; Aldinger, F.; Dressler, W.; Miehe, G.; Fuess, H.; Bill, J. (1997). The first crystalline solids in the ternary Si - C - N system. Angewandte Chemie (Edition international) 36, 603–606",
+   "doi": "10.1002/anie.199706031"
+  },
+  {
+   "number": 42,
+   "symbol": "Fmm2",
+   "name": "Diiodomethane",
+   "formula": "CH2I2",
+   "relation": "poster",
+   "file": "cif/042_Diiodomethane.cif",
+   "source": {
+    "database": "COD",
+    "id": "7202135",
+    "url": "https://www.crystallography.net/cod/7202135.html"
+   },
+   "reference": "Podsiadło, Marcin; Katrusiak, Andrzej (2008). Isostructural relations in dihalomethanes and disproportionation of bromoiodomethane. CrystEngComm 10, 1436",
+   "doi": "10.1039/b805065a"
+  },
+  {
+   "number": 43,
+   "symbol": "Fdd2",
+   "name": "Edenharterite",
+   "formula": "TlPbAs3S6",
+   "relation": "poster",
+   "file": "cif/043_Edenharterite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008312",
+    "url": "https://www.crystallography.net/cod/9008312.html"
+   },
+   "reference": "Balic-Zunic T; Engel, P. (1983). Crystal structure of synthetic PbTlAs3S6. Zeitschrift fur Kristallographie 165, 261–269",
+   "doi": "10.1524/zkri.1983.165.1-4.261"
+  },
+  {
+   "number": 44,
+   "symbol": "Imm2",
+   "name": "Silver nitrite",
+   "formula": "AgNO2",
+   "relation": "poster",
+   "file": "cif/044_AgNO2.cif",
+   "source": {
+    "database": "COD",
+    "id": "1010262",
+    "url": "https://www.crystallography.net/cod/1010262.html"
+   },
+   "reference": "Ketelaar, J A A (1936). Die Kristallstruktur des Silbernitrits. Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik, Kristallchemie (-144,1977) 95, 383–393",
+   "doi": "10.1524/zkri.1936.95.1.383"
+  },
+  {
+   "number": 45,
+   "symbol": "Iba2",
+   "name": "Banalsite",
+   "formula": "BaNa2Al4Si4O16",
+   "relation": "poster",
+   "file": "cif/045_Banalsite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004991",
+    "url": "https://www.crystallography.net/cod/9004991.html"
+   },
+   "reference": "Liferovich, R. P.; Locock, A. J.; Mitchell, R. H.; Shpachenko, A. K. (2006). The crystal structure of stronalsite and a redetermination of the structure of banalsite. The Canadian Mineralogist 44, 533–546",
+   "doi": "10.2113/gscanmin.44.2.533"
+  },
+  {
+   "number": 46,
+   "symbol": "Ima2",
+   "name": "Batisite",
+   "formula": "Na2BaTi2O2[Si4O12]",
+   "relation": "poster",
+   "file": "cif/046_Batisite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9015674",
+    "url": "https://www.crystallography.net/cod/9015674.html"
+   },
+   "reference": "Nikitin, A. V.; Belov, N. V. (1962). Crystal structure of batisite, Na2BaTi2Si4O14 = Na2BaTi2O2[Si4O12]. Doklady Akademii Nauk SSSR 146, 1401–1403"
+  },
+  {
+   "number": 47,
+   "symbol": "Pmmm",
+   "name": "YBCO",
+   "formula": "YBa2Cu3O7",
+   "relation": "substitute",
+   "file": "cif/047_YBCO.cif",
+   "source": {
+    "database": "COD",
+    "id": "1540329",
+    "url": "https://www.crystallography.net/cod/1540329.html"
+   },
+   "reference": "Ludwig, H.A.; Fietz, W.H.; Wuehl, H. (1992). Calculation of the structural parameters of YBa2Cu3O7-delta and YBa2Cu4O8 under pressure. Physica C (Amsterdam) 197, 113–122",
+   "poster": {
+    "formula": "Ta4O"
+   }
+  },
+  {
+   "number": 48,
+   "symbol": "Pnnn",
+   "name": "µ-Oxo-bis[dichlorobis(1-methylimidazole)oxorhenium(V)]",
+   "formula": "C16H24Cl4N8O3Re2",
+   "relation": "poster",
+   "file": "cif/048_Oxo-bridged_rhenium_dimer.cif",
+   "source": {
+    "database": "COD",
+    "id": "2009366",
+    "url": "https://www.crystallography.net/cod/2009366.html"
+   },
+   "reference": "Pearson, C.; Beauchamp, A.L. (1994). Structure of μ-oxo-bis[dichlorobis(1-methylimidazole-<i>N</i>3)oxorhenium(V)], [{ReOCl2(C4H6N2)2}2O]. Acta Crystallographica Section C 50, 42–44",
+   "doi": "10.1107/S0108270193006158"
+  },
+  {
+   "number": 49,
+   "symbol": "Pccm",
+   "name": "",
+   "formula": "CsPr(MoO4)2",
+   "relation": "poster",
+   "file": "cif/049_CsPrMo2O8.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526676",
+    "url": "https://www.crystallography.net/cod/1526676.html"
+   },
+   "reference": "Klevtsova, R.F.; Klevtsov, P.V.; Vinokurov, V.A. (1972). Crystal structure and thermal stability of cesium praseodymium molybdate, Cs Pr (Mo O4)2. Kristallografiya 17, 284–288"
+  },
+  {
+   "number": 50,
+   "symbol": "Pban",
+   "name": "",
+   "formula": "La2NiO4",
+   "relation": "substitute",
+   "file": "cif/050_La2NiO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1000414",
+    "url": "https://www.crystallography.net/cod/1000414.html"
+   },
+   "reference": "Odier, P; Leblanc, M; Choisnet, J (1986). Structural characterization of an orthorhombic form of LaNiO4. Materials Research Bulletin 21, 787–796",
+   "doi": "10.1016/0025-5408(86)90163-7",
+   "poster": {
+    "name": "Retzian",
+    "formula": "Mn2(Nd,Ce,La,Y)(AsO4)(OH)4",
+    "flaw": "its file has 6 of 8 sites partly occupied"
+   }
+  },
+  {
+   "number": 51,
+   "symbol": "Pmma",
+   "name": "",
+   "formula": "AuCd",
+   "relation": "substitute",
+   "file": "cif/051_AuCd.cif",
+   "source": {
+    "database": "COD",
+    "id": "1510072",
+    "url": "https://www.crystallography.net/cod/1510072.html"
+   },
+   "reference": "Chang, L.C.; Read, T.A. (1951). Plastic deformation and diffusionless phase changes in metals - The gold-cadmium beta phase. Transactions of the American Institute of Mining, Metallurgical and Petroleum Engineers 189, 47–52",
+   "doi": "10.1007/bf03398954",
+   "poster": {
+    "formula": "BaThBr6"
+   }
+  },
+  {
+   "number": 52,
+   "symbol": "Pnna",
+   "name": "Stannous tungstate",
+   "formula": "SnWO4",
+   "relation": "poster",
+   "file": "cif/052_SnWO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007595",
+    "url": "https://www.crystallography.net/cod/9007595.html"
+   },
+   "reference": "Jeitschko, W.; Sleight, A. W. (1974). Alpha stannous tungstate: Properties, crystal structure and relationship to ferroelectric SbTaO4 type compounds. Acta Crystallographica, Section B 30, 2088–2094",
+   "doi": "10.1107/S0567740874006534"
+  },
+  {
+   "number": 53,
+   "symbol": "Pmna",
+   "name": "",
+   "formula": "FeNbTe2",
+   "relation": "poster",
+   "file": "cif/053_FeNbTe2.cif",
+   "source": {
+    "database": "COD",
+    "id": "1005004",
+    "url": "https://www.crystallography.net/cod/1005004.html"
+   },
+   "reference": "Li, J; Badding, M E; DiSalvo, F J (1992). New layered ternary niobium tellurides: synthesis, structure and properties of NbMTe2 (M=Fe, Co). Inorganic Chemistry 31, 1050–1054",
+   "doi": "10.1021/ic00032a024"
+  },
+  {
+   "number": 54,
+   "symbol": "Pcca",
+   "name": "Silver chlorite",
+   "formula": "AgClO2",
+   "relation": "poster",
+   "file": "cif/054_AgClO2.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007819",
+    "url": "https://www.crystallography.net/cod/9007819.html"
+   },
+   "reference": "Okuda, M.; Ishihara, M.; Yamanaka, M.; Ohba, S.; Saito, Y. (1990). Structures of lead chlorite, magnesium chlorite hexahydrate and silver chlorite. Acta Crystallographica, Section C 46, 1755–1759",
+   "doi": "10.1107/S010827019000066X"
+  },
+  {
+   "number": 55,
+   "symbol": "Pbam",
+   "name": "Lead zirconate",
+   "formula": "PbZrO3",
+   "relation": "famous",
+   "file": "cif/055_PbZrO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "2003138",
+    "url": "https://www.crystallography.net/cod/2003138.html"
+   },
+   "reference": "Teslic, S.; Egami, T. (1998). Atomic Structure of PbZrO3 Determined by Pulsed Neutron Diffraction. Acta Crystallographica, Section B: Structural Science 54, 750–765",
+   "doi": "10.1107/s0108768198003802",
+   "poster": {
+    "name": "Reinerite",
+    "formula": "Zn3(AsO3)2"
+   },
+   "was": {
+    "name": "Reinerite",
+    "formula": "Zn3(AsO3)2",
+    "relation": "poster",
+    "file": "cif/055_Reinerite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9000591",
+     "url": "https://www.crystallography.net/cod/9000591.html"
+    }
+   }
+  },
+  {
+   "number": 56,
+   "symbol": "Pccn",
+   "name": "Valentinite",
+   "formula": "Sb2O3",
+   "relation": "poster",
+   "file": "cif/056_Valentinite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007587",
+    "url": "https://www.crystallography.net/cod/9007587.html"
+   },
+   "reference": "Svensson, C. (1974). The crystal structure of orthorhombic antimony trioxide, Sb2O3. Acta Crystallographica, Section B 30, 458–461",
+   "doi": "10.1107/S0567740874002986"
+  },
+  {
+   "number": 57,
+   "symbol": "Pbcm",
+   "name": "",
+   "formula": "BaTiOF4",
+   "relation": "poster",
+   "file": "cif/057_BaTiOF4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1000332",
+    "url": "https://www.crystallography.net/cod/1000332.html"
+   },
+   "reference": "Crosnier, M P; Fourquet, J L (1992). Synthesis and crystal structure of BaTiOF4. European Journal of Solid State Inorganic Chemistry 29, 199–206"
+  },
+  {
+   "number": 58,
+   "symbol": "Pnnm",
+   "name": "Marcasite",
+   "formula": "FeS2",
+   "relation": "substitute",
+   "file": "cif/058_Marcasite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1564889",
+    "url": "https://www.crystallography.net/cod/1564889.html"
+   },
+   "reference": "Ma, KeYuan; Lefèvre, Robin; Li, Qingtian; Lago, Jorge; Blacque, Olivier; Yang, Wanli; von Rohr, Fabian O. (2021). Synthetic control over polymorph formation in the d-band semiconductor system FeS2. Chemical Science",
+   "doi": "10.1039/D1SC03026D",
+   "poster": {
+    "formula": "Cu(NH3)4(NO3)2",
+    "flaw": "its file's hydrogens are 0.56–1.29 Å from their N"
+   }
+  },
+  {
+   "number": 59,
+   "symbol": "Pmmn",
+   "name": "",
+   "formula": "TiOCl",
+   "relation": "famous",
+   "file": "cif/059_TiOCl.cif",
+   "source": {
+    "database": "COD",
+    "id": "1534961",
+    "url": "https://www.crystallography.net/cod/1534961.html"
+   },
+   "reference": "Snigireva, E.M.; Rybakov, V.B.; Troyanov, S.I. (1990). Refinement of Ti O Cl crystal structure. Zhurnal Neorganicheskoi Khimii 35, 1945–1946",
+   "poster": {
+    "name": "Pasavaite",
+    "formula": "Pd3Pb2Te2"
+   },
+   "was": {
+    "name": "Pasavaite",
+    "formula": "Pd3Pb2Te2",
+    "relation": "poster",
+    "file": "cif/059_Pasavaite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9013781",
+     "url": "https://www.crystallography.net/cod/9013781.html"
+    }
+   }
+  },
+  {
+   "number": 60,
+   "symbol": "Pbcn",
+   "name": "Columbite",
+   "formula": "FeNb2O6",
+   "relation": "famous",
+   "file": "cif/060_Columbite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1008356",
+    "url": "https://www.crystallography.net/cod/1008356.html"
+   },
+   "reference": "Bordet, P et al. (1986). Powder neutron diffraction study of Zr Ti O4, Zr5 Ti7 O24 and Fe Nb2 O6. Journal of Solid State Chemistry 64, 30–46",
+   "doi": "10.1016/0022-4596(86)90119-2",
+   "poster": {
+    "name": "",
+    "formula": "CuNb2O6"
+   },
+   "was": {
+    "name": "",
+    "formula": "CuNb2O6",
+    "relation": "poster",
+    "file": "cif/060_CuNb2O6.cif",
+    "source": {
+     "database": "COD",
+     "id": "1006088",
+     "url": "https://www.crystallography.net/cod/1006088.html"
+    }
+   }
+  },
+  {
+   "number": 61,
+   "symbol": "Pbca",
+   "name": "Brookite",
+   "formula": "TiO2",
+   "relation": "famous",
+   "file": "cif/061_Brookite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004137",
+    "url": "https://www.crystallography.net/cod/9004137.html"
+   },
+   "reference": "Meagher, E. P.; Lager, G. A. (1979). Polyhedral thermal expansion in the TiO2 polymorphs: Refinement of the crystal structures of rutile and brookite at high temperature. The Canadian Mineralogist 17, 77–85",
+   "poster": {
+    "name": "Hambergite",
+    "formula": "Be2BO3(OH)"
+   },
+   "was": {
+    "name": "Hambergite",
+    "formula": "Be2BO3(OH)",
+    "relation": "poster",
+    "file": "cif/061_Hambergite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9004396",
+     "url": "https://www.crystallography.net/cod/9004396.html"
+    }
+   }
+  },
+  {
+   "number": 62,
+   "symbol": "Pnma",
+   "name": "Forsterite",
+   "formula": "Mg2SiO4",
+   "relation": "famous",
+   "file": "cif/062_Forsterite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007377",
+    "url": "https://www.crystallography.net/cod/9007377.html"
+   },
+   "reference": "Kirfel, A. et al. (2005). Electron density distribution and bond critical point properties for forsterite, Mg2 SiO4, determined with synchrotron single crystal X-ray diffraction data. Physics and Chemistry of Minerals 32, 301–313",
+   "doi": "10.1007/s00269-005-0468-5",
+   "poster": {
+    "name": "Avogadrite",
+    "formula": "KBF4"
+   },
+   "was": {
+    "name": "Avogadrite",
+    "formula": "KBF4",
+    "relation": "poster",
+    "file": "cif/062_Avogadrite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9007508",
+     "url": "https://www.crystallography.net/cod/9007508.html"
+    }
+   }
+  },
+  {
+   "number": 63,
+   "symbol": "Cmcm",
+   "name": "Calcium iridate",
+   "formula": "CaIrO3",
+   "relation": "famous",
+   "file": "cif/063_CaIrO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "2241059",
+    "url": "https://www.crystallography.net/cod/2241059.html"
+   },
+   "reference": "Nakatsuka, Akihiko et al. (2015). Crystal structure of post-perovskite-type CaIrO3 reinvestigated: new insights into atomic thermal vibration behaviors. Acta Crystallographica Section E 71, 1109–1113",
+   "doi": "10.1107/s2056989015015649",
+   "poster": {
+    "name": "Ferruccite",
+    "formula": "NaBF4"
+   },
+   "was": {
+    "name": "Ferruccite",
+    "formula": "NaBF4",
+    "relation": "poster",
+    "file": "cif/063_Ferruccite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9007507",
+     "url": "https://www.crystallography.net/cod/9007507.html"
+    }
+   }
+  },
+  {
+   "number": 64,
+   "symbol": "Cmce",
+   "name": "Black phosphorus",
+   "formula": "P",
+   "relation": "famous",
+   "file": "cif/064_Black_phosphorus.cif",
+   "source": {
+    "database": "COD",
+    "id": "4307698",
+    "url": "https://www.crystallography.net/cod/4307698.html"
+   },
+   "reference": "Stefan Lange; Peer Schmidt; Tom Nilges (2007). Au3SnP7@Black Phosphorus: An Easy Access to Black Phosphorus. Inorganic Chemistry 46, 4028–4035",
+   "doi": "10.1021/ic062192q",
+   "poster": {
+    "name": "Tuhualite",
+    "formula": "(Na,K)2Fe4Si12O30·H2O",
+    "flaw": "it has 6 elements"
+   },
+   "was": {
+    "name": "Black phosphorus",
+    "formula": "P",
+    "relation": "substitute",
+    "file": "cif/064_Black_phosphorus.cif",
+    "source": {
+     "database": "COD",
+     "id": "9012499",
+     "url": "https://www.crystallography.net/cod/9012499.html"
+    }
+   }
+  },
+  {
+   "number": 65,
+   "symbol": "Cmmm",
+   "name": "",
+   "formula": "MgVO3",
+   "relation": "poster",
+   "file": "cif/065_MgVO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1527260",
+    "url": "https://www.crystallography.net/cod/1527260.html"
+   },
+   "reference": "Cros, B.; Tourne, G.; Philippot, E. (1975). Equilibres de phases dans les systemes vanadium-metal-oxygene. II. -Structure cristalline du compose Mg V O3 obtenu sous faible pression. Bulletin de la Societe Chimique de France (Vol=Year) 1975, 1583–1586"
+  },
+  {
+   "number": 66,
+   "symbol": "Cccm",
+   "name": "Cordierite",
+   "formula": "Mg2Al4Si5O18",
+   "relation": "poster",
+   "file": "cif/066_Cordierite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9005803",
+    "url": "https://www.crystallography.net/cod/9005803.html"
+   },
+   "reference": "Koepke, J.; Schulz, H. (1986). Single crystal structure investigations under high-pressure of the mineral cordierite with an improved high-pressure cell. Physics and Chemistry of Minerals 13, 165–173",
+   "doi": "10.1007/bf00308159"
+  },
+  {
+   "number": 67,
+   "symbol": "Cmme",
+   "name": "Johachidolite",
+   "formula": "CaAlB3O7",
+   "relation": "poster",
+   "file": "cif/067_Johachidolite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9013388",
+    "url": "https://www.crystallography.net/cod/9013388.html"
+   },
+   "reference": "Kadiyski, M.; Armbruster, T.; Gunther, D.; Reusser, E.; Peretti, A. (2008). Johachidolite, CaAl[B3O7], a mineralogical and structural peculiarity. European Journal of Mineralogy 20, 965–973",
+   "doi": "10.1127/0935-1221/2008/0020-1824"
+  },
+  {
+   "number": 68,
+   "symbol": "Ccce",
+   "name": "",
+   "formula": "Ba(H2PO2)2",
+   "relation": "substitute",
+   "file": "cif/068_BaH2PO22.cif",
+   "source": {
+    "database": "COD",
+    "id": "2014761",
+    "url": "https://www.crystallography.net/cod/2014761.html"
+   },
+   "reference": "Kuratieva, Natalia V. et al. (2005). The bivalent metal hypophosphites Sr(H2PO2)2, Pb(H2PO2)2 and Ba(H2PO2)2. Acta Crystallographica Section C 61, i14–i16",
+   "doi": "10.1107/s010827010403166x",
+   "poster": {
+    "name": "Magnesiocarpholite",
+    "formula": "MgAl2Si2O6(OH)4",
+    "flaw": "its file has 2 of 10 sites partly occupied"
+   }
+  },
+  {
+   "number": 69,
+   "symbol": "Fmmm",
+   "name": "",
+   "formula": "BaFe2As2",
+   "relation": "substitute",
+   "file": "cif/069_BaFe2As2.cif",
+   "source": {
+    "database": "COD",
+    "id": "4123009",
+    "url": "https://www.crystallography.net/cod/4123009.html"
+   },
+   "reference": "Zaikina, Julia V.; Batuk, Maria; Abakumov, Artem M.; Navrotsky, Alexandra; Kauzlarich, Susan M. (2014). Facile Synthesis of Ba1-xKxFe2As2 Superconductors via Hydride Route. Journal of the American Chemical Society 141121132150009",
+   "doi": "10.1021/ja509907r",
+   "poster": {
+    "formula": "La2NiO4.15",
+    "flaw": "its file's oxygens are split over part-filled sites"
+   }
+  },
+  {
+   "number": 70,
+   "symbol": "Fddd",
+   "name": "α-Sulfur",
+   "formula": "S8",
+   "relation": "famous",
+   "file": "cif/070_alpha-Sulfur.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011362",
+    "url": "https://www.crystallography.net/cod/9011362.html"
+   },
+   "reference": "Rettig, S. J.; Trotter, J. (1987). Refinement of the structure of orthorhombic sulfur, alpha-S8. Acta Crystallographica, Section C 43, 2260–2262",
+   "doi": "10.1107/s0108270187088152",
+   "poster": {
+    "name": "Thenardite",
+    "formula": "Na2SO4"
+   },
+   "was": {
+    "name": "Thenardite",
+    "formula": "Na2SO4",
+    "relation": "poster",
+    "file": "cif/070_Thenardite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9004092",
+     "url": "https://www.crystallography.net/cod/9004092.html"
+    }
+   }
+  },
+  {
+   "number": 71,
+   "symbol": "Immm",
+   "name": "",
+   "formula": "Ni2V",
+   "relation": "poster",
+   "file": "cif/071_Ni2V.cif",
+   "source": {
+    "database": "COD",
+    "id": "1523674",
+    "url": "https://www.crystallography.net/cod/1523674.html"
+   },
+   "reference": "Giessen, B.C.; Grant, N.J. (1965). The crystal structures of V Ni2, V Pd2, V Pt2, and related A B2 phases. Journal of the Less-Common Metals 8, 114–119",
+   "doi": "10.1016/0022-5088(65)90102-5"
+  },
+  {
+   "number": 72,
+   "symbol": "Ibam",
+   "name": "Leningradite",
+   "formula": "PbCu3(VO4)2Cl2",
+   "relation": "poster",
+   "file": "cif/072_Leningradite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9010623",
+    "url": "https://www.crystallography.net/cod/9010623.html"
+   },
+   "reference": "Siidra, O. I.; Krivovichev, S. V.; Armbruster, T.; Filatov, S. K.; Pekov, I. V. (2007). The crystal structure of leningradite, PbCu3(VO4)2Cl2. The Canadian Mineralogist 45, 445–449",
+   "doi": "10.2113/gscanmin.45.3.445"
+  },
+  {
+   "number": 73,
+   "symbol": "Ibca",
+   "name": "Chesnokovite",
+   "formula": "Na2[SiO2(OH)2]·8H2O",
+   "relation": "poster",
+   "file": "cif/073_Chesnokovite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9013143",
+    "url": "https://www.crystallography.net/cod/9013143.html"
+   },
+   "reference": "Pekova, I. V.; Chukanov, N. V.; Zadov, A. E.; Zubkova, N. V.; Pushcharovsky D Yu (2007). Chesnokovite, Na2[SiO2(OH)2]*8H2O, the first natural sodium orthosilicate from the Lovozero alkaline pluton, Kola Peninsula: Description and crystal structure of a new mineral species. Geology of Ore Deposits 49, 727–738",
+   "doi": "10.1134/S1075701507080077"
+  },
+  {
+   "number": 74,
+   "symbol": "Imma",
+   "name": "Weberite",
+   "formula": "Na2MgAlF7",
+   "relation": "poster",
+   "file": "cif/074_Weberite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009595",
+    "url": "https://www.crystallography.net/cod/9009595.html"
+   },
+   "reference": "Giuseppetti, G.; Tadini, C. (1978). Re-examination of the crystal structure of weberite. Tschermaks Mineralogische und Petrographische Mitteilungen 25, 57–62",
+   "doi": "10.1007/bf01082204"
+  },
+  {
+   "number": 75,
+   "symbol": "P4",
+   "name": "",
+   "formula": "Bi8Ni8SI",
+   "relation": "substitute",
+   "file": "cif/075_Bi8Ni8SI.cif",
+   "source": {
+    "database": "COD",
+    "id": "4115838",
+    "url": "https://www.crystallography.net/cod/4115838.html"
+   },
+   "reference": "Alexey I. Baranov; Lars A. Kloo; Andrei V. Olenev; Boris A. Popovkin; Anatolii I. Romanenko; Andrei V. Shevelkov (2001). Unique Metallic Wires in a Novel Quasi-1D Compound. Synthesis, Crystal and Electronic Structure, and Properties of Ni8Bi8SI. Journal of the American Chemical Society 123, 12375–12379",
+   "doi": "10.1021/ja0167001",
+   "poster": {
+    "name": "Tetragonal sodium tungsten bronze",
+    "formula": "Na0.1WO3"
+   }
+  },
+  {
+   "number": 76,
+   "symbol": "P4_1",
+   "name": "β-Ca2P2O7",
+   "formula": "Ca2P2O7",
+   "relation": "substitute",
+   "file": "cif/076_beta-Ca2P2O7.cif",
+   "source": {
+    "database": "COD",
+    "id": "1001556",
+    "url": "https://www.crystallography.net/cod/1001556.html"
+   },
+   "reference": "Boudin, S. et al. (1993). Redetermination of the β-Ca2P2O7 structure. Acta Crystallographica, Section C: Crystal Structure Communications 49, 2062–2064",
+   "doi": "10.1107/s0108270193005608",
+   "poster": {
+    "name": "Percleveite-(Ce)",
+    "formula": "(Ce,La,Nd)2Si2O7",
+    "flaw": "its file has 36 of 54 sites partly occupied"
+   }
+  },
+  {
+   "number": 77,
+   "symbol": "P4_2",
+   "name": "Pinnoite",
+   "formula": "MgB2O4·3H2O",
+   "relation": "poster",
+   "file": "cif/077_Pinnoite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011070",
+    "url": "https://www.crystallography.net/cod/9011070.html"
+   },
+   "reference": "Krogh-Moe J (1967). A note on the structure of pinnoite. Acta Crystallographica 23, 500–501",
+   "doi": "10.1107/S0365110X67003044"
+  },
+  {
+   "number": 78,
+   "symbol": "P4_3",
+   "name": "",
+   "formula": "Sr2As2O7",
+   "relation": "poster",
+   "file": "cif/078_Sr2As2O7.cif",
+   "source": {
+    "database": "COD",
+    "id": "2238938",
+    "url": "https://www.crystallography.net/cod/2238938.html"
+   },
+   "reference": "Mbarek, Aicha; Edhokkar, Fadhila (2013). The <i>P</i>43 enantiomorph of Sr2As2O7. Acta Crystallographica Section E 69, i84",
+   "doi": "10.1107/S1600536813031619"
+  },
+  {
+   "number": 79,
+   "symbol": "I4",
+   "name": "",
+   "formula": "WOCl4",
+   "relation": "isotype",
+   "file": "cif/079_WOCl4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1537407",
+    "url": "https://www.crystallography.net/cod/1537407.html"
+   },
+   "reference": "Hess, H.; Hartung, H. (1966). Die Kristallstruktur von Wolframoxidchlorid W O Cl4 und Wolframoxidbromid W O Br4. Zeitschrift fuer Anorganische und Allgemeine Chemie 344, 157–166",
+   "doi": "10.1002/zaac.19663440306",
+   "poster": {
+    "formula": "WOBr4"
+   }
+  },
+  {
+   "number": 80,
+   "symbol": "I4_1",
+   "name": "β-NbO2",
+   "formula": "NbO2",
+   "relation": "poster",
+   "file": "cif/080_beta-NbO2.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB2_tI48_80_2b_4b-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB2_tI48_80_2b_4b-001/"
+   },
+   "reference": "H.-J. Schweizer and R. Gruehn, Zur Darstellung und Kristallstruktur von β-NbO2, Z. f. Naturf. B 37, 1361–1368 (1982).",
+   "doi": "10.1515/znb-1982-1101"
+  },
+  {
+   "number": 81,
+   "symbol": "P-4",
+   "name": "Ice XIX",
+   "formula": "D2O",
+   "relation": "substitute",
+   "file": "cif/081_Ice_XIX.cif",
+   "source": {
+    "database": "COD",
+    "id": "1566655",
+    "url": "https://www.crystallography.net/cod/1566655.html"
+   },
+   "reference": "Gasser, T. M.; Thoeny, A. V.; Fortes, A. D.; Loerting, T. (2021). Structural characterization of ice XIX as the second polymorph related to ice VI. Nature Communications 12, 1128",
+   "doi": "10.1038/s41467-021-21161-z",
+   "poster": {
+    "formula": "ZrP2S6"
+   }
+  },
+  {
+   "number": 82,
+   "symbol": "I-4",
+   "name": "Kesterite",
+   "formula": "Cu2ZnSnS4",
+   "relation": "famous",
+   "file": "cif/082_Kesterite.cif",
+   "source": {
+    "database": "COD",
+    "id": "4328658",
+    "url": "https://www.crystallography.net/cod/4328658.html"
+   },
+   "reference": "L. Choubrac et al. (2012). Structure Flexibility of the Cu2ZnSnS4 Absorber in Low-Cost Photovoltaic Cells: From the Stoichiometric to the Copper-Poor Compounds. Inorganic Chemistry 51, 3346–3348",
+   "doi": "10.1021/ic202569q",
+   "poster": {
+    "name": "",
+    "formula": "InPS4"
+   },
+   "was": {
+    "name": "",
+    "formula": "InPS4",
+    "relation": "poster",
+    "file": "cif/082_InPS4.cif",
+    "source": {
+     "database": "COD",
+     "id": "2106498",
+     "url": "https://www.crystallography.net/cod/2106498.html"
+    }
+   }
+  },
+  {
+   "number": 83,
+   "symbol": "P4/m",
+   "name": "",
+   "formula": "Sr5Mn5O13",
+   "relation": "substitute",
+   "file": "cif/083_Sr5Mn5O13.cif",
+   "source": {
+    "database": "COD",
+    "id": "4001115",
+    "url": "https://www.crystallography.net/cod/4001115.html"
+   },
+   "reference": "Suescun, Leopoldo et al. (2008). Oxygen Ordered Phases in LaxSr1−xMnOy (0 ≤ x ≤ 0.2, 2.5 ≤ y ≤ 3): An In Situ Neutron Powder Diffraction Study. Chemistry of Materials 20, 1636",
+   "doi": "10.1021/cm703139c",
+   "poster": {
+    "formula": "BaLa4Cu5O13.4",
+    "flaw": "its file has 9 of 11 sites partly occupied"
+   }
+  },
+  {
+   "number": 84,
+   "symbol": "P4_2/m",
+   "name": "Vysotskite",
+   "formula": "PdS",
+   "relation": "substitute",
+   "file": "cif/084_Vysotskite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9013399",
+    "url": "https://www.crystallography.net/cod/9013399.html"
+   },
+   "reference": "Brese, N. E.; Squattrito, P. J.; Ibers, J. A. (1985). Reinvestigation of the structure of PdS. Acta Crystallographica, Section C 41, 1829–1830",
+   "doi": "10.1107/S0108270185009623",
+   "poster": {
+    "formula": "Sr2Fe0.97Mo0.94O5.81",
+    "found": 87
+   }
+  },
+  {
+   "number": 85,
+   "symbol": "P4/n",
+   "name": "",
+   "formula": "[PCl4][SbF6]",
+   "relation": "poster",
+   "file": "cif/085_PCl4SbF6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2000605",
+    "url": "https://www.crystallography.net/cod/2000605.html"
+   },
+   "reference": "Preut, H.; Lennhoff, D.; Minkwitz, R. (1992). Structure of tetrachlorophosphonium hexafluoroantimonate. Acta Crystallographica Section C 48, 1648–1650",
+   "doi": "10.1107/S0108270192001173"
+  },
+  {
+   "number": 86,
+   "symbol": "P4_2/n",
+   "name": "Mopungite",
+   "formula": "NaSb(OH)6",
+   "relation": "poster",
+   "file": "cif/086_Mopungite.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB6C_tP32_86_c_3g_d-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB6C_tP32_86_c_3g_d-001/"
+   },
+   "reference": "T. Asai, Refinement of the Crystal Structure of Sodium Hexahydroxoantimonate(V), NaSb(OH)6, Bull. Chem. Soc. Japan 48, 2677–2679 (1975).",
+   "doi": "10.1246/bcsj.48.2677"
+  },
+  {
+   "number": 87,
+   "symbol": "I4/m",
+   "name": "",
+   "formula": "Sr2NiWO6",
+   "relation": "poster",
+   "file": "cif/087_Sr2NiWO6.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526460",
+    "url": "https://www.crystallography.net/cod/1526460.html"
+   },
+   "reference": "Iwanaga, D.; Inaguma, Y.; Itoh, M. (2000). Structure and magnetic properties of Sr2 Ni A O6. Materials Research Bulletin 35, 449–457",
+   "doi": "10.1016/s0025-5408(00)00222-1"
+  },
+  {
+   "number": 88,
+   "symbol": "I4_1/a",
+   "name": "YLF",
+   "formula": "LiYF4",
+   "relation": "famous",
+   "file": "cif/088_LiYF4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1531435",
+    "url": "https://www.crystallography.net/cod/1531435.html"
+   },
+   "reference": "Grzechnik, A. et al. (2002). Scheelite to fergusonite phase transition in Y Li F4 at high pressures. Physical Review, Serie 3. B - Condensed Matter (18,1978-) 65, 104102-1–104102-6",
+   "poster": {
+    "name": "",
+    "formula": "NaAlH4"
+   },
+   "was": {
+    "name": "",
+    "formula": "NaAlH4",
+    "relation": "poster",
+    "file": "cif/088_NaAlH4.cif",
+    "source": {
+     "database": "COD",
+     "id": "1533929",
+     "url": "https://www.crystallography.net/cod/1533929.html"
+    }
+   }
+  },
+  {
+   "number": 89,
+   "symbol": "P422",
+   "name": "",
+   "formula": "[Pt4(µ-OCOCH3)4(µ-OCOC5H4FeCp)4]",
+   "relation": "poster",
+   "file": "cif/089_Pt4Fe4_ferrocenecarboxylate.cif",
+   "source": {
+    "database": "COD",
+    "id": "4326839",
+    "url": "https://www.crystallography.net/cod/4326839.html"
+   },
+   "reference": "Shinji Tanaka; Kazushi Mashima (2011). Interaction of Ferrocene Moieties Across a Square Pt4 Unit: Synthesis, Characterization, and Electrochemical Properties of Carboxylate-Bridged Bimetallic Pt4Fen (n= 2, 3, and 4) Complexes. Inorganic Chemistry 50, 11384–11393",
+   "doi": "10.1021/ic201012m"
+  },
+  {
+   "number": 90,
+   "symbol": "P42_12",
+   "name": "",
+   "formula": "Ba(VO)Cu4(PO4)4",
+   "relation": "poster",
+   "file": "cif/090_BaVOCu4P4O16.cif",
+   "source": {
+    "database": "COD",
+    "id": "2002840",
+    "url": "https://www.crystallography.net/cod/2002840.html"
+   },
+   "reference": "Mueller-Buschbaum, Hk; Meyer, S (1997). Cu4 O12-Baugruppen aus planaren Cu O4-Polygonen im BariumVanadyl- Oxocuprat(II)-phosphat Ba (V O) Cu4 (P O4)4. Zeitschrift fuer Anorganische und Allgemeine Chemie 623, 1693–1698",
+   "doi": "10.1002/zaac.19976231103"
+  },
+  {
+   "number": 91,
+   "symbol": "P4_122",
+   "name": "",
+   "formula": "Ag3RuO4",
+   "relation": "substitute",
+   "file": "cif/091_Ag3RuO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2014613",
+    "url": "https://www.crystallography.net/cod/2014613.html"
+   },
+   "reference": "Klein, Wilhelm; Jansen, Martin (2005). Trisilver oxoruthenate(V), Ag3RuO4. Acta Crystallographica Section C 61, i1–i2",
+   "doi": "10.1107/s0108270104030082",
+   "poster": {
+    "formula": "Mg2TiO4",
+    "flaw": "its file has 4 of 7 sites partly occupied"
+   }
+  },
+  {
+   "number": 92,
+   "symbol": "P4_12_12",
+   "name": "Cristobalite",
+   "formula": "SiO2",
+   "relation": "poster",
+   "file": "cif/092_Cristobalite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9001578",
+    "url": "https://www.crystallography.net/cod/9001578.html"
+   },
+   "reference": "Downs, R. T.; Palmer, D. C. (1994). The pressure behavior of alpha cristobalite P = room pressure. American Mineralogist 79, 9–14"
+  },
+  {
+   "number": 93,
+   "symbol": "P4_222",
+   "name": "Tetraphenylarsonium tetrakis(dimethyldithiophosphinato)cerate(III)",
+   "formula": "[AsPh4][Ce(S2PMe2)4]",
+   "relation": "poster",
+   "file": "cif/093_AsPh4_Ce_S2PMe2_4.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB32CD4E8_tP184_93_i_16p_af_2p_4p-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB32CD4E8_tP184_93_i_16p_af_2p_4p-001/"
+   },
+   "reference": "S. Spiliadis, A. A. Pinkerton, and D. Schwarzenbach, Crystal and molecular structures of [AsPh4][Ln(S2PMe2)4](Ln = Ce or Tm) and their comparison with results obtained from paramagnetic nuclear magnetic resonance data in solution, Dalton Trans. pp. 1809–1813 (1982).",
+   "doi": "10.1039/DT9820001809"
+  },
+  {
+   "number": 94,
+   "symbol": "P4_22_12",
+   "name": "",
+   "formula": "Zn2(C14H4N2O8)·4H2O",
+   "relation": "poster",
+   "file": "cif/094_Zn2_bipyridinetetracarboxylate.cif",
+   "source": {
+    "database": "COD",
+    "id": "4110802",
+    "url": "https://www.crystallography.net/cod/4110802.html"
+   },
+   "reference": "Xiang Lin; Alexander J. Blake; Claire Wilson; Xue Zhong Sun; Neil R. Champness; Michael W. George; Peter Hubberstey; Robert Mokaya; Martin Schröder (2006). A Porous Framework Polymer Based on a Zinc(II) 4,4'-Bipyridine-2,6,2',6'-tetracarboxylate: Synthesis, Structure, and \"Zeolite-Like\" Behaviors. Journal of the American Chemical Society 128, 10745–10753",
+   "doi": "10.1021/ja060946u"
+  },
+  {
+   "number": 95,
+   "symbol": "P4_322",
+   "name": "",
+   "formula": "Na2S·9H2O",
+   "relation": "poster",
+   "file": "cif/095_Na2S_9H2O.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008100",
+    "url": "https://www.crystallography.net/cod/9008100.html"
+   },
+   "reference": "Bedlivy, D.; Preisinger, A. (1965). Die struktur von Na2S*9H2O und Na2Se*9H2O. Zeitschrift fur Kristallographie 121, 114–130",
+   "doi": "10.1524/zkri.1965.121.2-4.114"
+  },
+  {
+   "number": 96,
+   "symbol": "P4_32_12",
+   "name": "Keatite",
+   "formula": "SiO2",
+   "relation": "substitute",
+   "file": "cif/096_Keatite.cif",
+   "source": {
+    "database": "COD",
+    "id": "8107522",
+    "url": "https://www.crystallography.net/cod/8107522.html"
+   },
+   "reference": "Grosskreuz, Isabel; Marler, Bernd (2023). Rietveld structure analysis of keatite, a rare, metastable SiO2 polymorph. Zeitschrift für Kristallographie - New Crystal Structures 238, 655–657",
+   "doi": "10.1515/ncrs-2023-0135",
+   "poster": {
+    "name": "β-Spodumene",
+    "formula": "LiAlSi2O6",
+    "flaw": "its file has 5 of 8 sites partly occupied"
+   }
+  },
+  {
+   "number": 97,
+   "symbol": "I422",
+   "name": "Ekanite",
+   "formula": "ThCa2Si8O20",
+   "relation": "poster",
+   "file": "cif/097_Ekanite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1539547",
+    "url": "https://www.crystallography.net/cod/1539547.html"
+   },
+   "reference": "Szymanski, J.T.; Owens, D.R.; Chao, G.Y.; Roberts, A.C.; Ansell, H.G. (1982). A mineralogical study and cristal-structure determination of nonmetamicht ekanite, Th Ca2 Si8 O20. Canadian Mineralogist 20, 65–75"
+  },
+  {
+   "number": 98,
+   "symbol": "I4_122",
+   "name": "CPF-1",
+   "formula": "C8H5MgO5",
+   "relation": "poster",
+   "file": "cif/098_CPF-1.cif",
+   "source": {
+    "database": "COD",
+    "id": "7106993",
+    "url": "https://www.crystallography.net/cod/7106993.html"
+   },
+   "reference": "Qipu Lin; Tao Wu; Shoutian Zheng; Xianhui Bu; Pingyun Feng (2011). A Chiral Tetragonal Magnesium-Carboxylate Framework with Nanotubular Channels. Chem.Commun. 47, 11852",
+   "doi": "10.1039/c1cc14836b"
+  },
+  {
+   "number": 99,
+   "symbol": "P4mm",
+   "name": "",
+   "formula": "BaTiO3",
+   "relation": "poster",
+   "file": "cif/099_BaTiO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1513252",
+    "url": "https://www.crystallography.net/cod/1513252.html"
+   },
+   "reference": "Yasuda, Nobuhiro; Murayama, Haruno; Fukuyama, Yoshimitsu; Kim, Jungeun; Kimura, Shigeru; Toriumi, Koshiro; Tanaka, Yoshihito; Moritomo, Yutaka; Kuroiwa, Yoshihiro; Kato, Kenichi; Tanaka, Hitoshi; Takata, Masaki (2009). X-ray diffractometry for the structure determination of a submicrometre single powder grain. Journal of Synchrotron Radiation 16, 352–357",
+   "doi": "10.1107/S090904950900675X"
+  },
+  {
+   "number": 100,
+   "symbol": "P4bm",
+   "name": "",
+   "formula": "Na0.5Bi0.5TiO3",
+   "relation": "poster",
+   "file": "cif/100_NaBiTi2O6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2103296",
+    "url": "https://www.crystallography.net/cod/2103296.html"
+   },
+   "reference": "Jones, G. O.; Thomas, P. A. (2002). Investigation of the structure and phase transitions in the novel A-site substituted distorted perovskite compound Na0.5Bi0.5TiO3. Acta Crystallographica Section B 58, 168–178",
+   "doi": "10.1107/S0108768101020845"
+  },
+  {
+   "number": 101,
+   "symbol": "P4_2cm",
+   "name": "",
+   "formula": "[N(CH3)4][Cu2(NCS)3]",
+   "relation": "poster",
+   "file": "cif/101_Me4N_Cu2_NCS_3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1528438",
+    "url": "https://www.crystallography.net/cod/1528438.html"
+   },
+   "reference": "Dilshad, R.; Klepp, K.O.; Boller, H. (2005). [Me4 N] [Cu2 (N C S)3] a compound having a framework structure with large channels. Solid State Sciences 7, 1230–1235",
+   "doi": "10.1016/j.solidstatesciences.2004.11.028"
+  },
+  {
+   "number": 102,
+   "symbol": "P4_2nm",
+   "name": "",
+   "formula": "S4N2",
+   "relation": "poster",
+   "file": "cif/102_S4N2.cif",
+   "source": {
+    "database": "COD",
+    "id": "4031496",
+    "url": "https://www.crystallography.net/cod/4031496.html"
+   },
+   "reference": "Small, R.W.H.; Banister, A.J.; Hauptman, Z.V. (1981). Tetrasulphur dinitride, its preparation, crystal structure and solid-state decomposition to give Poly(sulphur nitride). Journal of the Chemical Society. Dalton Transactions, Inorganic Chemistry (1972-) 1981, 2188–2191",
+   "doi": "10.1039/dt9810002188"
+  },
+  {
+   "number": 103,
+   "symbol": "P4cc",
+   "name": "",
+   "formula": "VSe2O6",
+   "relation": "poster",
+   "file": "cif/103_VSe2O6.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A6B2C_tP72_103_abc5d_2d_abc-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A6B2C_tP72_103_abc5d_2d_abc-001/"
+   },
+   "reference": "G. Meunier, M. Bertaud, and J. Galy, Cristallochimie du sélénium(+IV). I. VSe2O6, une structure à trois chaines parallèles (VO5)6n-n indépendantes pontées par des groupements (Se2O)6+, Acta Crystallogr. Sect. B 30, 2834–2839 (1974).",
+   "doi": "10.1107/S0567740874008260"
+  },
+  {
+   "number": 104,
+   "symbol": "P4nc",
+   "name": "",
+   "formula": "Tl4HgI6",
+   "relation": "substitute",
+   "file": "cif/104_Tl4HgI6.cif",
+   "source": {
+    "database": "COD",
+    "id": "1534196",
+    "url": "https://www.crystallography.net/cod/1534196.html"
+   },
+   "reference": "Badikov, D.V.; Badikov, V.V.; Kuz'micheva, G.M.; Panyutin, V.L.; Shevyrdyaeva, G.S.; Rybakov, V.B.; Chizhikov, V.I.; Shcherbakova, E.S. (2004). Growth and X-ray diffraction study of Tl4 Hg I6 crystals. Neorganicheskie Materialy 40, 372–379 (in English: Inorganic Materials 40, 314–320)",
+   "doi": "10.1023/b:inma.0000020535.59699.ff",
+   "poster": {
+    "formula": "HgTlBa2CuOx"
+   }
+  },
+  {
+   "number": 105,
+   "symbol": "P4_2mc",
+   "name": "",
+   "formula": "BaGe2P2",
+   "relation": "poster",
+   "file": "cif/105_BaGe2P2.cif",
+   "source": {
+    "database": "COD",
+    "id": "7222662",
+    "url": "https://www.crystallography.net/cod/7222662.html"
+   },
+   "reference": "Eisenmann, B.; Schaefer, H. (1981). Zintlphasen mit binaeren Anionen: Zur Kenntnis von Ba Ge2 P2 und Ba Ge2 As2. Zeitschrift fuer Naturforschung, Teil B. Anorganische Chemie, Organische Chemie (33,1978-41,1986) 36, 415–419",
+   "doi": "10.1515/znb-1981-0403"
+  },
+  {
+   "number": 106,
+   "symbol": "P4_2bc",
+   "name": "",
+   "formula": "NaZn(OH)3",
+   "relation": "poster",
+   "file": "cif/106_NaZnOH3.cif",
+   "source": {
+    "database": "COD",
+    "id": "2101590",
+    "url": "https://www.crystallography.net/cod/2101590.html"
+   },
+   "reference": "Abrahams, S. C. (1996). New ferroelectric inorganic materials predicted in point group 4<i>mm</i>. Acta Crystallographica Section B 52, 790–805",
+   "doi": "10.1107/s0108768196004594"
+  },
+  {
+   "number": 107,
+   "symbol": "I4mm",
+   "name": "",
+   "formula": "Sm2Cu4Sn5",
+   "relation": "poster",
+   "file": "cif/107_Sm2Cu4Sn5.cif",
+   "source": {
+    "database": "COD",
+    "id": "1528079",
+    "url": "https://www.crystallography.net/cod/1528079.html"
+   },
+   "reference": "Skolozdra, R.V.; Komarovskaya, L.P.; Terletskaya, E.E.; Aksel'rud, L.G. (1991). Crystal structure of Sm2 Cu4 Sn5. Kristallografiya 36, 492–493"
+  },
+  {
+   "number": 108,
+   "symbol": "I4cm",
+   "name": "",
+   "formula": "Rb5Nb3OF18",
+   "relation": "poster",
+   "file": "cif/108_Rb5Nb3OF18.cif",
+   "source": {
+    "database": "COD",
+    "id": "2101596",
+    "url": "https://www.crystallography.net/cod/2101596.html"
+   },
+   "reference": "Abrahams, S. C. (1996). New ferroelectric inorganic materials predicted in point group 4<i>mm</i>. Acta Crystallographica Section B 52, 790–805",
+   "doi": "10.1107/S0108768196004594"
+  },
+  {
+   "number": 109,
+   "symbol": "I4_1md",
+   "name": "",
+   "formula": "NbAs",
+   "relation": "isotype",
+   "file": "cif/109_NbAs.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB_tI8_109_a_a-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB_tI8_109_a_a-001/"
+   },
+   "reference": "S. Furuseth and A. Kjekshus, On the Arsendies and Antimonides of Niobium, Acta Chem. Scand. 18, 1180–1195 (1964).",
+   "doi": "10.3891/acta.chem.scand.18-1180",
+   "poster": {
+    "formula": "NbP"
+   }
+  },
+  {
+   "number": 110,
+   "symbol": "I4_1cd",
+   "name": "",
+   "formula": "Be(BH4)2",
+   "relation": "poster",
+   "file": "cif/110_BeBH42.cif",
+   "source": {
+    "database": "COD",
+    "id": "4343675",
+    "url": "https://www.crystallography.net/cod/4343675.html"
+   },
+   "reference": "Marynick, D.S.; Lipscomb, W.N. (1972). Crystal structure of beryllium borohydride. Inorganic Chemistry 11, 820–823",
+   "doi": "10.1021/ic50110a033"
+  },
+  {
+   "number": 111,
+   "symbol": "P-42m",
+   "name": "β-Ag2HgI4",
+   "formula": "Ag2HgI4",
+   "relation": "substitute",
+   "file": "cif/111_beta-Ag2HgI4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1010459",
+    "url": "https://www.crystallography.net/cod/1010459.html"
+   },
+   "reference": "Ketelaar, J A A (1931). Strukturbestimmung der komplexen Quecksilber-Verbindungen Ag2 Hg I4 und Cu2 Hg I4. Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik, Kristallchemie (-144,1977) 80, 190–203",
+   "doi": "10.1524/zkri.1931.80.1.190",
+   "poster": {
+    "formula": "Cu2WS4"
+   }
+  },
+  {
+   "number": 112,
+   "symbol": "P-42c",
+   "name": "Eskebornite",
+   "formula": "CuFeSe2",
+   "relation": "poster",
+   "file": "cif/112_Eskebornite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012063",
+    "url": "https://www.crystallography.net/cod/9012063.html"
+   },
+   "reference": "Delgado, J. M.; Diaz de Delgado, G.; Quintero, M.; Woolley, J. C. (1992). The crystal structure of copper iron selenide, CuFeSe2. Materials Research Bulletin 27, 367–373",
+   "doi": "10.1016/0025-5408(92)90066-9"
+  },
+  {
+   "number": 113,
+   "symbol": "P-42_1m",
+   "name": "",
+   "formula": "[NF4][BF4]",
+   "relation": "poster",
+   "file": "cif/113_NF4BF4.cif",
+   "source": {
+    "database": "COD",
+    "id": "4331444",
+    "url": "https://www.crystallography.net/cod/4331444.html"
+   },
+   "reference": "Fawcett, J.; Christe, K.O.; Russell, D.R.; Thorup, N.; David, L.M. (1988). Crystal structure of (N F4)(+) salts. Inorganic Chemistry 27, 2450–2454",
+   "doi": "10.1021/ic00287a016"
+  },
+  {
+   "number": 114,
+   "symbol": "P-42_1c",
+   "name": "",
+   "formula": "Na3PS4",
+   "relation": "poster",
+   "file": "cif/114_Na3PS4.cif",
+   "source": {
+    "database": "COD",
+    "id": "7229732",
+    "url": "https://www.crystallography.net/cod/7229732.html"
+   },
+   "reference": "Nishimura, Shin-ichi; Tanibata, Naoto; Hayashi, Akitoshi; Tatsumisago, Masahiro; Yamada, Atsuo (2017). The crystal structure and sodium disorder of high-temperature polymorph β-Na3PS4. Journal of Materials Chemistry A 5, 25025",
+   "doi": "10.1039/C7TA08391B"
+  },
+  {
+   "number": 115,
+   "symbol": "P-4m2",
+   "name": "",
+   "formula": "Hf2CuSb3",
+   "relation": "poster",
+   "file": "cif/115_Hf2CuSb3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526691",
+    "url": "https://www.crystallography.net/cod/1526691.html"
+   },
+   "reference": "Koblyuk, N.D.; Melnyk, G.A.; Romaka, L.P.; Bodak, O.I.; Fruchart, D. (2001). Crystal structure of Zr2 Cu Sb3 and related compounds. Journal of Alloys Compd. 317, 284–286",
+   "doi": "10.1016/s0925-8388(00)01349-9"
+  },
+  {
+   "number": 116,
+   "symbol": "P-4c2",
+   "name": "",
+   "formula": "KNbF6",
+   "relation": "poster",
+   "file": "cif/116_KNbF6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2310528",
+    "url": "https://www.crystallography.net/cod/2310528.html"
+   },
+   "reference": "Bode, H.; von Boehren, H. (1958). Die Kristallstruktur des Kaliumhexafluoroniobats und des Kaliumhexafluorotantalats. Acta Crystallographica (1,1948-23,1967) 11, 80–82",
+   "doi": "10.1107/s0365110x58000220"
+  },
+  {
+   "number": 117,
+   "symbol": "P-4b2",
+   "name": "Sphaerobismoite",
+   "formula": "β-Bi2O3",
+   "relation": "substitute",
+   "file": "cif/117_Sphaerobismoite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012327",
+    "url": "https://www.crystallography.net/cod/9012327.html"
+   },
+   "reference": "Gattow, G.; Schutze, D. (1964). Uber Wismutoxide. VI. Uber ein Wismut(III)-oxid mit hoherem sauerstoffgehalt (beta-modifikation). Zeitschrift fur Anorganische und Allgemeine Chemie 328, 44–68",
+   "doi": "10.1002/zaac.19643280106",
+   "poster": {
+    "name": "Minium",
+    "formula": "Pb3O4",
+    "found": 135
+   }
+  },
+  {
+   "number": 118,
+   "symbol": "P-4n2",
+   "name": "[2.2]Paracyclophane",
+   "formula": "C16H16",
+   "relation": "substitute",
+   "file": "cif/118_Paracyclophane.cif",
+   "source": {
+    "database": "COD",
+    "id": "2105998",
+    "url": "https://www.crystallography.net/cod/2105998.html"
+   },
+   "reference": "Wolf, Hilke; Jørgensen, Mads R. V.; Chen, Yu-Sheng; Herbst-Irmer, Regine; Stalke, Dietmar (2015). Charge density investigations on [2,2]-paracyclophane -- in data we trust. Acta Crystallographica Section B 71",
+   "doi": "10.1107/S2052520614026080",
+   "poster": {
+    "formula": "Fe(NH3)6AgSbS4"
+   }
+  },
+  {
+   "number": 119,
+   "symbol": "I-4m2",
+   "name": "Jasmundite",
+   "formula": "Ca22(SiO4)8O4S2",
+   "relation": "substitute",
+   "file": "cif/119_Jasmundite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011220",
+    "url": "https://www.crystallography.net/cod/9011220.html"
+   },
+   "reference": "Dent Glasser, L. S.; Lee, C. K. (1981). The structure of jasmundite, Ca22(SiO4)8O4S2. Acta Crystallographica, Section B 37, 803–806",
+   "doi": "10.1107/S0567740881004366",
+   "poster": {
+    "formula": "KMnTe2"
+   }
+  },
+  {
+   "number": 120,
+   "symbol": "I-4c2",
+   "name": "",
+   "formula": "BeSO4·4H2O",
+   "relation": "poster",
+   "file": "cif/120_BeSO4_4H2O.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB8C8D_tI72_120_b_2i_2i_c-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB8C8D_tI72_120_b_2i_2i_c-001/"
+   },
+   "reference": "S. K. Sikka and R. Chidambaram, A neutron diffraction determination of the structure of beryllium sulphate tetrahydrate, BeSO4·4H2O, Acta Crystallogr. Sect. B 25, 310–315 (1969).",
+   "doi": "10.1107/S0567740869002160"
+  },
+  {
+   "number": 121,
+   "symbol": "I-42m",
+   "name": "Stannite",
+   "formula": "Cu2FeSnS4",
+   "relation": "substitute",
+   "file": "cif/121_Stannite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004745",
+    "url": "https://www.crystallography.net/cod/9004745.html"
+   },
+   "reference": "Bonazzi, P.; Bindi, L.; Bernardini, G. P.; Menchetti, S. (2003). A model for the mechanism of incorporation of Cu, Fe and Zn in the stannite - kesterite series, Cu2FeSnS4 - Cu2ZnSnS4. The Canadian Mineralogist 41, 639–647",
+   "doi": "10.2113/gscanmin.41.3.639",
+   "poster": {
+    "name": "Jasmundite",
+    "formula": "Ca22(SiO4)8O4S2",
+    "found": 119
+   }
+  },
+  {
+   "number": 122,
+   "symbol": "I-42d",
+   "name": "Chalcopyrite",
+   "formula": "CuFeS2",
+   "relation": "famous",
+   "file": "cif/122_Chalcopyrite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9015234",
+    "url": "https://www.crystallography.net/cod/9015234.html"
+   },
+   "reference": "Knight, K. S.; Marshall, W. G.; Zochowski, S. W. (2011). The low-temperature and high-pressure thermoelastic and structural properties of chalcopyrite, CuFeS2. The Canadian Mineralogist 49, 1015–1034",
+   "doi": "10.3749/canmin.49.4.1015",
+   "poster": {
+    "name": "Ice XII",
+    "formula": "D2O"
+   },
+   "was": {
+    "name": "Ice XII",
+    "formula": "D2O",
+    "relation": "poster",
+    "file": "cif/122_Ice_XII.cif",
+    "source": {
+     "database": "COD",
+     "id": "1566646",
+     "url": "https://www.crystallography.net/cod/1566646.html"
+    }
+   }
+  },
+  {
+   "number": 123,
+   "symbol": "P4/mmm",
+   "name": "",
+   "formula": "CeCoIn5",
+   "relation": "famous",
+   "file": "cif/123_CeCoIn5.cif",
+   "source": {
+    "database": "COD",
+    "id": "1524640",
+    "url": "https://www.crystallography.net/cod/1524640.html"
+   },
+   "reference": "Kal'ichak, Ya.M. et al. (1989). Crystalline structures of compounds R Co In5 (R= Ce, Pr, Nd, Sm, Gd, Tb, Dy, Ho, Y) and R2 Co In5 (R= Ce, Pr, Nd, Sm, Gd, Dy, Dy, Ho, Er, Tm, Y). Izvestiya Akademii Nauk SSSR, Metally 1989, 213–215",
+   "poster": {
+    "name": "Macedonite (550 °C)",
+    "formula": "PbTiO3",
+    "found": 221
+   },
+   "was": {
+    "name": "Tetra-auricupride",
+    "formula": "AuCu",
+    "relation": "substitute",
+    "file": "cif/123_Tetra-auricupride.cif",
+    "source": {
+     "database": "COD",
+     "id": "9004223",
+     "url": "https://www.crystallography.net/cod/9004223.html"
+    }
+   }
+  },
+  {
+   "number": 124,
+   "symbol": "P4/mcc",
+   "name": "",
+   "formula": "NbTe4",
+   "relation": "isotype",
+   "file": "cif/124_NbTe4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2300522",
+    "url": "https://www.crystallography.net/cod/2300522.html"
+   },
+   "reference": "Dusek, M.; Petricek, V.; Dinnebier, R.E.; Wunschel, M.; van Smaalen, S. (2001). Refinement of modulated structures against X-ray powder diffraction data with JANA2000. Journal of Applied Crystallography 34, 398–404",
+   "doi": "10.1107/s0021889801003302",
+   "poster": {
+    "formula": "TaTe4"
+   }
+  },
+  {
+   "number": 125,
+   "symbol": "P4/nbm",
+   "name": "Sodium calcium cyclo-tetraarsenate",
+   "formula": "CaNa2As4O12",
+   "relation": "poster",
+   "file": "cif/125_Sodium_calcium_cyclo-tetraarsenate.cif",
+   "source": {
+    "database": "COD",
+    "id": "8101422",
+    "url": "https://www.crystallography.net/cod/8101422.html"
+   },
+   "reference": "Graia, Mohsen; Driss, Ahmed; Jouini, Tahar (1999). Crystal structure of sodium calcium cyclo-tetraarsenate(V), CaNa2As4O12. Zeitschrift für Kristallographie - New Crystal Structures 214, 1–2",
+   "doi": "10.1515/ncrs-1999-0102"
+  },
+  {
+   "number": 126,
+   "symbol": "P4/nnc",
+   "name": "Torbernite",
+   "formula": "Cu(UO2)2(PO4)2·12H2O",
+   "relation": "substitute",
+   "file": "cif/126_Torbernite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004737",
+    "url": "https://www.crystallography.net/cod/9004737.html"
+   },
+   "reference": "Locock, A. J.; Burns, P. C. (2003). Crystal structures and synthesis of the copper-dominant members of the autunite and meta-autunite groups: Torbernite, zeunerite, metatorbernite and metazeunerite. The Canadian Mineralogist 41, 489–502",
+   "doi": "10.2113/gscanmin.41.2.489",
+   "poster": {
+    "formula": "BaAl2Se4"
+   }
+  },
+  {
+   "number": 127,
+   "symbol": "P4/mbm",
+   "name": "Phosgenite",
+   "formula": "Pb2(CO3)Cl2",
+   "relation": "poster",
+   "file": "cif/127_Phosgenite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009573",
+    "url": "https://www.crystallography.net/cod/9009573.html"
+   },
+   "reference": "Giuseppetti, G.; Tadini, C. (1974). Reexamination of the crystal structure of phosgenite, Pb2Cl2(CO3). Tschermaks Mineralogische und Petrographische Mitteilungen 21, 101–109",
+   "doi": "10.1007/bf01081262"
+  },
+  {
+   "number": 128,
+   "symbol": "P4/mnc",
+   "name": "Chiolite",
+   "formula": "Na5Al3F14",
+   "relation": "substitute",
+   "file": "cif/128_Chiolite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012139",
+    "url": "https://www.crystallography.net/cod/9012139.html"
+   },
+   "reference": "Jacoboni, C.; Leble, A.; Rousseau, J. J. (1981). Determination precise de la structure de la chiolite Na5Al3F14 et etude par R.P.E. de Na5Al3F14:Cr3+. Journal of Solid State Chemistry 36, 297–304",
+   "doi": "10.1016/0022-4596(81)90440-0",
+   "poster": {
+    "name": "Fluorapophyllite",
+    "formula": "KCa4Si8O20F·8H2O",
+    "flaw": "its file has 5 of 12 sites partly occupied"
+   }
+  },
+  {
+   "number": 129,
+   "symbol": "P4/nmm",
+   "name": "Iron selenide",
+   "formula": "FeSe",
+   "relation": "famous",
+   "file": "cif/129_FeSe.cif",
+   "source": {
+    "database": "COD",
+    "id": "4002152",
+    "url": "https://www.crystallography.net/cod/4002152.html"
+   },
+   "reference": "Greenfield, Joshua T. et al. (2015). A Solution for Solution-Produced β-FeSe: Elucidating and Overcoming Factors that Prevent Superconductivity. Chemistry of Materials 27, 588",
+   "doi": "10.1021/cm5041612",
+   "poster": {
+    "name": "Litharge",
+    "formula": "PbO"
+   },
+   "was": {
+    "name": "Litharge",
+    "formula": "PbO",
+    "relation": "poster",
+    "file": "cif/129_Litharge.cif",
+    "source": {
+     "database": "COD",
+     "id": "2310434",
+     "url": "https://www.crystallography.net/cod/2310434.html"
+    }
+   }
+  },
+  {
+   "number": 130,
+   "symbol": "P4/ncc",
+   "name": "",
+   "formula": "Bi2CuO4",
+   "relation": "poster",
+   "file": "cif/130_Bi2CuO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1006028",
+    "url": "https://www.crystallography.net/cod/1006028.html"
+   },
+   "reference": "Garcia Munoz, J L; Rodriguez Carvajal, J; Sapina, F; Sanchis, M J; Ibanez, R; Beltran Porter, D (1990). Crystal and magnetic structures of Bi2CuO4. Journal of Physics: Condensed Matter 2, 2205–2214",
+   "doi": "10.1088/0953-8984/2/9/010"
+  },
+  {
+   "number": 131,
+   "symbol": "P4_2/mmc",
+   "name": "Cooperite",
+   "formula": "PtS",
+   "relation": "substitute",
+   "file": "cif/131_Cooperite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1011334",
+    "url": "https://www.crystallography.net/cod/1011334.html"
+   },
+   "reference": "Bannister, F A; Hey, M H (1932). Determination of minerals in platinum concentrates from the Transvaal by X-ray methods. Mineralogical Magazine and Journal of the Mineralogical Society 23, 188–206",
+   "doi": "10.1180/minmag.1932.023.138.05",
+   "poster": {
+    "formula": "CaPt2O4"
+   }
+  },
+  {
+   "number": 132,
+   "symbol": "P4_2/mcm",
+   "name": "",
+   "formula": "NiZn(CN)4",
+   "relation": "poster",
+   "file": "cif/132_NiZnCN4.cif",
+   "source": {
+    "database": "COD",
+    "id": "7211956",
+    "url": "https://www.crystallography.net/cod/7211956.html"
+   },
+   "reference": "Yuan, Ai-Hua; Lu, Run-Qin; Zhou, Hu; Chen, Ying-Ying; Li, Yi-Zhi (2010). Three unique two-fold interpenetrated three-dimensional networks with PtS-type topology constructed from [M(CN)4]2&#x2212; (M = Ni, Pd, Pt) as &#x201C;square-planar&#x201D; building blocks. CrystEngComm 12, 1382",
+   "doi": "10.1039/b917262a"
+  },
+  {
+   "number": 133,
+   "symbol": "P4_2/nbc",
+   "name": "",
+   "formula": "MnTe2O5",
+   "relation": "poster",
+   "file": "cif/133_MnTe2O5.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009835",
+    "url": "https://www.crystallography.net/cod/9009835.html"
+   },
+   "reference": "Miletich, R. (1993). Copper-substituted manganese-denningites, Mn(Mn1-xCux)(Te2O5)2(0<=x<=1): synthesis and crystal chemistry. Mineralogy and Petrology 48, 129–145",
+   "doi": "10.1007/BF01163092",
+   "poster": {
+    "formula": "Mn2(Te2O5)2"
+   }
+  },
+  {
+   "number": 134,
+   "symbol": "P4_2/nnm",
+   "name": "",
+   "formula": "CuSn(OH)6",
+   "relation": "poster",
+   "file": "cif/134_CuSnOH6.cif",
+   "source": {
+    "database": "COD",
+    "id": "9009750",
+    "url": "https://www.crystallography.net/cod/9009750.html"
+   },
+   "reference": "Morgenstern-Badarau I (1976). Effet Jahn-Teller et structure cristalline de l'hydroxyde CuSn(OH)6. Journal of Solid State Chemistry 17, 399–406",
+   "doi": "10.1016/S0022-4596(76)80010-2"
+  },
+  {
+   "number": 135,
+   "symbol": "P4_2/mbc",
+   "name": "",
+   "formula": "SeO2",
+   "relation": "poster",
+   "file": "cif/135_SeO2.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008417",
+    "url": "https://www.crystallography.net/cod/9008417.html"
+   },
+   "reference": "Stahl, K.; Legros, J. P.; Galy, J. (1992). The crystal structure of SeO2 at 139 and 286 K. Zeitschrift fur Kristallographie 202, 99–107",
+   "doi": "10.1524/zkri.1992.202.1-2.99"
+  },
+  {
+   "number": 136,
+   "symbol": "P4_2/mnm",
+   "name": "Rutile",
+   "formula": "TiO2",
+   "relation": "poster",
+   "file": "cif/136_Rutile.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007531",
+    "url": "https://www.crystallography.net/cod/9007531.html"
+   },
+   "reference": "Baur, W. H.; Khan, A. A. (1971). Rutile-type compounds. IV. SiO2, GeO2 and a comparison with other rutile-type structures. Acta Crystallographica, Section B 27, 2133–2139",
+   "doi": "10.1107/S0567740871005466"
+  },
+  {
+   "number": 137,
+   "symbol": "P4_2/nmc",
+   "name": "",
+   "formula": "HgI2",
+   "relation": "poster",
+   "file": "cif/137_HgI2.cif",
+   "source": {
+    "database": "COD",
+    "id": "2103470",
+    "url": "https://www.crystallography.net/cod/2103470.html"
+   },
+   "reference": "Hostettler, Marc; Birkedal, Henrik; Schwarzenbach, Dieter (2002). The structure of orange HgI2. I. Polytypic layer structure. Acta Crystallographica Section B 58, 903–913",
+   "doi": "10.1107/S010876810201618X"
+  },
+  {
+   "number": 138,
+   "symbol": "P4_2/ncm",
+   "name": "",
+   "formula": "AuI",
+   "relation": "poster",
+   "file": "cif/138_AuI.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008986",
+    "url": "https://www.crystallography.net/cod/9008986.html"
+   },
+   "reference": "Wyckoff, R. W. G. (1963). Second edition. Interscience Publishers, New York, New York. Crystal Structures 1, 85–237"
+  },
+  {
+   "number": 139,
+   "symbol": "I4/mmm",
+   "name": "Strontium ruthenate",
+   "formula": "Sr2RuO4",
+   "relation": "famous",
+   "file": "cif/139_Sr2RuO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "1542588",
+    "url": "https://www.crystallography.net/cod/1542588.html"
+   },
+   "reference": "Miwa, K. et al. (2007). Electrical properties of the Sr2 Ru1-x Tix O4 solid solutions. Journal of the European Ceramic Society 27, 4287–4290",
+   "doi": "10.1016/j.jeurceramsoc.2007.02.146",
+   "poster": {
+    "name": "Indium",
+    "formula": "In"
+   },
+   "was": {
+    "name": "Indium",
+    "formula": "In",
+    "relation": "poster",
+    "file": "cif/139_Indium.cif",
+    "source": {
+     "database": "COD",
+     "id": "9012374",
+     "url": "https://www.crystallography.net/cod/9012374.html"
+    }
+   }
+  },
+  {
+   "number": 140,
+   "symbol": "I4/mcm",
+   "name": "Khatyrkite",
+   "formula": "CuAl2",
+   "relation": "poster",
+   "file": "cif/140_Khatyrkite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012196",
+    "url": "https://www.crystallography.net/cod/9012196.html"
+   },
+   "reference": "Meetsma, A.; de Boer, J. L.; van Smaalen, S. (1989). Refinement of the crystal structure of tetragonal Al2Cu. Journal of Solid State Chemistry 83, 370–372",
+   "doi": "10.1016/0022-4596(89)90188-6"
+  },
+  {
+   "number": 141,
+   "symbol": "I4_1/amd",
+   "name": "Zircon",
+   "formula": "ZrSiO4",
+   "relation": "famous",
+   "file": "cif/141_Zircon.cif",
+   "source": {
+    "database": "COD",
+    "id": "9002554",
+    "url": "https://www.crystallography.net/cod/9002554.html"
+   },
+   "reference": "Finch, R. J. et al. (2001). Rare-earth elements in synthetic zircon: Part 2. A single-crystal X-ray study of xenotime substitution. American Mineralogist 86, 681–689",
+   "poster": {
+    "name": "",
+    "formula": "CeSiO4"
+   },
+   "was": {
+    "name": "",
+    "formula": "CeSiO4",
+    "relation": "poster",
+    "file": "cif/141_CeSiO4.cif",
+    "source": {
+     "database": "COD",
+     "id": "9012497",
+     "url": "https://www.crystallography.net/cod/9012497.html"
+    }
+   }
+  },
+  {
+   "number": 142,
+   "symbol": "I4_1/acd",
+   "name": "",
+   "formula": "Sr2IrO4",
+   "relation": "parent",
+   "file": "cif/142_Sr2IrO4.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB4C2_tI56_142_a_df_d-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB4C2_tI56_142_a_df_d-001/"
+   },
+   "reference": "M. K. Crawford, M. A. Subramanian, R. L. Harlow, J. A. Fernandez-Baca, Z. R. Wang, and D. C. Johnston, Structural and magnetic studies of Sr2IrO4, Phys. Rev. B 49, 9198–9201 (1994).",
+   "doi": "10.1103/PhysRevB.49.9198",
+   "poster": {
+    "formula": "(Sr1.9Ba0.1)IrO4"
+   }
+  },
+  {
+   "number": 143,
+   "symbol": "P3",
+   "name": "Simpsonite",
+   "formula": "Al4Ta3O13(OH)",
+   "relation": "poster",
+   "file": "cif/143_Simpsonite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004255",
+    "url": "https://www.crystallography.net/cod/9004255.html"
+   },
+   "reference": "Ercit, T. S.; Cerny, P.; Hawthorne, F. C. (1992). The crystal chemistry of simpsonite. The Canadian Mineralogist 30, 663–671"
+  },
+  {
+   "number": 144,
+   "symbol": "P3_1",
+   "name": "Stillwellite-(Ce)",
+   "formula": "CeBSiO5",
+   "relation": "poster",
+   "file": "cif/144_Stillwellite-Ce.cif",
+   "source": {
+    "database": "COD",
+    "id": "9016367",
+    "url": "https://www.crystallography.net/cod/9016367.html"
+   },
+   "reference": "Callegari, A.; Giuseppetti, G.; Mazzi, F.; Tadini, C. (1992). The refinement of the crystal structure of stillwellite: RE[BSiO5]. Neues Jahrbuch fur Mineralogie, Monatshefte 1992, 49–57"
+  },
+  {
+   "number": 145,
+   "symbol": "P3_2",
+   "name": "β-Glycine",
+   "formula": "C2H5NO2",
+   "relation": "substitute",
+   "file": "cif/145_beta-Glycine.cif",
+   "source": {
+    "database": "COD",
+    "id": "4037663",
+    "url": "https://www.crystallography.net/cod/4037663.html"
+   },
+   "reference": "Brunner, Henri; Tsuno, Takashi; Balázs, Gábor (2019). Chiral Selectivity in the Achiral Amino Acid Glycine. The Journal of organic chemistry",
+   "doi": "10.1021/acs.joc.9b02726",
+   "poster": {
+    "name": "Sheldrickite",
+    "formula": "NaCa3(CO3)2F3·H2O",
+    "flaw": "it has 6 elements"
+   }
+  },
+  {
+   "number": 146,
+   "symbol": "R3",
+   "name": "",
+   "formula": "MgSO3·6H2O",
+   "relation": "poster",
+   "file": "cif/146_MgSO3_6H2O.cif",
+   "source": {
+    "database": "COD",
+    "id": "1100103",
+    "url": "https://www.crystallography.net/cod/1100103.html"
+   },
+   "reference": "Flack, H (1973). Etude de la structure cristalline du sulfite de magnesium hexahydrate, Mg S O3 (H2 O)6. Acta Crystallographica B (24,1968-38,1982) 29, 656–658",
+   "doi": "10.1107/S0567740873003110"
+  },
+  {
+   "number": 147,
+   "symbol": "P-3",
+   "name": "",
+   "formula": "K2TeO3",
+   "relation": "poster",
+   "file": "cif/147_K2TeO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "2107217",
+    "url": "https://www.crystallography.net/cod/2107217.html"
+   },
+   "reference": "Andersen, L.; Langer, V.; Stroemberg, A.; Stroemberg, D. (1989). The structure of K2 Te O3 - an experimental and theoretical study. Acta Crystallographica B (39,1983-) 45, 344–348",
+   "doi": "10.1107/s0108768189004684"
+  },
+  {
+   "number": 148,
+   "symbol": "R-3",
+   "name": "Dolomite",
+   "formula": "CaMg(CO3)2",
+   "relation": "poster",
+   "file": "cif/148_Dolomite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000083",
+    "url": "https://www.crystallography.net/cod/9000083.html"
+   },
+   "reference": "Steinfink, H.; Sans, F. J. (1959). Refinement of the crystal structure of dolomite. American Mineralogist 44, 679–682"
+  },
+  {
+   "number": 149,
+   "symbol": "P312",
+   "name": "",
+   "formula": "SrGeTeO6",
+   "relation": "substitute",
+   "file": "cif/149_SrGeTeO6.cif",
+   "source": {
+    "database": "COD",
+    "id": "1522217",
+    "url": "https://www.crystallography.net/cod/1522217.html"
+   },
+   "reference": "Woodward, P.M.; Sleight, A.W.; Grey, C.P.; Du, L.-S. (1999). Structural studies and order-disorder phenomenon in a series of new quaternary tellurates of the type A(2+) M(4+) Te(6+) O6 and A(1+)2 M(4+) Te(6+) O6. Journal of Solid State Chemistry 147, 99–116",
+   "doi": "10.1006/jssc.1999.8183",
+   "poster": {
+    "formula": "RbGe(IO6)"
+   }
+  },
+  {
+   "number": 150,
+   "symbol": "P321",
+   "name": "Langasite",
+   "formula": "La3Ga5SiO14",
+   "relation": "famous",
+   "file": "cif/150_Langasite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012795",
+    "url": "https://www.crystallography.net/cod/9012795.html"
+   },
+   "reference": "Belokoneva, E. L. et al. (2000). Refined structures of La3Ga5SiO14 and Pb3Ga2Ge4O14 and the crystal-chemical regularities in the structure and properties of compounds of the langasite family. Russian Journal of Inorganic Chemistry 45, 1642–1651",
+   "poster": {
+    "name": "",
+    "formula": "Sr3TaGa3Si2O14"
+   },
+   "was": {
+    "name": "",
+    "formula": "Sr3TaGa3Si2O14",
+    "relation": "poster",
+    "file": "cif/150_Sr3TaGa3Si2O14.cif",
+    "source": {
+     "database": "COD",
+     "id": "1526739",
+     "url": "https://www.crystallography.net/cod/1526739.html"
+    }
+   }
+  },
+  {
+   "number": 151,
+   "symbol": "P3_112",
+   "name": "Muscovite-3T",
+   "formula": "KAl2(AlSi3O10)(OH)2",
+   "relation": "poster",
+   "file": "cif/151_Muscovite-3T.cif",
+   "source": {
+    "database": "COD",
+    "id": "1100015",
+    "url": "https://www.crystallography.net/cod/1100015.html"
+   },
+   "reference": "Güven, N.; Burnham, C. W. (1967). The Crystal Structure of 3T Muscovite. Zeitschrift für Kristallographie 125, 163–183",
+   "doi": "10.1524/zkri.1967.125.125.163"
+  },
+  {
+   "number": 152,
+   "symbol": "P3_121",
+   "name": "Tellurium",
+   "formula": "Te",
+   "relation": "famous",
+   "file": "cif/152_Tellurium.cif",
+   "source": {
+    "database": "COD",
+    "id": "1531230",
+    "url": "https://www.crystallography.net/cod/1531230.html"
+   },
+   "reference": "Bouad, N. et al. (2003). Neutron powder diffraction study of strain and crystallite size in mechanically alloyed Pb Te. Journal of Solid State Chemistry 173, 189–195",
+   "poster": {
+    "name": "Berlinite",
+    "formula": "AlPO4"
+   },
+   "was": {
+    "name": "Berlinite",
+    "formula": "AlPO4",
+    "relation": "poster",
+    "file": "cif/152_Berlinite.cif",
+    "source": {
+     "database": "COD",
+     "id": "1531951",
+     "url": "https://www.crystallography.net/cod/1531951.html"
+    }
+   }
+  },
+  {
+   "number": 153,
+   "symbol": "P3_212",
+   "name": "",
+   "formula": "CrCl3",
+   "relation": "poster",
+   "file": "cif/153_CrCl3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1010575",
+    "url": "https://www.crystallography.net/cod/1010575.html"
+   },
+   "reference": "Wooster, N (1930). The Structure of Chromium Trichloride Cr Cl3. Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik, Kristallchemie (-144,1977) 74, 363–374",
+   "doi": "10.1524/zkri.1930.74.1.363"
+  },
+  {
+   "number": 154,
+   "symbol": "P3_221",
+   "name": "Quartz",
+   "formula": "SiO2",
+   "relation": "poster",
+   "file": "cif/154_Quartz.cif",
+   "source": {
+    "database": "COD",
+    "id": "2300370",
+    "url": "https://www.crystallography.net/cod/2300370.html"
+   },
+   "reference": "Lignie, Adrien; Granier, Dominique; Armand, Pascale; Haines, Julien; Papet, Philippe (2012). Modulation of quartz-like GeO2 structure by Si substitution: an X-ray diffraction study of Ge1{-<i>x</i>}Si<i>x</i>O2 (0 {łeq} <i>x</i> < 0.2) flux-grown single crystals. Journal of Applied Crystallography 45, 272–278",
+   "doi": "10.1107/S0021889812003081"
+  },
+  {
+   "number": 155,
+   "symbol": "R32",
+   "name": "YAB",
+   "formula": "YAl3(BO3)4",
+   "relation": "famous",
+   "file": "cif/155_YAB.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526005",
+    "url": "https://www.crystallography.net/cod/1526005.html"
+   },
+   "reference": "Meszaros, G. et al. (2000). Rietveld refinement for yttrium aluminium borates from neutron and X-ray diffraction. Physik (Berlin) 276, 310–311",
+   "poster": {
+    "name": "Tincalconite",
+    "formula": "Na6[B4O5(OH)4]3·8H2O"
+   },
+   "was": {
+    "name": "Tincalconite",
+    "formula": "Na6[B4O5(OH)4]3·8H2O",
+    "relation": "poster",
+    "file": "cif/155_Tincalconite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9000312",
+     "url": "https://www.crystallography.net/cod/9000312.html"
+    }
+   }
+  },
+  {
+   "number": 156,
+   "symbol": "P3m1",
+   "name": "",
+   "formula": "LiAlTe2",
+   "relation": "substitute",
+   "file": "cif/156_LiAlTe2.cif",
+   "source": {
+    "database": "COD",
+    "id": "4321120",
+    "url": "https://www.crystallography.net/cod/4321120.html"
+   },
+   "reference": "Joonyeong Kim; Timothy Hughbanks (2000). Synthesis and Structures of New Ternary Aluminum Chalcogenides: LiAlSe2, α-LiAlTe2, and β-LiAlTe2. Inorganic Chemistry 39, 3092–3097",
+   "doi": "10.1021/ic000210c",
+   "poster": {
+    "name": "Fencooperite",
+    "formula": "Ba6Fe3Si8O23(CO3)2Cl3·H2O",
+    "flaw": "its file has 2 of 21 sites partly occupied"
+   }
+  },
+  {
+   "number": 157,
+   "symbol": "P31m",
+   "name": "Lizardite-1T",
+   "formula": "Mg3Si2O5(OH)4",
+   "relation": "substitute",
+   "file": "cif/157_Lizardite-1T.cif",
+   "source": {
+    "database": "COD",
+    "id": "9004508",
+    "url": "https://www.crystallography.net/cod/9004508.html"
+   },
+   "reference": "Guggenheim, S.; Zhan, W. (1998). Effect of temperature on the structures of lizardite-1T and lizardite-2H1. The Canadian Mineralogist 36, 1587–1594",
+   "poster": {
+    "name": "Galeite",
+    "formula": "Na15(SO4)5F4Cl",
+    "flaw": "its file has 40 sites"
+   }
+  },
+  {
+   "number": 158,
+   "symbol": "P3c1",
+   "name": "β-RuCl3",
+   "formula": "RuCl3",
+   "relation": "poster",
+   "file": "cif/158_beta-RuCl3.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A3B_hP8_158_d_a-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A3B_hP8_158_d_a-001/"
+   },
+   "reference": "J. M. Fletcher, W. E. Gardner, A. C. Fox, and G. Topping, X-Ray, infrared, and magnetic studies of α- and β-ruthenium trichloride, J. Chem. Soc. A pp. 1038–1045 (1967).",
+   "doi": "10.1039/J19670001038"
+  },
+  {
+   "number": 159,
+   "symbol": "P31c",
+   "name": "",
+   "formula": "LiNaSO4",
+   "relation": "poster",
+   "file": "cif/159_LiNaSO4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2106021",
+    "url": "https://www.crystallography.net/cod/2106021.html"
+   },
+   "reference": "Karppinen, Markku (2015). Crystal structure, atomic net charges and electric moments in pyroelectric LiNaSO4 at 296K. Acta Crystallographica Section B 71, 334–341",
+   "doi": "10.1107/S2052520615006836"
+  },
+  {
+   "number": 160,
+   "symbol": "R3m",
+   "name": "",
+   "formula": "BaTiO3",
+   "relation": "substitute",
+   "file": "cif/160_BaTiO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "9014074",
+    "url": "https://www.crystallography.net/cod/9014074.html"
+   },
+   "reference": "Kwei, G. H. et al. (1993). Structures of the ferroelectric phases of barium titanate. Journal of Physical Chemistry 97, 2368–2377",
+   "doi": "10.1021/j100112a043",
+   "poster": {
+    "name": "Schorl (tourmaline)",
+    "formula": "NaFe3Al6(BO3)3Si6O18(OH)4",
+    "flaw": "its file has 12 of 22 sites partly occupied"
+   }
+  },
+  {
+   "number": 161,
+   "symbol": "R3c",
+   "name": "Bismuth ferrite",
+   "formula": "BiFeO3",
+   "relation": "famous",
+   "file": "cif/161_BiFeO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "7233675",
+    "url": "https://www.crystallography.net/cod/7233675.html"
+   },
+   "reference": "Robert C. Lennox et al. (2014). Strain driven structural phase transformations in dysprosium doped BiFeO3 ceramics. Journal of Materials Chemistry C 2, 3345–3360",
+   "doi": "10.1039/c3tc32345e",
+   "poster": {
+    "name": "Proustite",
+    "formula": "Ag3AsS3"
+   },
+   "was": {
+    "name": "Proustite",
+    "formula": "Ag3AsS3",
+    "relation": "poster",
+    "file": "cif/161_Proustite.cif",
+    "source": {
+     "database": "COD",
+     "id": "1536779",
+     "url": "https://www.crystallography.net/cod/1536779.html"
+    }
+   }
+  },
+  {
+   "number": 162,
+   "symbol": "P-31m",
+   "name": "",
+   "formula": "Li2ZrF6",
+   "relation": "poster",
+   "file": "cif/162_Li2ZrF6.cif",
+   "source": {
+    "database": "COD",
+    "id": "2106851",
+    "url": "https://www.crystallography.net/cod/2106851.html"
+   },
+   "reference": "Brunton, G. (1973). Li2 Zr F6. Acta Crystallographica B (24,1968-38,1982) 29, 2294–2296",
+   "doi": "10.1107/s0567740873006515"
+  },
+  {
+   "number": 163,
+   "symbol": "P-31c",
+   "name": "Colquiriite",
+   "formula": "LiCaAlF6",
+   "relation": "substitute",
+   "file": "cif/163_Colquiriite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012618",
+    "url": "https://www.crystallography.net/cod/9012618.html"
+   },
+   "reference": "Bolotina, N. B. et al. (1993). Atomic structure and spectral properties of LiCaAlF6:Cr3+ single crystals. Crystallography Reports 38, 446–450",
+   "poster": {
+    "name": "Coquimbite",
+    "formula": "(Fe,Al)2(SO4)3·9H2O",
+    "flaw": "its file has 2 of 12 sites partly occupied"
+   }
+  },
+  {
+   "number": 164,
+   "symbol": "P-3m1",
+   "name": "1T-TaS2",
+   "formula": "TaS2",
+   "relation": "famous",
+   "file": "cif/164_TaS2.cif",
+   "source": {
+    "database": "COD",
+    "id": "1537360",
+    "url": "https://www.crystallography.net/cod/1537360.html"
+   },
+   "reference": "Haegg, G.; Schoenberg, N. (1954). X-ray studies of sulfides of titanium, zirconium, niobium, and tantalum. Arkiv foer Kemi 7, 371–380",
+   "poster": {
+    "name": "Portlandite",
+    "formula": "Ca(OH)2"
+   },
+   "was": {
+    "name": "Portlandite",
+    "formula": "Ca(OH)2",
+    "relation": "poster",
+    "file": "cif/164_Portlandite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9000112",
+     "url": "https://www.crystallography.net/cod/9000112.html"
+    }
+   }
+  },
+  {
+   "number": 165,
+   "symbol": "P-3c1",
+   "name": "Fluocerite-(La)",
+   "formula": "LaF3",
+   "relation": "poster",
+   "file": "cif/165_Fluocerite-La.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008114",
+    "url": "https://www.crystallography.net/cod/9008114.html"
+   },
+   "reference": "Mansmann, M. (1965). Die kristallstruktur von lanthantrifluorid. Zeitschrift fur Kristallographie 122, 375–398",
+   "doi": "10.1524/zkri.1965.122.5-6.375"
+  },
+  {
+   "number": 166,
+   "symbol": "R-3m",
+   "name": "Tellurobismuthite",
+   "formula": "Bi2Te3",
+   "relation": "substitute",
+   "file": "cif/166_Tellurobismuthite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9012064",
+    "url": "https://www.crystallography.net/cod/9012064.html"
+   },
+   "reference": "Feutelais, Y. et al. (1993). A study of the phases in the bismuth - tellurium system. Materials Research Bulletin 28, 591–596",
+   "doi": "10.1016/0025-5408(93)90055-i",
+   "poster": {
+    "name": "PCN-6",
+    "formula": "Cu3(TATB)2",
+    "flaw": "its file has 76 sites and its formula abbreviates the ligands"
+   }
+  },
+  {
+   "number": 167,
+   "symbol": "R-3c",
+   "name": "Calcite",
+   "formula": "CaCO3",
+   "relation": "poster",
+   "file": "cif/167_Calcite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000095",
+    "url": "https://www.crystallography.net/cod/9000095.html"
+   },
+   "reference": "Graf, D. L. (1961). Crystallographic tables for the rhombohedral carbonates. American Mineralogist 46, 1283–1316"
+  },
+  {
+   "number": 168,
+   "symbol": "P6",
+   "name": "",
+   "formula": "K2Ta4O9F4",
+   "relation": "poster",
+   "file": "cif/168_K2Ta4O9F4.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A2B13C4_hP57_168_d_c6d_2d-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A2B13C4_hP57_168_d_c6d_2d-001/"
+   },
+   "reference": "A. Boukhari, J. P. Chaminade, M. Vlasse, and M. Pouchard, Structure cristalline de l'oxyfluorure de tantale et de potassium, K2Ta4F4O9, Acta Crystallogr. Sect. B 35, 1983–1986 (1979).",
+   "doi": "10.1107/S056774087900830X"
+  },
+  {
+   "number": 169,
+   "symbol": "P6_1",
+   "name": "",
+   "formula": "Al2S3",
+   "relation": "poster",
+   "file": "cif/169_Al2S3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1517833",
+    "url": "https://www.crystallography.net/cod/1517833.html"
+   },
+   "reference": "Krebs, Bernt; Schiemann, Anke; Lage, Mechtild (1993). Synthese und kristallstruktur einer neuen hexagonalen modifikation con Al2S3 mit funffach koordiniertem aluminium. Zeitschrift fuer Anorganische und Allgemeine Chemie 619, 983–988",
+   "doi": "10.1002/zaac.19936190604"
+  },
+  {
+   "number": 170,
+   "symbol": "P6_5",
+   "name": "γ-In2Se3",
+   "formula": "In2Se3",
+   "relation": "substitute",
+   "file": "cif/170_gamma-In2Se3.cif",
+   "source": {
+    "database": "COD",
+    "id": "4517545",
+    "url": "https://www.crystallography.net/cod/4517545.html"
+   },
+   "reference": "Chi, Yang et al. (2020). Hexagonal In2Se3: A Defect Wurtzite-Type Infrared Nonlinear Optical Material with Moderate Birefringence Contributed by Unique InSe5 Unit. ACS applied materials & interfaces",
+   "doi": "10.1021/acsami.9b23085",
+   "poster": {
+    "formula": "NaCoPO4",
+    "flaw": "its file has 28 sites"
+   }
+  },
+  {
+   "number": 171,
+   "symbol": "P6_2",
+   "name": "",
+   "formula": "SrS2O6·4H2O",
+   "relation": "poster",
+   "file": "cif/171_SrS2O6_4H2O.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A10B2C_hP39_171_5c_c_a-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A10B2C_hP39_171_5c_c_a-001/"
+   },
+   "reference": "R. N. Hargreaves and E. Stanley, The structure of strontium dithionate tetrahydrate, Z. Kristallogr. 135, 399–407 (1972).",
+   "doi": "10.1524/zkri.1972.135.5-6.399"
+  },
+  {
+   "number": 172,
+   "symbol": "P6_4",
+   "name": "qtz-Zn(CF3Im)2",
+   "formula": "Zn(C4H2F3N2)2",
+   "relation": "substitute",
+   "file": "cif/172_qtz-ZnCF3Im2.cif",
+   "source": {
+    "database": "COD",
+    "id": "4002907",
+    "url": "https://www.crystallography.net/cod/4002907.html"
+   },
+   "reference": "Arhangelskis, M.; Katsenis, A. D.; Novendra, N.; Akimbekov, Z.; Gandrath, D.; Marrett, J. M.; Ayoub, G.; Morris, A. J.; Farha, O. K.; Friščić, T.; Navrotsky, A. (2019). Theoretical Prediction and Experimental Evaluation of Topological Landscape and Thermodynamic Stability of a Fluorinated Zeolitic Imidazolate Framework. Chemistry of Materials 31, 3777–3783",
+   "doi": "10.1021/acs.chemmater.9b00994",
+   "poster": {
+    "formula": "CaS2O6·4H2O"
+   }
+  },
+  {
+   "number": 173,
+   "symbol": "P6_3",
+   "name": "Nepheline",
+   "formula": "Na3K(AlSiO4)4",
+   "relation": "poster",
+   "file": "cif/173_Nepheline.cif",
+   "source": {
+    "database": "COD",
+    "id": "1008754",
+    "url": "https://www.crystallography.net/cod/1008754.html"
+   },
+   "reference": "Buerger, M J; Klein, G E; Hamburger, G (1947). The structure of nepheline. American Mineralogist 32, 197–197"
+  },
+  {
+   "number": 174,
+   "symbol": "P-6",
+   "name": "",
+   "formula": "LiNaCO3",
+   "relation": "poster",
+   "file": "cif/174_LiNaCO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "6000206",
+    "url": "https://www.crystallography.net/cod/6000206.html"
+   },
+   "reference": "Zhukov, S. G.; Yatsenko, A. V.; Chernyshev, V. V.; D'yakov, V. A.; Le, Loux R; Schenk, H. (1999). X-ray high temperature powder diffraction study and computer simulation of gamma-LiNaCO3. Zeitschrift für Kristallographie 214, 255–258",
+   "doi": "10.1524/zkri.1999.214.5.255"
+  },
+  {
+   "number": 175,
+   "symbol": "P6/m",
+   "name": "Magnesium imide",
+   "formula": "MgNH",
+   "relation": "substitute",
+   "file": "cif/175_Magnesium_imide.cif",
+   "source": {
+    "database": "COD",
+    "id": "4324382",
+    "url": "https://www.crystallography.net/cod/4324382.html"
+   },
+   "reference": "Francesco Dolci et al. (2011). Magnesium Imide: Synthesis and Structure Determination of an Unconventional Alkaline Earth Imide from Decomposition of Magnesium Amide. Inorganic Chemistry 50, 1116–1122",
+   "doi": "10.1021/ic1023778",
+   "poster": {
+    "name": "catena-[2,2′-(Biphenyl-4,4′-diyldiimino)dibenzene-1,3,5-triol]"
+   }
+  },
+  {
+   "number": 176,
+   "symbol": "P6_3/m",
+   "name": "Fluorapatite",
+   "formula": "Ca5(PO4)3F",
+   "relation": "poster",
+   "file": "cif/176_Fluorapatite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9001232",
+    "url": "https://www.crystallography.net/cod/9001232.html"
+   },
+   "reference": "Hughes J M; Cameron M; Crowley K D (1989). Structural variations in natural F, OH, and Cl apatites. American Mineralogist 74, 870–876"
+  },
+  {
+   "number": 177,
+   "symbol": "P622",
+   "name": "Ferroindialite",
+   "formula": "KFeMgAl3Si6O18",
+   "relation": "substitute",
+   "file": "cif/177_Ferroindialite.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A3BCDE18F6_hP60_177_fg_c_e_d_3n_n-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A3BCDE18F6_hP60_177_fg_c_e_d_3n_n-001/"
+   },
+   "reference": "R. K. Rastsvetaeva, Ordered structure of the Fe-analogue of indialite—the first mineral with space group P622, Doklady Chem. 455, 62–64 (2014). First published in Doklady Akademii Nauk 455(5), 544-6 (2014). Found in Inorganic Crystal Structure Database. Entry 248732 [(Mg0.85 Fe0.15)2 Al3 (Si0.5 Al0.5)3 (Si0.7 Al0.3)12 O36]. First cited in N. Anderson, M. J. Mehl, H. Eckert, S. Divilov, X. Campilongo, S. Curtarolo, The AFLOW Library of Crystallographic Prototypes: Part 5. Submitted to Computational Materials Science (2026). Geometry files CIF POSCAR --> Prototype Generator aflow --proto=A3BCDE18F6_hP60_177_fg_c_e_d_3n_n --params= a,c/a,z3,x6,y6,z6,x7,y7,z7,x8,y8,z8,x9,y9,z9 Species: VASP Output QE Output FHI-AIMS Output ABINIT Output WYCCAR Output CIF Output ELK Output Refresh Jmol Running: Output: If.",
+   "doi": "10.1134/S0012500814050024",
+   "poster": {
+    "name": "Fe12 wheel",
+    "formula": "[Fe12(OCH3)24(L-proline)12](ClO4)12",
+    "flaw": "its file's perchlorates are disordered (O 0.62 Å apart)"
+   }
+  },
+  {
+   "number": 178,
+   "symbol": "P6_122",
+   "name": "",
+   "formula": "AuF3",
+   "relation": "isotype",
+   "file": "cif/178_AuF3.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB3_hP24_178_b_ac-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB3_hP24_178_b_ac-001/"
+   },
+   "reference": "B. Žemva, K. Lutar, A. Jesih, W. J. C. Jr., A. P. Wilkinson, D. E. Cox, R. B. V. Dreele, H. Borrmann, and N. Bartlett, Silver trifluoride: preparation, crystal structure, some properties, and comparison with AuF3, J. Am. Chem. Soc. 113, 4192–4198 (1991).",
+   "doi": "10.1021/ja00011a021",
+   "poster": {
+    "formula": "AgF3"
+   }
+  },
+  {
+   "number": 179,
+   "symbol": "P6_522",
+   "name": "LaBTB",
+   "formula": "La(BTB)",
+   "relation": "poster",
+   "file": "cif/179_LaBTB.cif",
+   "source": {
+    "database": "COD",
+    "id": "7207910",
+    "url": "https://www.crystallography.net/cod/7207910.html"
+   },
+   "reference": "Mu, Bin; Li, Feng; Huang, Yougui; Walton, Krista S. (2012). Breathing effects of CO2 adsorption on a flexible 3D lanthanide metal--organic framework. Journal of Materials Chemistry 22, 10172",
+   "doi": "10.1039/c2jm15721g"
+  },
+  {
+   "number": 180,
+   "symbol": "P6_222",
+   "name": "β-Quartz",
+   "formula": "SiO2",
+   "relation": "famous",
+   "file": "cif/180_beta-Quartz.cif",
+   "source": {
+    "database": "COD",
+    "id": "9005025",
+    "url": "https://www.crystallography.net/cod/9005025.html"
+   },
+   "reference": "Kihara, K. (1990). An X-ray study of the temperature dependence of the quartz structure. European Journal of Mineralogy 2, 63–77",
+   "doi": "10.1127/ejm/2/1/0063",
+   "poster": {
+    "name": "Rhabdophane-(Ce)",
+    "formula": "CePO4·H2O"
+   },
+   "was": {
+    "name": "Rhabdophane-(Ce)",
+    "formula": "CePO4·H2O",
+    "relation": "poster",
+    "file": "cif/180_Rhabdophane-Ce.cif",
+    "source": {
+     "database": "COD",
+     "id": "9010969",
+     "url": "https://www.crystallography.net/cod/9010969.html"
+    }
+   }
+  },
+  {
+   "number": 181,
+   "symbol": "P6_422",
+   "name": "β-Eucryptite",
+   "formula": "LiAlSiO4",
+   "relation": "poster",
+   "file": "cif/181_beta-Eucryptite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000371",
+    "url": "https://www.crystallography.net/cod/9000371.html"
+   },
+   "reference": "Pillars, W. W.; Peacor, D. R. (1973). The crystal structure of beta eucryptite as a function of temperature. American Mineralogist 58, 681–690"
+  },
+  {
+   "number": 182,
+   "symbol": "P6_322",
+   "name": "Edgarite",
+   "formula": "FeNb3S6",
+   "relation": "substitute",
+   "file": "cif/182_Edgarite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011969",
+    "url": "https://www.crystallography.net/cod/9011969.html"
+   },
+   "reference": "Anzenhofer, K. et al. (1970). The crystal structures and magnetic susceptibilities of MnNb3S6, FeNb3S6, CoNb3S6 and NiNb3S6. Journal of Physics and Chemistry of Solids 31, 1057–1067",
+   "doi": "10.1016/0022-3697(70)90315-x",
+   "poster": {
+    "name": "Calciotantite",
+    "formula": "Ca(Ta,Nb)4O11",
+    "flaw": "its file has 4 of 8 sites partly occupied"
+   }
+  },
+  {
+   "number": 183,
+   "symbol": "P6mm",
+   "name": "",
+   "formula": "AuCN",
+   "relation": "poster",
+   "file": "cif/183_AuCN.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "ABC_hP3_183_a_a_a-001",
+    "url": "https://aflow.org/prototype-encyclopedia/ABC_hP3_183_a_a_a-001/"
+   },
+   "reference": "S. J. Hibble, A. C. Hannon, and S. M. Cheyne, Structure of AuCN Determined from Total Neutron Diffraction, Inorg. Chem. 42, 4724–4730 (2003).",
+   "doi": "10.1021/ic0342043"
+  },
+  {
+   "number": 184,
+   "symbol": "P6cc",
+   "name": "AlPO4-5",
+   "formula": "AlPO4",
+   "relation": "poster",
+   "file": "cif/184_AlPO4-5.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "AB4C_hP72_184_d_4d_d-001",
+    "url": "https://aflow.org/prototype-encyclopedia/AB4C_hP72_184_d_4d_d-001/"
+   },
+   "reference": "G. J. Klap, H. van Koningsveld, H. Graafsma, and A. M. M. Schreurs, Absolute configuration and domain structure of AlPO4-5 studied by single crystal X-ray diffraction, Microporous and Mesoporous Materials 38, 403–412 (2000).",
+   "doi": "10.1016/S1387-1811(00)00161-X"
+  },
+  {
+   "number": 185,
+   "symbol": "P6_3cm",
+   "name": "Yttrium manganite",
+   "formula": "YMnO3",
+   "relation": "famous",
+   "file": "cif/185_YMnO3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1560625",
+    "url": "https://www.crystallography.net/cod/1560625.html"
+   },
+   "reference": "Levin, I. et al. (2017). Oxygen-storage behavior and local structure in Ti-substituted YMnO3. Journal of Solid State Chemistry 246, 29–41",
+   "doi": "10.1016/j.jssc.2016.10.029",
+   "poster": {
+    "name": "",
+    "formula": "KNiCl3"
+   },
+   "was": {
+    "name": "",
+    "formula": "KNiCl3",
+    "relation": "poster",
+    "file": "cif/185_KNiCl3.cif",
+    "source": {
+     "database": "COD",
+     "id": "2106118",
+     "url": "https://www.crystallography.net/cod/2106118.html"
+    }
+   }
+  },
+  {
+   "number": 186,
+   "symbol": "P6_3mc",
+   "name": "Gallium nitride",
+   "formula": "GaN",
+   "relation": "famous",
+   "file": "cif/186_GaN.cif",
+   "source": {
+    "database": "COD",
+    "id": "7234259",
+    "url": "https://www.crystallography.net/cod/7234259.html"
+   },
+   "reference": "Hua Cai et al. (2015). Composition and bandgap control of AlxGa1-xN films synthesized by plasma-assisted pulsed laser deposition. Journal of Materials Chemistry C 3, 5307–5315",
+   "doi": "10.1039/c5tc00475f",
+   "poster": {
+    "name": "Iodargyrite",
+    "formula": "AgI"
+   },
+   "was": {
+    "name": "Iodargyrite",
+    "formula": "AgI",
+    "relation": "poster",
+    "file": "cif/186_Iodargyrite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9008859",
+     "url": "https://www.crystallography.net/cod/9008859.html"
+    }
+   }
+  },
+  {
+   "number": 187,
+   "symbol": "P-6m2",
+   "name": "Tungsten carbide",
+   "formula": "WC",
+   "relation": "famous",
+   "file": "cif/187_WC.cif",
+   "source": {
+    "database": "COD",
+    "id": "1501516",
+    "url": "https://www.crystallography.net/cod/1501516.html"
+   },
+   "reference": "Litasov, Konstantin D. et al. (2010). Pressure-volume-temperature equation of state of tungsten carbide to 32 GPa and 1673 K. Journal of Applied Physics 108",
+   "doi": "10.1063/1.3481667",
+   "poster": {
+    "name": "",
+    "formula": "KCaCO3F"
+   },
+   "was": {
+    "name": "",
+    "formula": "KCaCO3F",
+    "relation": "poster",
+    "file": "cif/187_KCaCO3F.cif",
+    "source": {
+     "database": "COD",
+     "id": "2203515",
+     "url": "https://www.crystallography.net/cod/2203515.html"
+    }
+   }
+  },
+  {
+   "number": 188,
+   "symbol": "P-6c2",
+   "name": "Benitoite",
+   "formula": "BaTiSi3O9",
+   "relation": "poster",
+   "file": "cif/188_Benitoite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008168",
+    "url": "https://www.crystallography.net/cod/9008168.html"
+   },
+   "reference": "Fisher, V. K. (1969). Verfeinerung der kristallstruktur von benitoit BaTi[Si3O9]. Zeitschrift fur Kristallographie 129, 222–243",
+   "doi": "10.1524/zkri.1969.129.1-4.222"
+  },
+  {
+   "number": 189,
+   "symbol": "P-62m",
+   "name": "",
+   "formula": "Fe2P",
+   "relation": "famous",
+   "file": "cif/189_Fe2P.cif",
+   "source": {
+    "database": "COD",
+    "id": "1008826",
+    "url": "https://www.crystallography.net/cod/1008826.html"
+   },
+   "reference": "Koumina, A et al. (1998). Crystallographic and magnetic properties of Fe2 P. Annales de Chimie (Paris) (Vol=Year) 23, 177–180",
+   "doi": "10.1016/s0151-9107(98)80050-0",
+   "poster": {
+    "name": "",
+    "formula": "Na2O2"
+   },
+   "was": {
+    "name": "",
+    "formula": "Na2O2",
+    "relation": "poster",
+    "file": "cif/189_Na2O2.cif",
+    "source": {
+     "database": "COD",
+     "id": "4124685",
+     "url": "https://www.crystallography.net/cod/4124685.html"
+    }
+   }
+  },
+  {
+   "number": 190,
+   "symbol": "P-62c",
+   "name": "",
+   "formula": "SrBe3O4",
+   "relation": "poster",
+   "file": "cif/190_SrBe3O4.cif",
+   "source": {
+    "database": "COD",
+    "id": "2106976",
+    "url": "https://www.crystallography.net/cod/2106976.html"
+   },
+   "reference": "Harris, L.A.; Yakel, H.L.jr. (1969). The Crystal Structure of Sr Be3 O4. Acta Crystallographica B (24,1968-38,1982) 25, 1647–1651",
+   "doi": "10.1107/s0567740869004468"
+  },
+  {
+   "number": 191,
+   "symbol": "P6/mmm",
+   "name": "Magnesium diboride",
+   "formula": "MgB2",
+   "relation": "famous",
+   "file": "cif/191_MgB2.cif",
+   "source": {
+    "database": "COD",
+    "id": "1526507",
+    "url": "https://www.crystallography.net/cod/1526507.html"
+   },
+   "reference": "Jorgensen, J.D.; Hinks, D.G.; Short, S. (2001). Lattice properties of Mg B2 versus temperature and pressure. Physical Review, Serie 3. B - Condensed Matter (18,1978-) 63, 2245221–2245225",
+   "poster": {
+    "name": "",
+    "formula": "AlB2"
+   },
+   "was": {
+    "name": "",
+    "formula": "AlB2",
+    "relation": "poster",
+    "file": "cif/191_AlB2.cif",
+    "source": {
+     "database": "AFLOW",
+     "id": "AB2_hP3_191_a_d-001",
+     "url": "https://aflow.org/prototype-encyclopedia/AB2_hP3_191_a_d-001/"
+    }
+   }
+  },
+  {
+   "number": 192,
+   "symbol": "P6/mcc",
+   "name": "Beryl",
+   "formula": "Be3Al2Si6O18",
+   "relation": "poster",
+   "file": "cif/192_Beryl.cif",
+   "source": {
+    "database": "COD",
+    "id": "9014166",
+    "url": "https://www.crystallography.net/cod/9014166.html"
+   },
+   "reference": "Gibbs, G. V.; Breck, D. W.; Meagher, E. P. (1968). Structural refinement of hydrous and anhydrous synthetic beryl, Al2(Be3Si6)O18 and emerald, Al1.9Cr0.1(Be3Si6)O18. Lithos 1, 275–285",
+   "doi": "10.1016/S0024-4937(68)80044-1"
+  },
+  {
+   "number": 193,
+   "symbol": "P6_3/mcm",
+   "name": "",
+   "formula": "ZrI3",
+   "relation": "poster",
+   "file": "cif/193_ZrI3.cif",
+   "source": {
+    "database": "COD",
+    "id": "5910008",
+    "url": "https://www.crystallography.net/cod/5910008.html"
+   },
+   "reference": "Dahl, L. F.; Chiang, T.-I.; Seabaugh, P. W.; Larsen, E. M. (1964). Structural studies of zirconium trihalides and hafnium triiodide. Inorganic Chemistry 3, 1236–1242",
+   "doi": "10.1021/ic50019a008"
+  },
+  {
+   "number": 194,
+   "symbol": "P6_3/mmc",
+   "name": "Graphite",
+   "formula": "C",
+   "relation": "poster",
+   "file": "cif/194_Graphite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011577",
+    "url": "https://www.crystallography.net/cod/9011577.html"
+   },
+   "reference": "Trucano, P.; Chen, R. (1975). Structure of graphite by neutron diffraction. Nature 258, 136–137",
+   "doi": "10.1038/258136a0"
+  },
+  {
+   "number": 195,
+   "symbol": "P23",
+   "name": "Sodium hydrazinium hexanitrocobaltate",
+   "formula": "Na(N2H6)[Co(NO2)6]",
+   "relation": "substitute",
+   "file": "cif/195_NaN2H6CoNO26.cif",
+   "source": {
+    "database": "COD",
+    "id": "1536127",
+    "url": "https://www.crystallography.net/cod/1536127.html"
+   },
+   "reference": "Ferrari, A.; Nardelli, M. (1947). La struttura del cobaltinitrito di sodio e idrazina. Gazzetta Chimica Italiana 77, 422–426",
+   "poster": {
+    "formula": "Ba(AuF6)2",
+    "found": 215
+   }
+  },
+  {
+   "number": 196,
+   "symbol": "F23",
+   "name": "",
+   "formula": "Li5B7O12.5Cl",
+   "relation": "substitute",
+   "file": "cif/196_Li5B7O12.5Cl.cif",
+   "source": {
+    "database": "COD",
+    "id": "1530960",
+    "url": "https://www.crystallography.net/cod/1530960.html"
+   },
+   "reference": "Vlasse, M.; Levasseur, A.; Hagenmuller, P. (1981). Crystal structure of Li5B7O12.5Cl at 296 and 425 K. Solid State Ionics 2, 33–37",
+   "poster": {
+    "name": "Tetrakis[(18-crown-6)thallium] tetrachloromanganate bis(tetrachlorothallate)"
+   }
+  },
+  {
+   "number": 197,
+   "symbol": "I23",
+   "name": "Sillenite",
+   "formula": "Bi12SiO20",
+   "relation": "famous",
+   "file": "cif/197_Sillenite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1533225",
+    "url": "https://www.crystallography.net/cod/1533225.html"
+   },
+   "reference": "Neov, S. et al. (2002). Neutron-diffraction study of Bi2 M O20 single crystals with sillenite structure (M = Si, Si0.995 Mn0.005, Bi0.53 Mn0.47). Appl. Phys. A 74, S1016–S1018",
+   "poster": {
+    "name": "",
+    "formula": "Bi2O3"
+   },
+   "was": {
+    "name": "",
+    "formula": "Bi2O3",
+    "relation": "poster",
+    "file": "cif/197_Bi2O3.cif",
+    "source": {
+     "database": "COD",
+     "id": "1010313",
+     "url": "https://www.crystallography.net/cod/1010313.html"
+    }
+   }
+  },
+  {
+   "number": 198,
+   "symbol": "P2_13",
+   "name": "Manganese silicide",
+   "formula": "MnSi",
+   "relation": "famous",
+   "file": "cif/198_MnSi.cif",
+   "source": {
+    "database": "COD",
+    "id": "2300619",
+    "url": "https://www.crystallography.net/cod/2300619.html"
+   },
+   "reference": "Dyadkin, Vadim et al. (2016). Probing structural chirality with high-energy synchrotron radiation. Journal of Applied Crystallography 49, 918–922",
+   "doi": "10.1107/s1600576716006282",
+   "poster": {
+    "name": "Langbeinite",
+    "formula": "K2Mg2(SO4)3"
+   },
+   "was": {
+    "name": "Langbeinite",
+    "formula": "K2Mg2(SO4)3",
+    "relation": "poster",
+    "file": "cif/198_Langbeinite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9014730",
+     "url": "https://www.crystallography.net/cod/9014730.html"
+    }
+   }
+  },
+  {
+   "number": 199,
+   "symbol": "I2_13",
+   "name": "",
+   "formula": "K2Pb2O3",
+   "relation": "poster",
+   "file": "cif/199_K2Pb2O3.cif",
+   "source": {
+    "database": "COD",
+    "id": "1527769",
+    "url": "https://www.crystallography.net/cod/1527769.html"
+   },
+   "reference": "Martens, K.P.; Hoppe, R. (1977). Zur Kenntnis von K2 Pb2 O3. Zeitschrift fuer Anorganische und Allgemeine Chemie 437, 116–122",
+   "doi": "10.1002/zaac.19774370114"
+  },
+  {
+   "number": 200,
+   "symbol": "Pm-3",
+   "name": "",
+   "formula": "Mg2Zn11",
+   "relation": "substitute",
+   "file": "cif/200_Mg2Zn11.cif",
+   "source": {
+    "database": "COD",
+    "id": "1522821",
+    "url": "https://www.crystallography.net/cod/1522821.html"
+   },
+   "reference": "Samson, S. (1949). Die Kristallstruktur des Mg2 Zn11. Isomorphie zwischen Mg2 Zn11 und Mg2 Cu6 Al5. Acta Chemica Scandinavica (1-27,1973-42,1988) 3, 835–843",
+   "doi": "10.3891/acta.chem.scand.03-0835",
+   "poster": {
+    "formula": "Sr3C60"
+   }
+  },
+  {
+   "number": 201,
+   "symbol": "Pn-3",
+   "name": "",
+   "formula": "SnMo6Cl14",
+   "relation": "substitute",
+   "file": "cif/201_SnMo6Cl14.cif",
+   "source": {
+    "database": "COD",
+    "id": "8100913",
+    "url": "https://www.crystallography.net/cod/8100913.html"
+   },
+   "reference": "Flemström, A; Lidin, S (2001). Crystal structure of tin octa-μ-chloro-hexachloro-octahedro- molybdate(II), Sn[(Mo6Cl8)Cl6)]. Zeitschrift für Kristallographie - New Crystal Structures 216, 41–41",
+   "doi": "10.1524/ncrs.2001.216.14.41",
+   "poster": {
+    "name": "Schoenfliesite",
+    "formula": "MgSn(OH)6",
+    "flaw": "its file's hydrogens are disordered (half-filled sites)"
+   }
+  },
+  {
+   "number": 202,
+   "symbol": "Fm-3",
+   "name": "",
+   "formula": "K2PbCu(NO2)6",
+   "relation": "poster",
+   "file": "cif/202_K2PbCuNO26.cif",
+   "source": {
+    "database": "COD",
+    "id": "1010261",
+    "url": "https://www.crystallography.net/cod/1010261.html"
+   },
+   "reference": "van Driel, M; Verweel, H J (1936). Ueber die Struktur der Tripelnitrite. Zeitschrift fuer Kristallographie, Kristallgeometrie, Kristallphysik, Kristallchemie (-144,1977) 95, 308–314",
+   "doi": "10.1524/zkri.1936.95.1.308"
+  },
+  {
+   "number": 203,
+   "symbol": "Fd-3",
+   "name": "Tychite",
+   "formula": "Na6Mg2(CO3)4(SO4)",
+   "relation": "substitute",
+   "file": "cif/203_Tychite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9008009",
+    "url": "https://www.crystallography.net/cod/9008009.html"
+   },
+   "reference": "Schmidt, G. R.; Reynard, J.; Yang, H.; Downs, R. T. (2006). Tychite, Na6Mg2(SO4)(CO3)4: Structure analysis and Raman spectroscopic data. Acta Crystallographica, Section E 62, i207–i209",
+   "doi": "10.1107/S160053680603491X",
+   "poster": {
+    "name": "Dodecasil 3C",
+    "formula": "SiO2"
+   }
+  },
+  {
+   "number": 204,
+   "symbol": "Im-3",
+   "name": "Skutterudite",
+   "formula": "CoAs3",
+   "relation": "substitute",
+   "file": "cif/204_Skutterudite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9016286",
+    "url": "https://www.crystallography.net/cod/9016286.html"
+   },
+   "reference": "Kjekshus, A.; Rakke, T. (1974). Compounds with the skutterudite type crystal structure. III. Structural data for arsenides and antimonides. Acta Chemica Scandinavica A 28, 99–103",
+   "poster": {
+    "formula": "Na0.73WO3",
+    "flaw": "its file has 2 of 4 sites partly occupied"
+   }
+  },
+  {
+   "number": 205,
+   "symbol": "Pa-3",
+   "name": "Pyrite",
+   "formula": "FeS2",
+   "relation": "poster",
+   "file": "cif/205_Pyrite.cif",
+   "source": {
+    "database": "COD",
+    "id": "5000115",
+    "url": "https://www.crystallography.net/cod/5000115.html"
+   },
+   "reference": "Brostigen, G; Kjekshus, A (1969). Redetermined crystal structure of Fe S2 (pyrite). Acta Chemica Scandinavica (1-27,1973-42,1988) 23, 2186–2188",
+   "doi": "10.3891/acta.chem.scand.23-2186"
+  },
+  {
+   "number": 206,
+   "symbol": "Ia-3",
+   "name": "Yttria",
+   "formula": "Y2O3",
+   "relation": "poster",
+   "file": "cif/206_Yttria.cif",
+   "source": {
+    "database": "COD",
+    "id": "1513300",
+    "url": "https://www.crystallography.net/cod/1513300.html"
+   },
+   "reference": "Ferreira, Fabio Furlan; Granado, Eduardo; Carvalho Jr, Wilson; Kycia, Stefan W.; Bruno, Daniele; Droppa Jr, Roosevelt (2005). X-ray powder diffraction beamline at D10B of LNLS: application to the Ba2FeReO6double perovskite. Journal of Synchrotron Radiation 13, 46–53",
+   "doi": "10.1107/S0909049505039208"
+  },
+  {
+   "number": 207,
+   "symbol": "P432",
+   "name": "BIF-9-Cu",
+   "formula": "C20.5H23.5BCuN8",
+   "relation": "poster",
+   "file": "cif/207_BIF-9-Cu.cif",
+   "source": {
+    "database": "COD",
+    "id": "4104324",
+    "url": "https://www.crystallography.net/cod/4104324.html"
+   },
+   "reference": "Tao Wu; Jian Zhang; Cong Zhou; Le Wang; Xianhui Bu; Pingyun Feng (2009). Zeolite RHO-Type Net with the Lightest Elements. Journal of the American Chemical Society 131, 6111–6113",
+   "doi": "10.1021/ja901725v"
+  },
+  {
+   "number": 208,
+   "symbol": "P4_232",
+   "name": "",
+   "formula": "Cs2Zn[Fe(CN)6]",
+   "relation": "substitute",
+   "file": "cif/208_Cs2ZnFeCN6.cif",
+   "source": {
+    "database": "AFLOW",
+    "id": "A6B2CD6E_cP64_208_m_ad_b_m_c-001",
+    "url": "https://aflow.org/prototype-encyclopedia/A6B2CD6E_cP64_208_m_ad_b_m_c-001/"
+   },
+   "reference": "V. G. Kuznetsov and S. I. Maksimova, Crystal structure of Cs2Zn[Fe(CN)6], Zhurnal Strukturnoi Khimii 14, 849–851 (1973) (in English: Journal of Structural Chemistry 14, 794–796)",
+   "doi": "10.1007/bf00744341",
+   "poster": {
+    "formula": "Be3P2"
+   }
+  },
+  {
+   "number": 209,
+   "symbol": "F432",
+   "name": "PCN-20",
+   "formula": "Cu3(TTCA)2",
+   "relation": "poster",
+   "file": "cif/209_PCN-20.cif",
+   "source": {
+    "database": "COD",
+    "id": "4302975",
+    "url": "https://www.crystallography.net/cod/4302975.html"
+   },
+   "reference": "Xi-Sen Wang; Shengqian Ma; Daqiang Yuan; Ji Woong Yoon; Young Kyu Hwang; Jong-San Chang; Xiaoping Wang; Mads Ry Jørgensen; Yu-Sheng Chen; Hong-Cai Zhou (2009). A Large-Surface-Area Boracite-Network-Topology Porous MOF Constructed from a Conjugated Ligand Exhibiting a High Hydrogen Uptake Capacity. Inorganic Chemistry 48, 7519–7521",
+   "doi": "10.1021/ic901073w"
+  },
+  {
+   "number": 210,
+   "symbol": "F4_132",
+   "name": "",
+   "formula": "[Mg(H2O)6][B12H12]·6H2O",
+   "relation": "substitute",
+   "file": "cif/210_MgH2O6B12H12_6H2O.cif",
+   "source": {
+    "database": "COD",
+    "id": "1535483",
+    "url": "https://www.crystallography.net/cod/1535483.html"
+   },
+   "reference": "Tiritiris, I.; Schleid, T. (2004). Synthese, Kristallstruktur und thermischer Abbau von [Mg(H2O)6][B12H12]·6H2O. Zeitschrift fuer Anorganische und Allgemeine Chemie 630, 541–546",
+   "poster": {
+    "name": "Orthotelluric acid",
+    "formula": "Te(OH)6",
+    "flaw": "its file has 4 of 7 sites partly occupied"
+   }
+  },
+  {
+   "number": 211,
+   "symbol": "I432",
+   "name": "γ-CD-MOF",
+   "formula": "K2(C48H80O40)(OH)2",
+   "relation": "substitute",
+   "file": "cif/211_gamma-CD-MOF.cif",
+   "source": {
+    "database": "COD",
+    "id": "7227776",
+    "url": "https://www.crystallography.net/cod/7227776.html"
+   },
+   "reference": "Patyk-Kaźmierczak, Ewa; Warren, Mark R.; Allan, David R.; Katrusiak, Andrzej (2017). Pressure inverse solubility and polymorphism of an edible γ-cyclodextrin-based metal-organic framework. Physical chemistry chemical physics : PCCP 19, 9086–9091",
+   "doi": "10.1039/c7cp00593h",
+   "poster": {
+    "formula": "NiHg4"
+   }
+  },
+  {
+   "number": 212,
+   "symbol": "P4_332",
+   "name": "",
+   "formula": "LiFe5O8",
+   "relation": "poster",
+   "file": "cif/212_LiFe5O8.cif",
+   "source": {
+    "database": "COD",
+    "id": "1541958",
+    "url": "https://www.crystallography.net/cod/1541958.html"
+   },
+   "reference": "Braun, P.B. (1952). A superstructure in spinels. Nature (London) 170, 1123–1123",
+   "doi": "10.1038/1701123a0"
+  },
+  {
+   "number": 213,
+   "symbol": "P4_132",
+   "name": "β-Manganese",
+   "formula": "Mn",
+   "relation": "substitute",
+   "file": "cif/213_beta-Manganese.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011197",
+    "url": "https://www.crystallography.net/cod/9011197.html"
+   },
+   "reference": "Shoemaker, C. B. et al. (1978). Refinement of the structure of beta-manganese and of related phase in the Mn-Ni-Si system. Acta Crystallographica, Section B 34, 3573–3576",
+   "doi": "10.1107/s0567740878011620",
+   "poster": {
+    "name": "Guanidinium sulfate",
+    "formula": "[C(NH2)3]2SO4",
+    "flaw": "its file has 4 of 27 sites partly occupied"
+   }
+  },
+  {
+   "number": 214,
+   "symbol": "I4_132",
+   "name": "",
+   "formula": "Gd3Cl3C",
+   "relation": "poster",
+   "file": "cif/214_Gd3Cl3C.cif",
+   "source": {
+    "database": "COD",
+    "id": "1536247",
+    "url": "https://www.crystallography.net/cod/1536247.html"
+   },
+   "reference": "Warkentin, E.; Simon, A. (1983). Gd3 Cl3 C, ein metallisches Gadoliniumcarbidhalogenid. Revue de Chimie Minerale 20, 488–495"
+  },
+  {
+   "number": 215,
+   "symbol": "P-43m",
+   "name": "Sulvanite",
+   "formula": "Cu3VS4",
+   "relation": "substitute",
+   "file": "cif/215_Sulvanite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000142",
+    "url": "https://www.crystallography.net/cod/9000142.html"
+   },
+   "reference": "Trojer, F. J. (1966). Refinement of the structure of sulvanite. American Mineralogist 51, 890–894",
+   "poster": {
+    "formula": "Co3L2(tpt)2"
+   }
+  },
+  {
+   "number": 216,
+   "symbol": "F-43m",
+   "name": "Sphalerite",
+   "formula": "ZnS",
+   "relation": "famous",
+   "file": "cif/216_Sphalerite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9000107",
+    "url": "https://www.crystallography.net/cod/9000107.html"
+   },
+   "reference": "Skinner, B. J. (1961). Unit-cell edges of natural and synthetic sphalerites. American Mineralogist 46, 1399–1411",
+   "poster": {
+    "name": "Magnetite",
+    "formula": "Fe3O4"
+   },
+   "was": {
+    "name": "Magnetite",
+    "formula": "Fe3O4",
+    "relation": "poster",
+    "file": "cif/216_Magnetite.cif",
+    "source": {
+     "database": "COD",
+     "id": "1539747",
+     "url": "https://www.crystallography.net/cod/1539747.html"
+    }
+   }
+  },
+  {
+   "number": 217,
+   "symbol": "I-43m",
+   "name": "γ-Brass",
+   "formula": "Cu5Zn8",
+   "relation": "substitute",
+   "file": "cif/217_gamma-Brass.cif",
+   "source": {
+    "database": "COD",
+    "id": "1100057",
+    "url": "https://www.crystallography.net/cod/1100057.html"
+   },
+   "reference": "Brandon, J. K. et al. (1974). New refinements of the γ brass type structures Cu5Zn8, Cu5Cd8 and Fe3Zn10. Acta Crystallographica Section B 30, 1412–1417",
+   "doi": "10.1107/s0567740874004997",
+   "poster": {
+    "name": "Zeolite Rho",
+    "formula": "Ca3.95Al12Si36O96",
+    "flaw": "its file has 3 of 6 sites partly occupied"
+   }
+  },
+  {
+   "number": 218,
+   "symbol": "P-43n",
+   "name": "Sodalite",
+   "formula": "Na8Al6Si6O24Cl2",
+   "relation": "poster",
+   "file": "cif/218_Sodalite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9003318",
+    "url": "https://www.crystallography.net/cod/9003318.html"
+   },
+   "reference": "Hassan, I.; Antao, S. M.; Parise, J. B. (2004). Sodalite: High-temperature structures obtained from synchrotron radiation and Rietveld refinements. American Mineralogist 89, 359–364",
+   "doi": "10.2138/am-2004-2-315"
+  },
+  {
+   "number": 219,
+   "symbol": "F-43c",
+   "name": "Manganese iodine boracite",
+   "formula": "Mn3B7O13I",
+   "relation": "poster",
+   "file": "cif/219_Manganese_iodine_boracite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1511677",
+    "url": "https://www.crystallography.net/cod/1511677.html"
+   },
+   "reference": "Crottaz, O.; Kubel, F.; Schmid, H. (1995). High temperature single crystal X-ray diffraction: structure of cubic manganese iodine and manganese bromine boracites. Journal of Solid State Chemistry 120, 60–63",
+   "doi": "10.1006/jssc.1995.1376"
+  },
+  {
+   "number": 220,
+   "symbol": "I-43d",
+   "name": "BGO",
+   "formula": "Bi4Ge3O12",
+   "relation": "famous",
+   "file": "cif/220_BGO.cif",
+   "source": {
+    "database": "COD",
+    "id": "2017362",
+    "url": "https://www.crystallography.net/cod/2017362.html"
+   },
+   "reference": "Grzechnik, Andrzej (2009). Bi4Ge3O12 at the onset of pressure-induced amorphization. Acta Crystallographica Section C 65, i63–i65",
+   "doi": "10.1107/s0108270109030601",
+   "poster": {
+    "name": "Katoite",
+    "formula": "Ca3Al2(O4H4)3"
+   },
+   "was": {
+    "name": "Katoite",
+    "formula": "Ca3Al2(O4H4)3",
+    "relation": "poster",
+    "file": "cif/220_Katoite.cif",
+    "source": {
+     "database": "COD",
+     "id": "9002707",
+     "url": "https://www.crystallography.net/cod/9002707.html"
+    }
+   }
+  },
+  {
+   "number": 221,
+   "symbol": "Pm-3m",
+   "name": "Tausonite",
+   "formula": "SrTiO3",
+   "relation": "substitute",
+   "file": "cif/221_Tausonite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9006864",
+    "url": "https://www.crystallography.net/cod/9006864.html"
+   },
+   "reference": "Mitchell, R. H.; Chakhmouradian, A. R.; Woodward, P. M. (2000). Crystal chemistry of perovskite-type compounds in the tausonite-loparite series, (Sr1-2xNaxLax)TiO3. Physics and Chemistry of Minerals 27, 583–589",
+   "doi": "10.1007/s002690000103",
+   "poster": {
+    "name": "ZIF-71-RHO"
+   }
+  },
+  {
+   "number": 222,
+   "symbol": "Pn-3n",
+   "name": "",
+   "formula": "La5Mo3O16",
+   "relation": "substitute",
+   "file": "cif/222_La5Mo3O16.cif",
+   "source": {
+    "database": "COD",
+    "id": "4002887",
+    "url": "https://www.crystallography.net/cod/4002887.html"
+   },
+   "reference": "Abeysinghe, Dileka et al. (2018). In Situ Neutron Diffraction Studies of the Flux Crystal Growth of the Reduced Molybdates La4Mo2O11 and Ce4Mo2O11: Revealing Unexpected Mixed-Valent Transient Intermediates and Determining the Sequence of Events during Crystal Growth. Chemistry of Materials",
+   "doi": "10.1021/acs.chemmater.8b00072",
+   "poster": {
+    "name": "Cobalt squarate",
+    "formula": "Co(C4O4)·2.33H2O",
+    "flaw": "its file has 2 of 10 sites partly occupied"
+   }
+  },
+  {
+   "number": 223,
+   "symbol": "Pm-3n",
+   "name": "",
+   "formula": "Nb3Sn",
+   "relation": "substitute",
+   "file": "cif/223_Nb3Sn.cif",
+   "source": {
+    "database": "COD",
+    "id": "1538604",
+    "url": "https://www.crystallography.net/cod/1538604.html"
+   },
+   "reference": "Leger, J.M.; Hall, H.T. (1974). Pressure and temperature formation of A3 B compounds II. Nb3Ge, Nb3Sn, Nb3Pb, V - In and V - Pb. Journal of the Less-Common Metals 34, 17–24",
+   "poster": {
+    "formula": "V6SnSi",
+    "flaw": "its file has 2 of 3 sites partly occupied"
+   }
+  },
+  {
+   "number": 224,
+   "symbol": "Pn-3m",
+   "name": "Cuprite",
+   "formula": "Cu2O",
+   "relation": "substitute",
+   "file": "cif/224_Cuprite.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007497",
+    "url": "https://www.crystallography.net/cod/9007497.html"
+   },
+   "reference": "Kirfel, A.; Eichhorn, K. (1990). Accurate structure analysis with synchrotron radiation. The electron density in Al2O3 and Cu2O. Acta Crystallographica, Section A 46, 271–284",
+   "doi": "10.1107/S0108767389012596",
+   "poster": {
+    "formula": "(NH4)[(Mo12O36)(AsO4)Mo(MoO)]"
+   }
+  },
+  {
+   "number": 225,
+   "symbol": "Fm-3m",
+   "name": "Halite",
+   "formula": "NaCl",
+   "relation": "poster",
+   "file": "cif/225_Halite.cif",
+   "source": {
+    "database": "COD",
+    "id": "1000041",
+    "url": "https://www.crystallography.net/cod/1000041.html"
+   },
+   "reference": "Abrahams, S C; Bernstein, J L (1965). Accuracy of an automatic diffractometer. measurement of the sodium chloride structure factors. Acta Crystallographica (1,1948-23,1967) 18, 926–932",
+   "doi": "10.1107/S0365110X65002244"
+  },
+  {
+   "number": 226,
+   "symbol": "Fm-3c",
+   "name": "",
+   "formula": "UBe13",
+   "relation": "substitute",
+   "file": "cif/226_UBe13.cif",
+   "source": {
+    "database": "COD",
+    "id": "9007808",
+    "url": "https://www.crystallography.net/cod/9007808.html"
+   },
+   "reference": "McElfresh, M. W. et al. (1990). Structure of the heavy-fermion superconductor UBe13. Acta Crystallographica, Section C 46, 1579–1580",
+   "doi": "10.1107/s0108270189011236",
+   "poster": {
+    "formula": "Na92Al92Si100O384",
+    "flaw": "its file has 7 of 12 sites partly occupied"
+   }
+  },
+  {
+   "number": 227,
+   "symbol": "Fd-3m",
+   "name": "Silicon",
+   "formula": "Si",
+   "relation": "famous",
+   "file": "cif/227_Silicon.cif",
+   "source": {
+    "database": "COD",
+    "id": "9011998",
+    "url": "https://www.crystallography.net/cod/9011998.html"
+   },
+   "reference": "Hom, T.; Kiszenick, W.; Post, B. (1975). Accurate lattice constants from multiple reflection mesurements II. lattice constants of germanium, silicon and diamond. Journal of Applied Crystallography 8, 457–458",
+   "doi": "10.1107/s0021889875010965",
+   "poster": {
+    "name": "Spinel",
+    "formula": "MgAl2O4"
+   },
+   "was": {
+    "name": "Spinel",
+    "formula": "MgAl2O4",
+    "relation": "poster",
+    "file": "cif/227_Spinel.cif",
+    "source": {
+     "database": "COD",
+     "id": "5000120",
+     "url": "https://www.crystallography.net/cod/5000120.html"
+    }
+   }
+  },
+  {
+   "number": 228,
+   "symbol": "Fd-3c",
+   "name": "",
+   "formula": "[Cr(NH3)6][CuCl5]",
+   "relation": "poster",
+   "file": "cif/228_CrNH36CuCl5.cif",
+   "source": {
+    "database": "COD",
+    "id": "2003831",
+    "url": "https://www.crystallography.net/cod/2003831.html"
+   },
+   "reference": "Ohba, S.; Fujita, T.; Bernal, I. (1995). Phase Transition of Hexaamminechromium(III) Pentachlorocuprate(II). Acta Crystallographica Section C 51, 1481–1483",
+   "doi": "10.1107/S0108270195001521"
+  },
+  {
+   "number": 229,
+   "symbol": "Im-3m",
+   "name": "α-Iron",
+   "formula": "Fe",
+   "relation": "famous",
+   "file": "cif/229_alpha-Iron.cif",
+   "source": {
+    "database": "COD",
+    "id": "9013463",
+    "url": "https://www.crystallography.net/cod/9013463.html"
+   },
+   "reference": "Jette, E. R.; Foote, F. (1935). Precision determination of lattice constants. Journal of Chemical Physics 3, 605–616",
+   "doi": "10.1063/1.1749562",
+   "poster": {
+    "formula": "BaCuO2",
+    "flaw": "its file has 2 of 14 sites partly occupied"
+   },
+   "was": {
+    "name": "",
+    "formula": "Mg4Rh7P6",
+    "relation": "substitute",
+    "file": "cif/229_Mg4Rh7P6.cif",
+    "source": {
+     "database": "COD",
+     "id": "1526971",
+     "url": "https://www.crystallography.net/cod/1526971.html"
+    }
+   }
+  },
+  {
+   "number": 230,
+   "symbol": "Ia-3d",
+   "name": "Yttrium iron garnet (YIG)",
+   "formula": "Y3Fe5O12",
+   "relation": "famous",
+   "file": "cif/230_YIG.cif",
+   "source": {
+    "database": "COD",
+    "id": "1521848",
+    "url": "https://www.crystallography.net/cod/1521848.html"
+   },
+   "reference": "Rodic, D. et al. (1999). True magnetic structure of the ferrimagnetic garnet Y3 Fe5 O12 and magnetic moments of iron ions. Journal of Magnetism and Magnetic Materials 191, 137–145",
+   "poster": {
+    "name": "",
+    "formula": "Ba3[Al(OH)6]2"
+   },
+   "was": {
+    "name": "",
+    "formula": "Ba3[Al(OH)6]2",
+    "relation": "poster",
+    "file": "cif/230_Ba3AlOH62.cif",
+    "source": {
+     "database": "COD",
+     "id": "2107110",
+     "url": "https://www.crystallography.net/cod/2107110.html"
+    }
+   }
+  }
+ ]
+}

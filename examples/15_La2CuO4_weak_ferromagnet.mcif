@@ -1,0 +1,89 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_La2CuO4_weak_ferromagnet
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'La2CuO4: canted antiferromagnet'
+_chemical_formula_sum 'Cu La2 O4'
+_exptl_crystal_magnetic_properties_details
+;
+La2CuO4, the cuprates' parent: an antiferromagnet whose Cu moments cant out of the CuO2 planes, each plane a weak
+ferromagnet, the planes opposite.
+The nuclear structure: Reehuis et al. (citation 1), single-crystal neutron diffraction at 325 K, Bmab (c the long
+axis), a = 5.3568(6), b = 5.4058(5), c = 13.1432(11) A; La (0,-0.00672,0.36145), Cu (0,0,0), O (1/4,1/4,-0.00719) and
+(0,0.03406,0.18367); the operations of Bmab as COD 1008541 writes them.
+The order: Reehuis et al., the moments along b, the mode C(+ + - -) on the Cu at (0,0,0), (0,1/2,1/2), (1/2,0,1/2),
+(1/2,1/2,0) (the B-centring reversing them: k = (1,0,0)), 0.42(1) muB at 10 K, T_N = 316(2) K; with the compatible
+mode A(+ - - +) along c, the canting, 0.17 deg out of the planes (Kastner et al., citation 2).
+Moment components in muB along the unit cell vectors. La and O without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'Phys. Rev. B' 73 144513 2006 10.1103/PhysRevB.73.144513 'Crystal structure and high-field magnetism of La2CuO4'
+2 'Phys. Rev. B' 38 6636 1988 10.1103/PhysRevB.38.6636 'Neutron-scattering study of the transition from antiferromagnetic to weak ferromagnetic order in La2CuO4'
+
+_transition_temperature 316
+_experiment_temperature 10
+_parent_space_group.name_H-M_alt 'B m a b'
+_parent_space_group.IT_number 64
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [1 0 0]
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc '-b,-a,-c;0,0,0'
+_space_group_magn.number_BNS 56.374
+_space_group_magn.name_BNS "P_Accn"
+_cell_length_a 5.35680
+_cell_length_b 5.40580
+_cell_length_c 13.14320
+_cell_angle_alpha 90.0000
+_cell_angle_beta 90.0000
+_cell_angle_gamma 90.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -x+1/2,y+1/2,-z,-1
+4 x+1/2,-y+1/2,z,-1
+5 x,-y,-z,-1
+6 -x,y,z,-1
+7 -x+1/2,-y+1/2,z,+1
+8 x+1/2,y+1/2,-z,+1
+9 x+1/2,y,z+1/2,-1
+10 -x+1/2,-y,-z+1/2,-1
+11 -x,y+1/2,-z+1/2,+1
+12 x,-y+1/2,z+1/2,+1
+13 x+1/2,-y,-z+1/2,+1
+14 -x+1/2,y,z+1/2,+1
+15 -x,-y+1/2,z+1/2,-1
+16 x,y+1/2,-z+1/2,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+La1 La 0.00000 0.99328 0.36145 1
+Cu1 Cu 0.00000 0.00000 0.00000 1
+O1 O 0.25000 0.25000 0.99281 1
+O2 O 0.00000 0.03406 0.18367 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Cu1 -0.0000 0.4200 0.0012

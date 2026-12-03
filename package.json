@@ -1,0 +1,15 @@
+{
+  "name": "vista",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "A crystal-structure viewer in the browser. The page runs as it is; this file is for the tests and for bundling the published site (tools/build.mjs, with esbuild).",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "@spglib/moyo-wasm": "0.21.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,39 @@
+# A made-up tetragonal structure (P4/m) with displacement parameters, for the tests: Fe on the 4-fold axis, O off it
+# (anisotropic U), H with U_iso alone.
+data_adp
+_cell_length_a 4
+_cell_length_b 4
+_cell_length_c 6
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+loop_
+_space_group_symop_operation_xyz
+x,y,z
+-y,x,z
+-x,-y,z
+y,-x,z
+-x,-y,-z
+y,-x,-z
+x,y,-z
+-y,x,-z
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+Fe1 Fe3+ 0 0 0 0.01
+O1 O-2 0.3 0 0 0.02
+H1 H 0.3 0.3 0.25 0.04
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Fe1 0.01 0.01 0.03 0 0 0
+O1 0.01 0.02 0.03 0 0 0

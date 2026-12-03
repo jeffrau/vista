@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+  <title id="title">Vista octahedron, viewed along [111]</title>
+  <desc id="desc">Orthographic projection of a regular octahedron along the [111] axis, shown as a hexagonal projection with six filled ligand vertices, a larger central atom drawn as an open circle, dark outer edges.</desc>
+
+  <g fill="none" stroke="#293137" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="240.00" y1="69.00" x2="388.09" y2="154.50" />
+    <line x1="388.09" y1="154.50" x2="388.09" y2="325.50" />
+    <line x1="388.09" y1="325.50" x2="240.00" y2="411.00" />
+    <line x1="240.00" y1="411.00" x2="91.91" y2="325.50" />
+    <line x1="91.91" y1="325.50" x2="91.91" y2="154.50" />
+    <line x1="91.91" y1="154.50" x2="240.00" y2="69.00" />
+    <line x1="240.00" y1="69.00" x2="91.91" y2="325.50" />
+    <line x1="91.91" y1="325.50" x2="388.09" y2="325.50" />
+    <line x1="388.09" y1="325.50" x2="240.00" y2="69.00" />
+  </g>
+
+  <g fill="#E34D49">
+    <circle cx="240.00" cy="69.00" r="14"/>
+    <circle cx="388.09" cy="154.50" r="14"/>
+    <circle cx="388.09" cy="325.50" r="14"/>
+    <circle cx="240.00" cy="411.00" r="14"/>
+    <circle cx="91.91" cy="325.50" r="14"/>
+    <circle cx="91.91" cy="154.50" r="14"/>
+  </g>
+
+  <circle cx="240" cy="240" r="32" fill="#FFFFFF" stroke="#293137" stroke-width="8"/>
+</svg>

@@ -179,14 +179,14 @@ const SPREAD = Array.from({ length: 60 }, (_, n) => {
 export function pictured(piece, view) {
   const edges = piece.kind === 'ball' ? ballEdges(piece, view) : rodEdges(piece, view);
   if (edges.length < 3) return null;
-  const outline = hull(onPicture(edges, view));
+  const points = onPicture(edges, view), outline = hull(points);
   if (outline.length < 3 || area(outline) < 0.01) return null;
   let where = edges;
   if (piece.kind === 'ball' && piece.planes.length) {
     const surface = SPREAD.map(y => add(piece.centre, apply(piece.matrix, y))).filter(point => kept(point, piece.planes));
     if (surface.length) where = surface;
   }
-  return { outline, curves: curvesOnPicture(edges.curves, view),
+  return { outline, points, curves: curvesOnPicture(edges.curves, view),
     depth: piece.kind === 'ball' && !piece.planes.length ? view.depth(piece.centre) : where.reduce((sum, point) => sum + view.depth(point), 0) / where.length };
 }
 // Edges' points on the picture, each with the curves it is on still; and those curves there: { c, p, q, step }.
@@ -203,7 +203,8 @@ function ellipseOf(p, q) {
 }
 
 // The pieces as given, made ready: an atom its matrix (a sphere's from its radius); a stick trimmed to the circle
-// where it leaves the atom at its end, and parted round an atom it runs through; each its number.
+// where it leaves the atom at its end, and parted round an atom it runs through, with which of its ends are open
+// (free); each its number.
 export function prepared(given) {
   let serial = 0;
   const pieces = [], balls = [];
@@ -221,6 +222,7 @@ export function prepared(given) {
     if (piece.kind === 'ball') continue;
     if (piece.kind !== 'rod') { pieces.push({ ...piece, id: ++serial, ...(piece.kind === 'cone' ? { at: add(piece.a, sub(piece.b, piece.a), 0.5) } : {}) }); continue; }
     const u = unit(sub(piece.b, piece.a)), long = len(sub(piece.b, piece.a)), group = ++serial;
+    const headed = end => given.some(head => head.kind === 'cone' && len(sub(head.a, end)) < head.radius);
     // (the atoms on its axis: each takes the stretch within it away)
     const gaps = [];
     for (const atom of balls) {
@@ -234,7 +236,10 @@ export function prepared(given) {
     gaps.sort((p, q) => p[0] - q[0]);
     let from = 0;
     for (const [lo, hi] of [...gaps, [long, long]]) {
-      if (lo - from > 1e-6) pieces.push({ ...piece, id: ++serial, group, a: add(piece.a, u, from), b: add(piece.a, u, Math.min(lo, long)), planes: [] });
+      // (free: which of its two ends are the stick's own, open to the eye: not where it leaves an atom, and no
+      // arrow's head on it. Such an end is drawn as the flat disc it is)
+      if (lo - from > 1e-6) pieces.push({ ...piece, id: ++serial, group, a: add(piece.a, u, from), b: add(piece.a, u, Math.min(lo, long)), planes: [],
+        free: [from === 0 && !headed(piece.a), lo >= long - 1e-9 && !headed(piece.b)] });
       from = Math.max(from, hi);
       if (from >= long) break;
     }
@@ -684,6 +689,13 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     }
     return bands.get(key);
   };
+  // (a flat end's tone, a stick's or a cone's base: by how far it faces the light, which is at the upper left and
+  // before the picture: full on, lighter by a third; edge on to it, darker by as much)
+  const SUN = [-0.45, 0.6, 0.66];  // (to the right, up, towards the eye)
+  const faced = (colour, normal) => {
+    const tone = -0.3 + 0.65 * Math.max(0, dot(normal, view.right) * SUN[0] + dot(normal, view.up) * SUN[1] + dot(normal, view.eye) * SUN[2]);
+    return tone >= 0 ? lighter(colour, tone) : darker(colour, -tone);
+  };
   // (a dashed line's length: how far into the dashes it starts, the whole line's carried on)
   const into = piece => {
     const along = ((piece.start ?? 0) * view.scale) % piece.dash.reduce((sum, x) => sum + x, 0);
@@ -709,7 +721,20 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       if (!cut) continue;
       const [from, to] = [view.at(piece.a), view.at(piece.b)], w = 2 * piece.radius * view.scale;
       const flat = Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.3;  // (seen end on: a disc)
-      body.push(`<path d="${path(cut.outline, cut.curves)}" fill="${flat ? piece.colour : `url(#${bandOf(piece, from, to, w)})`}"${seen(piece)}/>`);
+      // (an open end that faces the eye: the flat disc it is, over the stick's side, in one tone. Its curve is the
+      // stick's first, or second; what a face has left of it: the part within its points)
+      const u = unit(sub(piece.b, piece.a)), ends = [];
+      [-1, 1].forEach((way, curve) => {
+        if (!piece.free?.[curve] || way * dot(u, view.eye) < 0.02) return;
+        const fill = ` fill="${faced(piece.colour, scaledSum(u, way))}"/>`, { c, p, q } = cut.curves[curve], shape = ellipseOf(p, q);
+        if (shape.ry < 0.05) return;
+        if (!piece.planes.length) { ends.push(`<ellipse cx="${fixed(c[0])}" cy="${fixed(c[1])}" rx="${fixed(shape.rx)}" ry="${fixed(shape.ry)}"${shape.rx - shape.ry < 0.01 ? '' : ` transform="rotate(${fixed(shape.angle)} ${fixed(c[0])} ${fixed(c[1])})"`}${fill}`); return; }
+        const left = hull(cut.points.filter(point => point.on?.some(([on]) => on === curve)));
+        if (left.length >= 3 && area(left) > 0.01) ends.push(`<path d="${path(left, cut.curves)}"${fill}`);
+      });
+      const side = `<path d="${path(cut.outline, cut.curves)}" fill="${flat ? piece.colour : `url(#${bandOf(piece, from, to, w)})`}"`;
+      // (seen through: the stick and its end faded as one)
+      body.push(!ends.length ? `${side}${seen(piece)}/>` : seen(piece) ? `<g${seen(piece)}>${side}/>${ends.join('')}</g>` : `${side}/>${ends.join('')}`);
     } else if (piece.kind === 'cone') {
       const outline = coneOutline(piece, view);
       if (outline.length < 3) continue;
@@ -734,7 +759,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       defs.push(`<clipPath id="c${++serial}"><path d="${path(outline)}"/></clipPath>`);
       const away = dot(sub(piece.b, piece.a), view.eye) < -0.05 * len(sub(piece.b, piece.a));  // (its base towards the eye)
       const rim = ellipseOf(outline.curves[0].p, outline.curves[0].q);  // (its base, towards the eye: an ellipse)
-      const disc = away ? `<ellipse cx="${fixed(base[0])}" cy="${fixed(base[1])}" rx="${fixed(rim.rx)}" ry="${fixed(rim.ry)}"${rim.rx - rim.ry < 0.01 ? '' : ` transform="rotate(${fixed(rim.angle)} ${fixed(base[0])} ${fixed(base[1])})"`} fill="${darker(c, 0.3)}"/>` : '';
+      const disc = away ? `<ellipse cx="${fixed(base[0])}" cy="${fixed(base[1])}" rx="${fixed(rim.rx)}" ry="${fixed(rim.ry)}"${rim.rx - rim.ry < 0.01 ? '' : ` transform="rotate(${fixed(rim.angle)} ${fixed(base[0])} ${fixed(base[1])})"`} fill="${faced(c, unit(sub(piece.a, piece.b)))}"/>` : '';
       body.push(`<g clip-path="url(#c${serial})"${seen(piece)}><path d="${path(outline)}" fill="${c}"/><use xlink:href="#k" transform="matrix(${placed} ${fixed(tip[0])} ${fixed(tip[1])})"/>${disc}</g>`);
     } else if (piece.kind === 'face') {
       const opacity = piece.opacity ?? 1;

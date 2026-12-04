@@ -111,6 +111,37 @@ test('an outline as arcs: a cut atom\'s rim and its cut; a stick\'s ends and its
   assert.ok(/^M145\.03 99\.75l4\.97-19\.75 4\.97 19\.75(a5 2\.24 0 0 1 [-\d. ]+){3}z$/.test(cone), cone);
 });
 
+// A stick's open end (the user's: "the ends of the arrows are not drawn as little discs"): the flat disc it is, where
+// it faces the eye; not where the stick leaves an atom, nor under an arrow's head, nor facing away.
+test('a stick\'s open end: a flat disc where it faces the eye, in one tone; none in an atom, under a head or facing away', () => {
+  const stick = (a, b, more = {}) => ({ kind: 'rod', a, b, radius: 0.2, colour: '#808080', ...more });
+  const discs = pieces => [...vectorImage({ width: 200, height: 200, view, pieces }).svg.matchAll(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"[^>]*fill="(#[0-9a-f]{6})"\/>/g)].map(found => found.slice(1));
+  // Leaning 30° towards the eye from the origin, to the right: its far end faces away, its near one is a disc: at its
+  // end's place, 2 px by 2 sin 30°; turned from the light (the upper left), so darker than the stick, by 0.3. One
+  // that leans to the upper left faces the light: lighter.
+  const lean = Math.PI / 6, end = [3 * Math.cos(lean), 0, 3 * Math.sin(lean)];
+  const [[x, y, rx, ry, tone], ...more] = discs([stick([0, 0, 0], end)]);
+  assert.equal(more.length, 0);
+  assert.deepEqual([x, y, rx, ry].map(Number), [Number((100 + 10 * end[0]).toFixed(2)), 100, 2, 1]);
+  assert.equal(tone, '#5a5a5a');
+  assert.ok(parseInt(discs([stick([0, 0, 0], [-2, 2, 1.5])])[0][4].slice(1, 3), 16) > 0xa0);
+  assert.equal(prepared([stick([0, 0, 0], end)])[0].free.join(), 'true,true');
+  // Seen through: the stick and its disc faded as one.
+  assert.match(vectorImage({ width: 200, height: 200, view, pieces: [stick([0, 0, 0], end, { opacity: 0.4 })] }).svg, /<g opacity="\.4"><path d="[^"]*" fill="url\(#s1\)"\/><ellipse [^>]*\/><\/g>/);
+  // From an atom to an atom: neither end open. An arrow towards the eye: its head on the near end, its tail away.
+  assert.equal(discs([ball([0, 0, 0], 0.5), ball(end, 0.5), stick([0, 0, 0], end)]).length, 0);
+  assert.equal(prepared([ball([0, 0, 0], 0.5), ball(end, 0.5), stick([0, 0, 0], end)]).find(piece => piece.kind === 'rod').free.join(), 'false,false');
+  const head = { kind: 'cone', a: end, b: [4 * Math.cos(lean), 0, 4 * Math.sin(lean)], radius: 0.5, colour: '#808080' };
+  assert.equal(discs([stick([0, 0, 0], end), head]).length, 0);
+  // The arrow turned away: its tail's disc, and its head's base as an ellipse too, 5 px by 5 sin 30°.
+  const away = discs([stick(end, [0, 0, 0]), { ...head, a: [0, 0, 0], b: [-Math.cos(lean), 0, -Math.sin(lean)] }]).map(found => found.slice(2, 4).map(Number));
+  assert.deepEqual(away.sort((p, q) => p[0] - q[0]), [[2, 1], [5, 2.5]]);
+  // A face through the stick: the near half keeps the disc (what is left of the end, by its own points).
+  const halves = vectorImage({ width: 200, height: 200, view, pieces: [stick([0, 0, 0], end), face([[1.5, -3, -3], [1.5, 3, -3], [1.5, 3, 3], [1.5, -3, 3]])] }).svg;
+  assert.equal((halves.match(/fill="url\(#s1\)"/g) ?? []).length, 2);
+  assert.equal((halves.match(new RegExp(`<(ellipse|path) [^>]*fill="${tone}"/>`, 'g')) ?? []).length, 1);
+});
+
 // A line among the atoms and sticks (the user's, La2CuO4: "is this line supposed to be crossing the atom?": a cell's
 // edge was painted whole, over the atom at its corner and over those on it, wherever its own middle was the nearer).
 test('a line among atoms and sticks: it stops where it enters one; before one, painted after it, and behind one, first, wherever its own middle is', () => {

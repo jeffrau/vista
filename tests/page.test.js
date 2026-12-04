@@ -1273,6 +1273,8 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
     const places = new Set([...root.querySelectorAll('#structure circle')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')));
     return JSON.stringify({ root: root.nodeName, error: count('parsererror'), size: [root.getAttribute('width'), root.getAttribute('height')], shapes, cuts, bytes: svg.length,
       places: places.size, cut: count('#structure circle[clip-path]'), balls: count('radialGradient'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
+      // (flat ends drawn as discs: the tails of the arrows that point away, the bases of their heads)
+      discs: count('#structure ellipse'),
       // (the arrows' heads' shading: the one fan, and a use of it a head)
       fans: [count('defs > g[id=k]'), count('defs > g[id=k] path'), count('#structure use')],
       // (outlines written as arcs: the cut atoms' clips, the sticks)
@@ -1291,6 +1293,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.equal(made.balls, 2);  // (a gradient a colour: Mn's and F's)
   assert.ok(made.sticks > 20 && made.cones === 9, `${made.sticks} sticks' gradients, ${made.cones} arrows' heads`);  // (a moment an atom: eight corners and the centre)
   assert.deepEqual(made.fans, [1, 32, 9]);  // (drawn once, 32 wedges; placed on each of the nine heads)
+  assert.ok(made.discs > 0, 'an arrow\'s open end towards the eye: a disc');
   assert.ok(made.faces >= 72, `${made.faces} faces' pieces of nine octahedra`);
   assert.ok(made.lines >= 12, `${made.lines} lines: the cell's edges and the polyhedra's`);
   assert.equal(made.ends, 0);  // (a line stops where it enters an atom: none is drawn to an atom's middle, across it)

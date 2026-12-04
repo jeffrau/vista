@@ -31,6 +31,7 @@ import { fraction, triplet } from '../symmetry/elements.js';  // (fraction: a Se
 import { spinPartNames } from '../symmetry/spin-symbol.js';  // (a site's or a bond's own operations' U, in the spin group)
 import { filmPopover, savePopover, turnPopover } from '../ui/save.js';
 import { FORMATS, filmSize, rateOf, steppedClock, writer as filmWriter } from './film.js';
+import { orthographic, vectorImage } from './vector.js';
 import { remembered, remember } from '../ui/remember.js';
 import { colourPicker, isColour } from '../ui/colour.js';
 import { bottomSheet } from '../ui/sheet.js';
@@ -3872,10 +3873,109 @@ export async function createViewer(container, data, options = {}) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  function save(scale, background) {  // (its background As Shown, the view's; or none)
-    image(scale, background === 'shown' ? settings.background : background).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
+  // The view as a vector image (A24; ./vector.js: an SVG of shapes, cut where they pass through each other and painted
+  // back to front; the user's, 4 December: "a different mode", no lighting, not the screen's picture). What the view
+  // draws is read from the scene itself, so whatever is shown is in it, as faded as it is: every sphere an atom (an
+  // ellipsoid by its matrix), every cylinder a stick or an arrow's shaft, every cone a head, every other mesh's
+  // triangles flat faces (the polyhedra's, a slab's, a mirror plane's sheet), every line a line (the cells', the
+  // polyhedra's edges, an ellipsoid's rings), every label text; then the axes in the corner. Left out: what is drawn
+  // over the view rather than in it (marks, glyphs, sprites), the outlines, the floor, the octants' shading.
+  // Orthographic always: from a perspective view, the same direction, as large as the view's middle is.
+  function vector(background = settings.background) {
+    settle();
+    scene.updateMatrixWorld(true);
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const e = camera.matrixWorld.elements, target = controls.target, spot = target.clone().project(camera);
+    const scale = camera.isOrthographicCamera ? height * camera.zoom / (camera.top - camera.bottom)
+      : height / (2 * camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    const view = orthographic({ centre: target.toArray(), origin: [(spot.x + 1) / 2 * width, (1 - spot.y) / 2 * height],
+      right: [e[0], e[1], e[2]], up: [e[4], e[5], e[6]], eye: [e[8], e[9], e[10]], scale });
+    const pieces = [], texts = [];
+    const whole = new THREE.Matrix4(), own_ = new THREE.Matrix4(), tint = new THREE.Color(), each = new THREE.Color(), point = new THREE.Vector3();
+    const hex = (color, by = null) => `#${(by ? tint.copy(color).multiply(by) : color).getHexString()}`;
+    const strength = material => (material.transparent ? material.opacity : 1);
+    const full = geometry => geometry.type === 'SphereGeometry' && geometry.parameters.phiLength > 6.28 && geometry.parameters.thetaLength > 3.14;
+    const css = value => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value); return m ? `#${m.slice(1, 4).map(v => Number(v).toString(16).padStart(2, '0')).join('')}` : '#111111'; };
+    // (a shape of an instance, or of a mesh alone: `matrix` takes the geometry to the scene)
+    const shaped = (object, matrix, colour, opacity, atom = null) => {
+      const g = object.geometry, m = matrix.elements;
+      if (g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') {  // (an arrow's shaft and head carry their atoms too: by their shape)
+        const h = g.parameters.height / 2, wide = Math.hypot(m[0], m[1], m[2]) * (g.type === 'ConeGeometry' ? g.parameters.radius : g.parameters.radiusTop);
+        const [from, to] = [-h, h].map(y => point.set(0, y, 0).applyMatrix4(matrix).toArray());
+        if (Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) > 1e-6 && wide > 1e-6) pieces.push({ kind: g.type === 'ConeGeometry' ? 'cone' : 'rod', a: from, b: to, radius: wide, colour, opacity });
+      } else if (atom || full(g)) {
+        const r = full(g) ? g.parameters.radius : 1;
+        pieces.push({ kind: 'ball', centre: [m[12], m[13], m[14]], matrix: [[m[0] * r, m[4] * r, m[8] * r], [m[1] * r, m[5] * r, m[9] * r], [m[2] * r, m[6] * r, m[10] * r]], colour, opacity });
+      }
+    };
+    content.traverseVisible(object => {
+      const material = object.material;
+      if (object.isCSS2DObject) {
+        const element = object.element, text = element.textContent.trim();
+        if (!text || element.style.display === 'none') return;
+        const style = getComputedStyle(element), size = parseFloat(style.fontSize) || 14, [x, y] = view.at(object.getWorldPosition(point).toArray());
+        if (Number(style.opacity) < 0.05) return;
+        texts.push({ x, y: y + size * 0.34, text, size, colour: css(style.color), italic: style.fontStyle === 'italic', bold: Number(style.fontWeight) >= 600,
+          halo: getComputedStyle(element.firstElementChild ?? element).textShadow !== 'none' });
+        return;
+      }
+      if (!material || Array.isArray(material) || material.visible === false || ['hull', 'disk', 'rim'].includes(object.userData.role) || object.userData.floor || object.isSprite) return;
+      if (material.map || material.depthTest === false) return;  // (a glyph; a mark drawn over the view)
+      const opacity = strength(material);
+      if (opacity < 0.02) return;
+      if (object.isInstancedMesh) {
+        const atoms_ = object.userData.atoms ?? null;
+        if (!atoms_ && !full(object.geometry) && object.geometry.type !== 'CylinderGeometry' && object.geometry.type !== 'ConeGeometry') return;
+        for (let n = 0; n < object.count; n++) {
+          object.getMatrixAt(n, own_);
+          whole.multiplyMatrices(object.matrixWorld, own_);
+          const colour = material.vertexColors && atoms_ ? `#${tint.setRGB(...colourOf(data.species[atoms_[n].species]), THREE.SRGBColorSpace).getHexString()}`
+            : object.instanceColor ? (object.getColorAt(n, each), hex(material.color, each)) : hex(material.color);
+          shaped(object, whole, colour, opacity, atoms_?.[n] ?? null);
+        }
+      } else if (object.isMesh) {
+        const g = object.geometry;
+        if (full(g) || g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') { shaped(object, object.matrixWorld, hex(material.color), opacity); return; }
+        if (material.side === THREE.BackSide || g.type === 'SphereGeometry') return;  // (a surface's back, drawn again from its front; an octant)
+        const at_ = g.attributes.position, count = g.index ? g.index.count : at_.count;
+        if (!at_ || count > 15000) return;
+        const colour = hex(material.color), corner = n => point.fromBufferAttribute(at_, g.index ? g.index.getX(n) : n).applyMatrix4(object.matrixWorld).toArray();
+        for (let n = 0; n + 2 < count; n += 3) {
+          const points = [corner(n), corner(n + 1), corner(n + 2)];
+          const [u, v] = [1, 2].map(k => points[k].map((x, i) => x - points[0][i]));
+          // (a face a little clearer than on the screen, where the light brightens it: flat colour laid over flat colour darkens faster)
+          if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1 });
+        }
+      } else if (object.isLineSegments2 || object.isLine) {
+        const colour = hex(material.color), wide = object.isLineSegments2 ? material.linewidth : 1;
+        const dash = (object.isLineSegments2 ? material.dashed : material.isLineDashedMaterial) ? [material.dashSize * scale, material.gapSize * scale] : null;
+        const line = (from, to) => pieces.push({ kind: 'line', a: from, b: to, colour, width: wide, opacity, dash });
+        if (object.isLineSegments2) {
+          const [starts, ends] = [object.geometry.attributes.instanceStart, object.geometry.attributes.instanceEnd];
+          for (let n = 0; n < starts.count; n++) line(point.fromBufferAttribute(starts, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(ends, n).applyMatrix4(object.matrixWorld).toArray());
+        } else {
+          const at_ = object.geometry.attributes.position, step = object.isLineSegments ? 2 : 1;
+          for (let n = 0; n + 1 < at_.count; n += step) line(point.fromBufferAttribute(at_, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(at_, n + 1).applyMatrix4(object.matrixWorld).toArray());
+        }
+      }
+    });
+    // (the axes in the corner, as the view has them: their letters text)
+    if (settings.triad) {
+      const corner = [52, height - 52];
+      [[a, 'a'], [b, 'b'], [c, 'c']].forEach(([axis, name]) => {
+        const d = axis.clone().normalize().toArray(), end = [d[0] * view.right[0] + d[1] * view.right[1] + d[2] * view.right[2], -(d[0] * view.up[0] + d[1] * view.up[1] + d[2] * view.up[2])];
+        pieces.push({ kind: 'line', flat: [corner, [corner[0] + 30 * end[0], corner[1] + 30 * end[1]]], colour: '#111111', width: 1 });
+        texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true });
+      });
+    }
+    return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '' });
   }
-  const saving = savePopover(panel.querySelector('[data-save]'), (scale, background) => save(scale, background), { signal });  // (the one way: U3)
+  function save(format, scale, background) {  // (its background As Shown, the view's; or none)
+    const shown_ = background === 'shown' ? settings.background : background;
+    if (format === 'svg') download(new Blob([vector(shown_).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
+    else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
+  }
+  const saving = savePopover(panel.querySelector('[data-save]'), ({ format, scale, background }) => save(format, scale, background), { signal });  // (the one way: U3)
 
   // The sidebar's pages (U1), each one kind of thing: Structure, what it is (the selection, then the page's own
   // sections, options.sections: its facts and sites); Symmetry, where there is symmetry to show (the selection, the
@@ -8540,7 +8640,7 @@ export async function createViewer(container, data, options = {}) {
   }
   // (for the tests: the floor's up and its height along it, or null)
   const floorPlace = () => (floorMesh && floorUp ? { up: floorUp.toArray(), height: floorMesh.position.dot(floorUp), shown: floorMesh.visible } : null);
-  return { dispose, panel, image, positions, cardAt, carriedCount, hiddenKeys, classLooks, ownColours: ownColoursKept, timeGpu, floorPlace };
+  return { dispose, panel, image, vector, positions, cardAt, carriedCount, hiddenKeys, classLooks, ownColours: ownColoursKept, timeGpu, floorPlace };
 }
 
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

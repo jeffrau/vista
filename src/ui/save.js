@@ -108,16 +108,20 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
   return { close, toggle: () => (card ? close() : open()) };
 }
 
+// The Save card: PNG (the screen's picture, at a multiple of its size) or SVG (a vector image: shapes, sharp at any
+// size; A24), on the view's background or none.
+const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG']];
 export function savePopover(button, onSave, { signal } = {}) {
-  const choices = { scale: 2, background: 'shown', ...remembered('save') };
+  const choices = { format: 'png', scale: 2, background: 'shown', ...remembered('save') };
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
+  if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
   const card = choiceCard(button, {
-    label: 'Save the view as a PNG', choices, signal,
-    rows: [['Resolution', SCALES, 'scale'], ['Background', BACKGROUNDS, 'background']],
-    actions: [['Save PNG', () => onSave(choices.scale, choices.background)]],
+    label: 'Save the view as an image', choices, signal,
+    rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background']],
+    actions: [['Save', () => onSave({ ...choices })]],
   });
   button.addEventListener('click', card.toggle);
-  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, { scale: 2, background: 'shown' }); } };
+  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, { format: 'png', scale: 2, background: 'shown' }); } };
 }
 
 // A film card's choices: its own at first, those Save as Default kept (under name) where this browser offers them, and

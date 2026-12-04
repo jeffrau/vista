@@ -73,6 +73,8 @@ What the crystal's symmetry allows between spins:
   file's own look.
 - Lighting, shadows, ambient occlusion, depth fog, and metallic, coated or glass finishes.
 - Images saved as PNG at up to four times the screen's resolution, exactly as the screen shows them.
+- Vector images saved as SVG: sharp at any size, every atom, bond and face a shape a drawing program can edit, with
+  the pieces cut where they pass through each other so that they overlap correctly.
 - Films of an operation or of a full turn, as GIF, MP4 (up to 2160p at 60 frames a second) or WebP.
 - Display choices saved as your own defaults.
 

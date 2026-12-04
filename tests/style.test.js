@@ -63,7 +63,8 @@ test('the scripts\' inline styles place things or carry a datum\'s colour, no lo
   walk(new URL('../src', import.meta.url).pathname);
   const odd = [];
   for (const file of files) {
-    for (const [, style] of readFileSync(file, 'utf8').matchAll(/style="([^"]*)"/g)) {
+    // (an element's style attribute: not an SVG's font-style, which a vector image writes)
+    for (const [, style] of readFileSync(file, 'utf8').matchAll(/(?<![-\w])style="([^"]*)"/g)) {
       for (const declaration of style.split(';').map(d => d.trim()).filter(Boolean)) {
         const [property, value] = declaration.split(':').map(x => x.trim());
         const placing = /^grid-(row|column)$/.test(property);

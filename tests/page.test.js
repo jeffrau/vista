@@ -1259,6 +1259,54 @@ test('two atoms clicked are measured, and the image is what the screen shows, la
   assert.deepEqual(errors(browser.logs), []);
 });
 
+// A24: the view as a vector image, an SVG of shapes (src/viewer/vector.js), from the Save card's Format.
+test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks and arrows shaded, faces, the axes\' letters as text', { skip }, async () => {
+  await show(browser, '01_MnF2_collinear.mcif');
+  const view = '.viewer:not(.bz, .tv)';
+  await browser.evaluate(`document.querySelector('${view} [data-bonds]').click()`);
+  await pause(400);
+  const made = JSON.parse(await browser.evaluate(`(() => {
+    const { svg, shapes, cuts } = window.vista.viewer.vector('#ffffff');
+    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml'), root = parsed.documentElement;
+    const count = selector => root.querySelectorAll(selector).length;
+    // (the atoms' own circles: those of the picture's body, each atom's place once however many pieces it is in)
+    const places = new Set([...root.querySelectorAll('#structure circle')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')));
+    return JSON.stringify({ root: root.nodeName, error: count('parsererror'), size: [root.getAttribute('width'), root.getAttribute('height')], shapes, cuts, bytes: svg.length,
+      places: places.size, cut: count('#structure circle[clip-path]'), balls: count('radialGradient'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
+      faces: count('#structure path[fill-opacity]'), lines: count('#structure line'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
+      background: root.querySelector('rect')?.getAttribute('fill'), title: root.querySelector('title')?.textContent,
+      stage: [document.querySelector('${view} .viewer-stage').clientWidth, document.querySelector('${view} .viewer-stage').clientHeight],
+      atoms: window.vista.viewer.positions().length }); })()`));
+  assert.equal(made.root, 'svg');
+  assert.equal(made.error, 0);
+  assert.deepEqual(made.size.map(Number), made.stage);  // (the stage's size, px)
+  assert.ok(made.places >= made.atoms, `${made.places} atoms' circles for the cell's ${made.atoms} (and the ligands beyond it)`);
+  assert.equal(made.balls, 2);  // (a gradient a colour: Mn's and F's)
+  assert.ok(made.sticks > 20 && made.cones === 9, `${made.sticks} sticks' gradients, ${made.cones} arrows' heads`);  // (a moment an atom: eight corners and the centre)
+  assert.ok(made.faces >= 72, `${made.faces} faces' pieces of nine octahedra`);
+  assert.ok(made.cut > 0 && made.cuts > 0, 'atoms the faces pass through, cut');
+  assert.equal(made.text, 'abc');
+  assert.equal(made.background, '#ffffff');
+  assert.equal(made.title, '01_MnF2_collinear');  // (the file's name, as the saved file's)
+  // The Save card: Format, PNG or SVG; Resolution a PNG's alone; Save writes the file of that kind.
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  const card = "document.querySelector('.save-card')";
+  const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'SVG').click()`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None']);
+  await browser.evaluate(`(window.saved = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); })`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  await pause(300);
+  assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear.svg', 'blob:']]);
+  assert.equal(await browser.evaluate(card), null);
+  // (and PNG again, for the tests after)
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  assert.deepEqual(errors(browser.logs), []);
+});
+
 test('the Brillouin zone: turned to and back, its points and Q, a card, two points measured, the image as the screen', { skip }, async () => {
   await show(browser, '07_MnO_typeII_cubic.mcif');
   await browser.evaluate("document.querySelector('.viewer-head [data-turn]').click()");

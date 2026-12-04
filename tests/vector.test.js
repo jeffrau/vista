@@ -77,7 +77,9 @@ test('the SVG: a circle an atom, shaded; a cone shaded in wedges; text; nothing 
   assert.equal((svg.match(/<circle /g) ?? []).length, 2);
   assert.equal((svg.match(/<radialGradient /g) ?? []).length, 2);  // (one a colour)
   assert.equal((svg.match(/<linearGradient /g) ?? []).length, 1);  // (the stick's)
-  assert.match(svg, /<circle cx="130" cy="100" r="10" fill="url\(#b\d\)" opacity="0\.5"\/>/);
+  assert.match(svg, /<circle cx="130" cy="100" r="10" fill="url\(#b\d\)" opacity="\.5"\/>/);  // (numbers without a zero before the point)
+  assert.match(svg, /<path d="M50 150L150 150" stroke="#5a5a5a" stroke-dasharray="4 3"\/>/);  // (a line: a short path; its width left out where it is 1)
+  assert.match(svg, /<path d="M[\d.]+ [\d.]+l[-\d. ]+z" fill="url\(#s1\)"\/>/);  // (an outline: each point from the one before)
   assert.match(svg, /stroke-dasharray="4 3"/);
   assert.match(svg, /<text x="20" y="20" font-size="14" fill="#111111" text-anchor="middle" font-style="italic">Mn &amp; F<\/text>/);
   assert.equal((svg.match(/<g clip-path=/g) ?? []).length, 1);  // (the cone's wedges, within its outline)

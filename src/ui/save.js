@@ -26,7 +26,7 @@ const LENGTHS = [[10, '10 s'], [20, '20 s'], [40, '40 s']];  // (a turn's, in se
 // its actions; under the button, or over it (above). An option [value, name, open] is offered only where open(choices)
 // (or always, without one), a row only where shown(choices); a choice no longer offered becomes the nearest offered
 // before it in its row (2160p, a GIF chosen: 1080p).
-function choiceCard(button, { label, rows, actions, choices, checks = null, slider = null, above = false, signal }) {
+function choiceCard(button, { label, rows, actions, choices, checks = null, slider = null, above = false, end = false, signal }) {
   let card = null, shows = [];
   const close = () => { card?.remove(); card = null; shows = []; button.setAttribute('aria-expanded', 'false'); };
   const place = () => {
@@ -89,7 +89,7 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
   const open = () => {
     card = Object.assign(document.createElement('div'), { className: 'save-card side-card', role: 'dialog' });
     card.setAttribute('aria-label', label);
-    const actions_ = Object.assign(document.createElement('div'), { className: 'side-actions' });
+    const actions_ = Object.assign(document.createElement('div'), { className: end ? 'side-actions side-actions-end' : 'side-actions' });  // (end: its buttons at the card's right)
     actions_.append(...actions.map(([text, act]) => {
       const go = Object.assign(document.createElement('button'), { type: 'button', className: 'side-button', textContent: text });
       go.addEventListener('click', () => { close(); act(); });
@@ -116,7 +116,7 @@ export function savePopover(button, onSave, { signal } = {}) {
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
   if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
   const card = choiceCard(button, {
-    label: 'Save the view as an image', choices, signal,
+    label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
     rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background']],
     actions: [['Save', () => onSave({ ...choices })]],
   });

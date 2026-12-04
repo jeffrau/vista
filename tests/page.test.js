@@ -1273,7 +1273,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
     const places = new Set([...root.querySelectorAll('#structure circle')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')));
     return JSON.stringify({ root: root.nodeName, error: count('parsererror'), size: [root.getAttribute('width'), root.getAttribute('height')], shapes, cuts, bytes: svg.length,
       places: places.size, cut: count('#structure circle[clip-path]'), balls: count('radialGradient'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
-      faces: count('#structure path[fill-opacity]'), lines: count('#structure line'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
+      faces: count('#structure path[fill-opacity]'), lines: count('#structure path[stroke]'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
       background: root.querySelector('rect')?.getAttribute('fill'), title: root.querySelector('title')?.textContent,
       stage: [document.querySelector('${view} .viewer-stage').clientWidth, document.querySelector('${view} .viewer-stage').clientHeight],
       atoms: window.vista.viewer.positions().length }); })()`));
@@ -1284,6 +1284,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.equal(made.balls, 2);  // (a gradient a colour: Mn's and F's)
   assert.ok(made.sticks > 20 && made.cones === 9, `${made.sticks} sticks' gradients, ${made.cones} arrows' heads`);  // (a moment an atom: eight corners and the centre)
   assert.ok(made.faces >= 72, `${made.faces} faces' pieces of nine octahedra`);
+  assert.ok(made.lines >= 12, `${made.lines} lines: the cell's edges and the polyhedra's`);
   assert.ok(made.cut > 0 && made.cuts > 0, 'atoms the faces pass through, cut');
   assert.equal(made.text, 'abc');
   assert.equal(made.background, '#ffffff');

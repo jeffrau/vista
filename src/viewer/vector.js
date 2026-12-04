@@ -319,7 +319,7 @@ const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const hexOf = c => `#${c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 const toward = (hex, to, t) => hexOf(rgb(hex).map((v, i) => v + (to[i] - v) * t));
 const lighter = (hex, t) => toward(hex, [255, 255, 255], t), darker = (hex, t) => toward(hex, [0, 0, 0], t);
-const fixed = n => String(Number(n.toFixed(2)));
+const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // (two places, no zero before the point: .5)
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const LIGHT = [-0.6, -0.8];  // where the light comes from, on the picture (the upper left)
 
@@ -335,7 +335,13 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat)), view, { limit });
   const defs = [], body = [];
   let serial = 0;
-  const path = outline => `M${outline.map(p => `${fixed(p[0])} ${fixed(p[1])}`).join('L')}Z`;
+  // (an outline: its first point, then each from the one before it, as SVG lets a path be written; the points
+  // themselves rounded first, so that nothing drifts)
+  const path = outline => {
+    const points = outline.map(p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]);
+    const step = (x, first) => { const text = fixed(x); return first || text.startsWith('-') ? text : ` ${text}`; };
+    return `M${fixed(points[0][0])} ${fixed(points[0][1])}l${points.slice(1).map((p, n) => `${step(p[0] - points[n][0], n === 0)}${step(p[1] - points[n][1], false)}`).join('')}z`;
+  };
   const seen = attributes => (attributes.opacity !== undefined && attributes.opacity < 0.999 ? ` opacity="${fixed(attributes.opacity)}"` : '');
   // (an atom's shading: one gradient a colour, in the shape's own box)
   const shades = new Map();
@@ -402,13 +408,13 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     } else if (piece.kind === 'line') {
       const [from, to] = [view.at(piece.a), view.at(piece.b)];
       if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.05) continue;
-      body.push(`<line x1="${fixed(from[0])}" y1="${fixed(from[1])}" x2="${fixed(to[0])}" y2="${fixed(to[1])}" stroke="${piece.colour}" stroke-width="${fixed(piece.width ?? 1)}"${piece.dash ? ` stroke-dasharray="${piece.dash.map(fixed).join(' ')}"` : ''}${seen(piece)}/>`);
+      body.push(`<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${piece.colour}"${(piece.width ?? 1) === 1 ? '' : ` stroke-width="${fixed(piece.width)}"`}${piece.dash ? ` stroke-dasharray="${piece.dash.map(fixed).join(' ')}"` : ''}${seen(piece)}/>`);
     }
   }
   const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false }) =>
     `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
     + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
-  const over = flat.map(({ flat: [from, to], colour, width: wide = 1 }) => `<line x1="${fixed(from[0])}" y1="${fixed(from[1])}" x2="${fixed(to[0])}" y2="${fixed(to[1])}" stroke="${colour}" stroke-width="${fixed(wide)}"/>`);
+  const over = flat.map(({ flat: [from, to], colour, width: wide = 1 }) => `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">

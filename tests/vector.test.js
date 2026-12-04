@@ -1,9 +1,9 @@
 // The vector image's geometry (src/viewer/vector.js): a cut ball's picture, the order pieces are painted in, sticks
-// trimmed to their atoms, lines parted among the atoms and sticks, and the SVG.
+// trimmed to their atoms, outlines as arcs, lines parted among the atoms and sticks, and the SVG.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { area, ordered, orthographic, pictured, prepared, vectorImage } from '../src/viewer/vector.js';
+import { area, ordered, orthographic, pictured, prepared, traced, vectorImage } from '../src/viewer/vector.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -65,6 +65,50 @@ test('a stick: from the circle where it leaves each atom; cut where a face cross
   // A stick through a face: two lengths, the face between them.
   const crossed = ordered(prepared([{ kind: 'rod', a: [0, 0, -2], b: [1, 0, 2], radius: 0.1, colour: '#c4c4c9' }, face([[-3, -3, 0], [3, -3, 0], [0, 3, 0]])]), view);
   assert.deepEqual(crossed.order.map(piece => piece.kind), ['rod', 'face', 'rod']);
+});
+
+// Outlines as arcs (the user's: "I need to know if the arcs will change anything visually. If they won't, please do
+// it"): a curved piece's outline is the ellipses its edges are, not points along them.
+test('an outline as arcs: a cut atom\'s rim and its cut; a stick\'s ends and its two sides; a cone\'s base and its two lines; a thin ellipse left as points', () => {
+  // (a point on an ellipse about `c`, half-widths rx, ry, its long one `angle` from the picture's x: how far off, as a fraction)
+  const off = ([x, y], c, { rx, ry, angle }) => {
+    const t = angle * Math.PI / 180, [u, v] = [(x - c[0]) * Math.cos(t) + (y - c[1]) * Math.sin(t), -(x - c[0]) * Math.sin(t) + (y - c[1]) * Math.cos(t)];
+    return Math.abs(Math.hypot(u / rx, v / ry) - 1);
+  };
+  const outlineOf = piece => { const made = pictured(piece, view); return traced(made.outline, made.curves); };
+  // Half an atom, cut through its middle by a plane 45° from the eye: half its rim, a circle of 20 px, and half the
+  // cut's ellipse, 20 by 20 cos 45°; nothing straight; each arc a third of a turn at most, its ends on its ellipse.
+  const [whole] = prepared([ball([0, 0, 0], 2)]), tilt = Math.PI / 4;
+  const half = outlineOf({ ...whole, planes: [{ normal: [Math.sin(tilt), 0, Math.cos(tilt)], offset: 0, sign: 1 }] });
+  assert.deepEqual(half.steps.map(step => step.arcs?.length ?? 0), [2, 2]);
+  const [first, second] = half.steps.map(step => step.arcs[0]).sort((p, q) => q.ry - p.ry);
+  assert.ok(near(first.rx, 20, 1e-6) && near(first.ry, 20, 1e-6) && near(second.rx, 20, 1e-6) && near(second.ry, 20 * Math.cos(tilt), 1e-6));
+  for (const step of half.steps) for (const arc of step.arcs) assert.ok(off(arc.to, [100, 100], arc) < 1e-9);
+  // (the two corners, where the cut meets the rim: on the picture's y axis through the middle, exactly)
+  assert.deepEqual(half.steps.map(step => step.to.map(x => Number(x.toFixed(6)))).sort((p, q) => p[1] - q[1]), [[100, 80], [100, 120]]);
+  // A stick leaning 30° towards the eye: its two ends half-ellipses (2 px by 2 sin 30°) from the exact points where
+  // its sides leave them, two straight sides, square to the ends' long half-widths.
+  const lean = Math.PI / 6, stick = prepared([{ kind: 'rod', a: [0, 0, 0], b: [3 * Math.cos(lean), 0, 3 * Math.sin(lean)], radius: 0.2, colour: '#c4c4c9' }])[0];
+  const sides = outlineOf(stick);
+  assert.deepEqual(sides.steps.map(step => step.arcs?.length ?? 0).sort(), [0, 0, 2, 2]);
+  for (const step of sides.steps.filter(step => step.arcs)) assert.ok(near(step.arcs[0].rx, 2, 1e-6) && near(step.arcs[0].ry, 1, 1e-6) && near(Math.abs(step.arcs[0].angle), 90, 1e-6));
+  const ends = [sides.from, ...sides.steps.map(step => step.to)].map(([x, y]) => [Number(x.toFixed(6)), Number(y.toFixed(6))]);
+  assert.deepEqual([...new Set(ends.map(([, y]) => y))].sort((p, q) => p - q), [98, 102]);  // (the sides: y = ±2 px exactly)
+  // Seen end on: one ellipse, a circle, in three arcs. Seen from the side: its ends on edge, too thin for arcs.
+  const round = outlineOf(prepared([{ kind: 'rod', a: [0, 0, -1], b: [0, 0, 1], radius: 0.2, colour: '#c4c4c9' }])[0]);
+  assert.deepEqual(round.steps.map(step => step.arcs?.length), [3]);
+  const edgeOn = outlineOf(prepared([{ kind: 'rod', a: [0, 0, 0], b: [3, 0, 0], radius: 0.2, colour: '#c4c4c9' }])[0]);
+  assert.ok(edgeOn.steps.every(step => !step.arcs));
+  // In the SVG: the half atom's clip two arcs of r 20 and two of 20 by 14.14; a cone its base's arcs and its tip.
+  const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2), face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]),
+    { kind: 'cone', a: [5, 0, 0], b: [5, 2, 1], radius: 0.5, colour: '#4a4650' }] });
+  const clips = [...svg.matchAll(/<clipPath id="c\d+"><path d="([^"]*)"/g)].map(found => found[1]);
+  const atoms = clips.filter(d => /a20 20 0 0 [01] /.test(d));
+  assert.equal(atoms.length, 2);
+  for (const d of atoms) assert.ok((d.match(/a20 20 0 0/g) ?? []).length === 2 && (d.match(/a20 14\.14 /g) ?? []).length === 2 && !d.includes('l'), d);
+  const cone = clips.find(d => !/a20 /.test(d));
+  // (from where its side leaves its base, 5 by 5/√5 px, to its tip at (150, 80) and back down, then round the base's near half)
+  assert.ok(/^M145\.03 99\.75l4\.97-19\.75 4\.97 19\.75(a5 2\.24 0 0 1 [-\d. ]+){3}z$/.test(cone), cone);
 });
 
 // A line among the atoms and sticks (the user's, La2CuO4: "is this line supposed to be crossing the atom?": a cell's

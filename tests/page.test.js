@@ -1273,6 +1273,8 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
     const places = new Set([...root.querySelectorAll('#structure circle')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')));
     return JSON.stringify({ root: root.nodeName, error: count('parsererror'), size: [root.getAttribute('width'), root.getAttribute('height')], shapes, cuts, bytes: svg.length,
       places: places.size, cut: count('#structure circle[clip-path]'), balls: count('radialGradient'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
+      // (outlines written as arcs: the cut atoms' clips, the sticks)
+      arcs: [[...root.querySelectorAll('clipPath path')], [...root.querySelectorAll('#structure > path[fill^=url]')]].map(paths => paths.filter(p => /a[\\d.]/.test(p.getAttribute('d'))).length),
       faces: count('#structure path[fill-opacity]'), lines: count('#structure path[stroke]'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
       // (lines that end at an atom's middle: a cell's edge at its corner's Mn, an octahedron's at its F)
       ends: [...root.querySelectorAll('#structure path[stroke]')].filter(line => { const [x1, y1, x2, y2] = line.getAttribute('d').match(/-?[\d.]+/g).map(Number);
@@ -1290,6 +1292,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.ok(made.lines >= 12, `${made.lines} lines: the cell's edges and the polyhedra's`);
   assert.equal(made.ends, 0);  // (a line stops where it enters an atom: none is drawn to an atom's middle, across it)
   assert.ok(made.cut > 0 && made.cuts > 0, 'atoms the faces pass through, cut');
+  assert.ok(made.arcs[0] > 0.9 * made.cut && made.arcs[1] > 0, `${made.arcs[0]} of ${made.cut} cut atoms' outlines in arcs, ${made.arcs[1]} sticks'`);
   assert.equal(made.text, 'abc');
   assert.equal(made.background, '#ffffff');
   assert.equal(made.title, '01_MnF2_collinear');  // (the file's name, as the saved file's)

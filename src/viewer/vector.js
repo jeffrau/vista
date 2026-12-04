@@ -19,6 +19,10 @@
 //     arrow's head, and where it enters and leaves the atom or the stick itself: each length is then wholly before
 //     it, behind it or within it. What is within is left out (kept, and painted first, where the atom is seen
 //     through), and each length is painted after everything it is before and ahead of everything it is behind.
+//   - A curved piece's outline is written as what it is: arcs of the ellipses its edges are on the picture (the
+//     atom's rim, the curve a plane cuts on it, a stick's end), straight between them. Its points are still taken
+//     along each curve, 0.04 px from it at most, to find which of them the outline is made of; where a stick's side
+//     or a cone's leaves its end, and where two cuts cross, the point is the exact one.
 // Nothing here knows three.js or the page: positions are [x, y, z] in Å, colours '#rrggbb'.
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
@@ -54,8 +58,11 @@ const ring = (centre, radius, [p, q], count) => Array.from({ length: count }, (_
 // How many points round a circle of `radius` px, for its chords to lie within 0.04 px of it.
 const round = radius => Math.max(12, Math.min(128, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - 0.04 / Math.max(radius, 0.05))))));
 
-// A ball's edges (points in space): of the unit ball first, in the space where the atom is one (x = centre + A y),
-// then carried back. planes: [{ normal, offset, sign }], the piece on the side sign × (normal · x − offset) ≥ 0.
+// A piece's edges are points in space, each with the curves it is on: point.on = [[curve, t], …], the curve
+// points.curves[curve] = { centre, p, q, step }, its points centre + p cos t + q sin t, taken `step` apart in t (an
+// outline is written from them: arcs of those ellipses, see traced()).
+// A ball's edges: of the unit ball first, in the space where the atom is one (x = centre + A y), then carried back.
+// planes: [{ normal, offset, sign }], the piece on the side sign × (normal · x − offset) ≥ 0.
 function ballEdges(piece, view) {
   const { centre, matrix, inverse, planes: own } = piece;
   const rim = unit(apply(inverse, view.eye));  // (the rim: where the surface's normal is square to the eye)
@@ -63,19 +70,29 @@ function ballEdges(piece, view) {
     const normal = apply(transposed(matrix), plane.normal), l = len(normal);
     return { normal: normal.map(x => x / l), offset: (plane.offset - dot(plane.normal, centre)) / l, sign: plane.sign };
   });
-  const count = round(piece.reach * view.scale), [s1, s2] = across(rim), origin = [0, 0, 0];
-  const points = ring(origin, 1, [s1, s2], count).filter(point => kept(point, planes));
-  planes.forEach((plane, n) => {
+  const count = round(piece.reach * view.scale), step = 2 * Math.PI / count, [s1, s2] = across(rim), origin = [0, 0, 0];
+  const points = [], curves = [{ centre, p: apply(matrix, s1), q: apply(matrix, s2), step }];  // (the rim: curve 0)
+  const put = (y, ...on) => { const point = add(centre, apply(matrix, y)); point.on = on; points.push(point); };
+  ring(origin, 1, [s1, s2], count).forEach((y, n) => { if (kept(y, planes)) put(y, [0, n * step]); });
+  // (a plane's circle on the ball: its middle, its radius, the two directions across it; where a point of it is on it)
+  const circles = planes.map((plane, n) => {
     const d = plane.offset;
-    if (Math.abs(d) >= 1) return;
-    points.push(...ring(add(origin, plane.normal, d), Math.sqrt(1 - d * d), across(plane.normal), count).filter(point => kept(point, planes, n)));
+    if (Math.abs(d) >= 1) return null;
+    const [p, q] = across(plane.normal), radius = Math.sqrt(1 - d * d), middle = scaledSum(plane.normal, d);
+    const curve = curves.push({ centre: add(centre, apply(matrix, middle)), p: apply(matrix, scaledSum(p, radius)), q: apply(matrix, scaledSum(q, radius)), step }) - 1;
+    return { curve, middle, radius, p, q, at: y => [curve, Math.atan2(dot(sub(y, middle), q), dot(sub(y, middle), p))], n };
+  });
+  for (const circle of circles) {
+    if (!circle) continue;
+    const plane = planes[circle.n], d = plane.offset;
+    ring(circle.middle, circle.radius, [circle.p, circle.q], count).forEach((y, m) => { if (kept(y, planes, circle.n)) put(y, [circle.curve, m * step]); });
     // (where the plane's circle meets the rim: a corner of the picture, exactly)
     const [A, B] = [dot(plane.normal, s1), dot(plane.normal, s2)], h = Math.hypot(A, B);
     if (h > 1e-9 && Math.abs(d / h) <= 1) for (const way of [1, -1]) {
       const t = Math.atan2(B, A) + way * Math.acos(d / h), point = add(scaledSum(s1, Math.cos(t)), s2, Math.sin(t));
-      if (kept(point, planes, n)) points.push(point);
+      if (kept(point, planes, circle.n)) put(point, [0, t], circle.at(point));
     }
-  });
+  }
   // (where two planes' line leaves the ball, and where three planes meet inside it: a wedge's corners)
   for (let i = 0; i < planes.length; i++) for (let j = i + 1; j < planes.length; j++) {
     const [p, q] = [planes[i], planes[j]], along = cross(p.normal, q.normal);
@@ -83,37 +100,64 @@ function ballEdges(piece, view) {
     const l = unit(along), g = dot(p.normal, q.normal), det = 1 - g * g;
     const foot = add(scaledSum(p.normal, (p.offset - g * q.offset) / det), q.normal, (q.offset - g * p.offset) / det), inside = 1 - dot(foot, foot);
     if (inside <= 0) continue;
-    for (const way of [1, -1]) { const point = add(foot, l, way * Math.sqrt(inside)); if (kept(point, planes, i, j)) points.push(point); }
+    for (const way of [1, -1]) { const point = add(foot, l, way * Math.sqrt(inside)); if (kept(point, planes, i, j)) put(point, ...[circles[i], circles[j]].filter(Boolean).map(circle => circle.at(point))); }
     for (let k = j + 1; k < planes.length; k++) {
       const lead = dot(planes[k].normal, l);
       if (Math.abs(lead) < 1e-9) continue;
       const point = add(foot, l, (planes[k].offset - dot(planes[k].normal, foot)) / lead);
-      if (dot(point, point) <= 1 + TOL && kept(point, planes, i, j, k)) points.push(point);
+      if (dot(point, point) <= 1 + TOL && kept(point, planes, i, j, k)) put(point);
     }
   }
-  return points.map(y => add(centre, apply(matrix, y)));
+  points.curves = curves;
+  return points;
 }
 const scaledSum = (v, s) => [v[0] * s, v[1] * s, v[2] * s];
+// Where a cos t + b sin t = c: the two t, or none.
+const angles = (a, b, c) => { const h = Math.hypot(a, b); return h > 1e-12 && Math.abs(c / h) <= 1 ? [1, -1].map(way => Math.atan2(b, a) + way * Math.acos(c / h)) : []; };
 
-// A stick's edges: the cylinder's section by each plane (its two ends among them), an ellipse.
+// A stick's edges: the cylinder's section by each plane (its two ends among them), an ellipse: its points by the
+// angle round the axis, t. Besides those taken evenly, exactly: where the eye sees the cylinder's side end (the two
+// lines of its outline start there), and where two sections cross.
 function rodEdges(piece, view) {
   const { a, b, radius, planes } = piece, u = unit(sub(b, a)), frame = across(u);
   const all = [{ normal: u, offset: dot(u, a), sign: 1 }, { normal: u, offset: dot(u, b), sign: -1 }, ...planes];
-  const count = Math.max(12, round(radius * view.scale)), points = [];
-  all.forEach((plane, n) => {
+  const count = Math.max(12, round(radius * view.scale)), step = 2 * Math.PI / count, points = [], curves = [];
+  const sections = all.map(plane => {
     const lead = dot(plane.normal, u);
-    if (Math.abs(lead) < 1e-6) return;
-    for (const foot of ring(a, radius, frame, count)) {
-      const point = add(foot, u, (plane.offset - dot(plane.normal, foot)) / lead);
-      if (kept(point, all, n)) points.push(point);
-    }
+    if (Math.abs(lead) < 1e-6) return null;
+    const raised = v => add(v, u, -dot(plane.normal, v) / lead);  // (a direction across the axis, carried onto the plane along it)
+    const section = { centre: add(a, u, (plane.offset - dot(plane.normal, a)) / lead), p: raised(scaledSum(frame[0], radius)), q: raised(scaledSum(frame[1], radius)), step };
+    section.curve = curves.push(section) - 1;
+    return section;
   });
+  const exact = radius * view.scale >= 0.3;  // (a stick thinner than that: its points are within 0.04 px as they are)
+  const sides = exact ? angles(dot(frame[0], view.eye), dot(frame[1], view.eye), 0) : [];
+  sections.forEach((section, n) => {
+    if (!section) return;
+    const at = t => add(add(section.centre, section.p, Math.cos(t)), section.q, Math.sin(t));
+    const put = (t, but, ...on) => { const point = at(t); if (kept(point, all, n, but)) { point.on = [[section.curve, t], ...on]; points.push(point); } };
+    for (let m = 0; m < count; m++) put(m * step, -1);
+    for (const t of sides) put(t, -1);
+    if (exact) sections.forEach((other, m) => {
+      if (!other || m === n) return;
+      const plane = all[m];
+      for (const t of angles(dot(plane.normal, section.p), dot(plane.normal, section.q), plane.offset - dot(plane.normal, section.centre))) put(t, m, [other.curve, t]);
+    });
+  });
+  points.curves = curves;
   return points;
 }
 
 // The convex hull of points on the picture (Andrew's chain).
 export function hull(points) {
-  const sorted = [...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  // (points at one place are one point, on every curve that any of them is on: a corner that falls on a point taken
+  // along the rim is still the corner)
+  const sorted = [];
+  for (const p of [...points].sort((p, q) => p[0] - q[0] || p[1] - q[1])) {
+    const last = sorted.at(-1);
+    if (!last || Math.abs(p[0] - last[0]) > 1e-7 || Math.abs(p[1] - last[1]) > 1e-7) sorted.push(p);
+    else if (p.on) last.on = [...(last.on ?? []), ...p.on.filter(([curve]) => !(last.on ?? []).some(([other]) => other === curve))];
+  }
   const turn = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
   const half = list => {
     const chain = [];
@@ -135,14 +179,27 @@ const SPREAD = Array.from({ length: 60 }, (_, n) => {
 export function pictured(piece, view) {
   const edges = piece.kind === 'ball' ? ballEdges(piece, view) : rodEdges(piece, view);
   if (edges.length < 3) return null;
-  const outline = hull(edges.map(view.at));
+  const outline = hull(onPicture(edges, view));
   if (outline.length < 3 || area(outline) < 0.01) return null;
   let where = edges;
   if (piece.kind === 'ball' && piece.planes.length) {
     const surface = SPREAD.map(y => add(piece.centre, apply(piece.matrix, y))).filter(point => kept(point, piece.planes));
     if (surface.length) where = surface;
   }
-  return { outline, depth: piece.kind === 'ball' && !piece.planes.length ? view.depth(piece.centre) : where.reduce((sum, point) => sum + view.depth(point), 0) / where.length };
+  return { outline, curves: curvesOnPicture(edges.curves, view),
+    depth: piece.kind === 'ball' && !piece.planes.length ? view.depth(piece.centre) : where.reduce((sum, point) => sum + view.depth(point), 0) / where.length };
+}
+// Edges' points on the picture, each with the curves it is on still; and those curves there: { c, p, q, step }.
+const onPicture = (points, view) => points.map(point => { const at = view.at(point); if (point.on) at.on = point.on; return at; });
+const curvesOnPicture = (curves, view) => {
+  const flat = v => [view.scale * dot(v, view.right), -view.scale * dot(v, view.up)];
+  return curves.map(({ centre, p, q, step }) => ({ c: view.at(centre), p: flat(p), q: flat(q), step }));
+};
+// An ellipse on the picture from two of its half-widths that go together (p, q: its points c + p cos t + q sin t):
+// its own half-widths rx ≥ ry and how far its long one is turned from the picture's x, degrees.
+function ellipseOf(p, q) {
+  const [a, b, d] = [p[0] * p[0] + q[0] * q[0], p[0] * p[1] + q[0] * q[1], p[1] * p[1] + q[1] * q[1]], mean = (a + d) / 2, spread = Math.hypot((a - d) / 2, b);
+  return { rx: Math.sqrt(mean + spread), ry: Math.sqrt(Math.max(0, mean - spread)), angle: Math.abs(b) < 1e-9 ? (a >= d ? 0 : 90) : Math.atan2(mean + spread - a, b) * 180 / Math.PI };
 }
 
 // The pieces as given, made ready: an atom its matrix (a sphere's from its radius); a stick trimmed to the circle
@@ -377,7 +434,7 @@ export function ordered(given, view, { limit = 20000 } = {}) {
     }
     return { normal, here, before: partition(before), behind: partition(behind) };
   }
-  const depthOf = piece => (piece.kind === 'ball' || piece.kind === 'rod' ? pictured(piece, view)?.depth ?? view.depth(middleOf(piece)) : view.depth(middleOf(piece)));
+  const depthOf = piece => ((piece.kind === 'ball' && piece.planes.length) || piece.kind === 'rod' ? pictured(piece, view)?.depth ?? view.depth(middleOf(piece)) : view.depth(middleOf(piece)));
   // Pieces no face separates, the further first: each by its depth, but a line's length after every atom, stick and
   // head it is before and ahead of every one it is behind or within (parted() has made each wholly the one or the
   // other): its depth moved to between theirs where its own middle's is not.
@@ -461,10 +518,60 @@ export function ordered(given, view, { limit = 20000 } = {}) {
   return { order, cuts };
 }
 
-// A cone's outline on the picture: its base's ellipse and its tip.
+// A cone's outline on the picture: its base's ellipse and its tip; the two points of the base where the eye sees
+// the cone's side end, exactly (the outline's two lines to the tip start there). outline.curves: the base's.
 function coneOutline(piece, view) {
-  const u = unit(sub(piece.b, piece.a));
-  return hull([...ring(piece.a, piece.radius, across(u), Math.max(12, round(piece.radius * view.scale))), piece.b].map(view.at));
+  const axis = sub(piece.b, piece.a), high = len(axis), u = axis.map(x => x / high), [p, q] = across(u);
+  const count = Math.max(12, round(piece.radius * view.scale)), step = 2 * Math.PI / count;
+  const at = t => { const point = add(add(piece.a, p, piece.radius * Math.cos(t)), q, piece.radius * Math.sin(t)); point.on = [[0, t]]; return point; };
+  const base = Array.from({ length: count }, (_, n) => at(n * step));
+  const sides = piece.radius * view.scale >= 0.3 ? angles(dot(p, view.eye), dot(q, view.eye), -piece.radius * dot(u, view.eye) / high).map(at) : [];
+  const outline = hull(onPicture([...base, ...sides, piece.b], view));
+  outline.curves = curvesOnPicture([{ centre: piece.a, p: scaledSum(p, piece.radius), q: scaledSum(q, piece.radius), step }], view);
+  return outline;
+}
+
+// An outline as it is written, from its points on the picture: straight from each to the next, but where the two are
+// on one curve and next to each other on it, along that ellipse; steps along one ellipse that follow on are one arc,
+// cut to a third of a turn at most (a quarter where the ellipse is long) so that its ends as they are written, to
+// 0.01 px, settle it. An ellipse too thin for that (eight times as long as it is wide, or under 0.3 px wide) is left
+// as its points. { from, steps }, the last step back to `from`; a step { to }, straight, or along an ellipse
+// { to, arcs: [{ to, rx, ry, angle, sweep }], through: the outline's own points on the way, `to` the last }.
+export function traced(outline, curves = []) {
+  const count = outline.length, TURN = 2 * Math.PI;
+  const shapes = curves.map(({ p, q }) => {
+    const shape = ellipseOf(p, q);
+    return shape.ry >= 0.3 && shape.rx <= 8 * shape.ry ? { ...shape, clockwise: p[0] * q[1] - p[1] * q[0] > 0, most: shape.rx <= 1.5 * shape.ry ? TURN / 3 : TURN / 4 } : null;
+  });
+  const along = (from, to) => {
+    for (const [curve, t1] of from.on ?? []) for (const [other, t2] of to.on ?? []) {
+      if (other !== curve || !shapes[curve]) continue;
+      let turn = (t2 - t1) % TURN;
+      if (turn > Math.PI) turn -= TURN; else if (turn < -Math.PI) turn += TURN;
+      if (Math.abs(turn) > 1e-9 && Math.abs(turn) <= curves[curve].step * 1.001) return { curve, from: t1, turn };
+    }
+    return null;
+  };
+  const edges = outline.map((from, n) => along(from, outline[(n + 1) % count]));
+  const follows = (first, next) => Boolean(first && next && first.curve === next.curve && first.turn * next.turn > 0);
+  let start = 0;  // (where a run starts; a whole ellipse: anywhere)
+  for (let n = 0; n < count; n++) if (!follows(edges[(n + count - 1) % count], edges[n])) { start = n; break; }
+  const steps = [];
+  for (let done = 0; done < count;) {
+    const edge = edges[(start + done) % count];
+    if (!edge) { steps.push({ to: outline[(start + done + 1) % count] }); done++; continue; }
+    let turn = edge.turn, run = 1;
+    while (done + run < count && follows(edges[(start + done + run - 1) % count], edges[(start + done + run) % count])) turn += edges[(start + done + run++) % count].turn;
+    const shape = shapes[edge.curve], { c, p, q } = curves[edge.curve], parts = Math.max(1, Math.ceil(Math.abs(turn) / shape.most - 1e-9));
+    const arc = { rx: shape.rx, ry: shape.ry, angle: shape.rx - shape.ry < 0.01 ? 0 : shape.angle, sweep: shape.clockwise === turn > 0 ? 1 : 0 };
+    const through = Array.from({ length: run }, (_, n) => outline[(start + done + n + 1) % count]), to = through[run - 1];
+    steps.push({ to, through, arcs: Array.from({ length: parts }, (_, n) => {
+      const t = edge.from + turn * (n + 1) / parts;
+      return { ...arc, to: n === parts - 1 ? to : [c[0] + p[0] * Math.cos(t) + q[0] * Math.sin(t), c[1] + p[1] * Math.cos(t) + q[1] * Math.sin(t)] };
+    }) });
+    done += run;
+  }
+  return { from: outline[start], steps };
 }
 
 // Colours.
@@ -488,12 +595,40 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat)), view, { limit });
   const defs = [], body = [];
   let serial = 0;
-  // (an outline: its first point, then each from the one before it, as SVG lets a path be written; the points
-  // themselves rounded first, so that nothing drifts)
-  const path = outline => {
-    const points = outline.map(p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))]);
-    const step = (x, first) => { const text = fixed(x); return first || text.startsWith('-') ? text : ` ${text}`; };
-    return `M${fixed(points[0][0])} ${fixed(points[0][1])}l${points.slice(1).map((p, n) => `${step(p[0] - points[n][0], n === 0)}${step(p[1] - points[n][1], false)}`).join('')}z`;
+  // (an outline: its first point, then each step from the one before it, as SVG lets a path be written; a stretch
+  // along an ellipse as arcs of it or as the outline's own points (traced()), whichever is the shorter to write: a
+  // few points of a small curve are; the points themselves rounded first, so that nothing drifts)
+  const path = (outline, curves = outline.curves) => {
+    const { from, steps } = traced(outline, curves), rounded = p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))];
+    const next = (x, first) => { const text = fixed(x); return first || text.startsWith('-') ? text : ` ${text}`; };
+    let here = rounded(from), text = `M${fixed(here[0])} ${fixed(here[1])}`, lines = false;
+    // (straight through the points from `here`; the outline's last, straight back to its first, is z's)
+    const straight = (points, last) => {
+      let [at, on, out] = [here, lines, ''];
+      points.forEach((point, n) => {
+        const to = rounded(point);
+        if (!(last && n === points.length - 1) && (to[0] !== at[0] || to[1] !== at[1])) { out += `${on ? '' : 'l'}${next(to[0] - at[0], !on)}${next(to[1] - at[1], false)}`; on = true; }
+        at = to;
+      });
+      return out;
+    };
+    const curved = arcs => {
+      let [at, out] = [here, ''];
+      for (const arc of arcs) {
+        const to = rounded(arc.to), [dx, dy] = [to[0] - at[0], to[1] - at[1]];
+        if (dx || dy) out += `a${fixed(arc.rx)} ${fixed(arc.ry)} ${fixed(arc.angle)} 0 ${arc.sweep} ${fixed(dx)}${next(dy, false)}`;
+        at = to;
+      }
+      return out;
+    };
+    steps.forEach((step, n) => {
+      const last = n === steps.length - 1, asPoints = straight(step.through ?? [step.to], last), asArcs = step.arcs ? curved(step.arcs) : null;
+      const arcs = asArcs !== null && asArcs.length < asPoints.length;
+      text += arcs ? asArcs : asPoints;
+      lines = arcs ? false : lines || asPoints !== '';
+      here = rounded(step.to);
+    });
+    return `${text}z`;
   };
   const seen = attributes => (attributes.opacity !== undefined && attributes.opacity < 0.999 ? ` opacity="${fixed(attributes.opacity)}"` : '');
   // (an atom's shading: one gradient a colour, in the shape's own box)
@@ -537,14 +672,14 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       if (!piece.planes.length) { body.push(`${shape}${fill}/>`); continue; }
       const cut = pictured(piece, view);
       if (!cut) continue;
-      defs.push(`<clipPath id="c${++serial}"><path d="${path(cut.outline)}"/></clipPath>`);
+      defs.push(`<clipPath id="c${++serial}"><path d="${path(cut.outline, cut.curves)}"/></clipPath>`);
       body.push(`${shape}${fill} clip-path="url(#c${serial})"/>`);
     } else if (piece.kind === 'rod') {
       const cut = pictured(piece, view);
       if (!cut) continue;
       const [from, to] = [view.at(piece.a), view.at(piece.b)], w = 2 * piece.radius * view.scale;
       const flat = Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.3;  // (seen end on: a disc)
-      body.push(`<path d="${path(cut.outline)}" fill="${flat ? piece.colour : `url(#${bandOf(piece, from, to, w)})`}"${seen(piece)}/>`);
+      body.push(`<path d="${path(cut.outline, cut.curves)}" fill="${flat ? piece.colour : `url(#${bandOf(piece, from, to, w)})`}"${seen(piece)}/>`);
     } else if (piece.kind === 'cone') {
       const outline = coneOutline(piece, view);
       if (outline.length < 3) continue;
@@ -558,7 +693,8 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       const wedge = (s1, s2, tone) => `<path d="M${fixed(tip[0])} ${fixed(tip[1])}L${fixed(back[0] + n[0] * w * s1 * 1.6)} ${fixed(back[1] + n[1] * w * s1 * 1.6)}L${fixed(back[0] + n[0] * w * s2 * 1.6)} ${fixed(back[1] + n[1] * w * s2 * 1.6)}Z" fill="${tone}"/>`;
       defs.push(`<clipPath id="c${++serial}"><path d="${path(outline)}"/></clipPath>`);
       const away = dot(sub(piece.b, piece.a), view.eye) < -0.05 * len(sub(piece.b, piece.a));  // (its base towards the eye)
-      const disc = away ? `<path d="${path(hull(ring(piece.a, piece.radius, across(unit(sub(piece.b, piece.a))), Math.max(12, round(w))).map(view.at)))}" fill="${darker(c, 0.3)}"/>` : '';
+      const rim = ellipseOf(outline.curves[0].p, outline.curves[0].q);  // (its base, towards the eye: an ellipse)
+      const disc = away ? `<ellipse cx="${fixed(base[0])}" cy="${fixed(base[1])}" rx="${fixed(rim.rx)}" ry="${fixed(rim.ry)}"${rim.rx - rim.ry < 0.01 ? '' : ` transform="rotate(${fixed(rim.angle)} ${fixed(base[0])} ${fixed(base[1])})"`} fill="${darker(c, 0.3)}"/>` : '';
       body.push(`<g clip-path="url(#c${serial})"${seen(piece)}><path d="${path(outline)}" fill="${c}"/>${wedge(1.2, 0.5, lighter(c, 0.14))}${wedge(0.5, 0.12, lighter(c, 0.5))}${wedge(-0.45, -1.2, darker(c, 0.36))}${disc}</g>`);
     } else if (piece.kind === 'face') {
       const opacity = piece.opacity ?? 1;

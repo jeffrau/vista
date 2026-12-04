@@ -519,7 +519,8 @@ export function ordered(given, view, { limit = 20000 } = {}) {
 }
 
 // A cone's outline on the picture: its base's ellipse and its tip; the two points of the base where the eye sees
-// the cone's side end, exactly (the outline's two lines to the tip start there). outline.curves: the base's.
+// the cone's side end, exactly (the outline's two lines to the tip start there). outline.curves: the base's;
+// outline.sides: those two points (none where the tip is seen within the base).
 function coneOutline(piece, view) {
   const axis = sub(piece.b, piece.a), high = len(axis), u = axis.map(x => x / high), [p, q] = across(u);
   const count = Math.max(12, round(piece.radius * view.scale)), step = 2 * Math.PI / count;
@@ -528,6 +529,7 @@ function coneOutline(piece, view) {
   const sides = piece.radius * view.scale >= 0.3 ? angles(dot(p, view.eye), dot(q, view.eye), -piece.radius * dot(u, view.eye) / high).map(at) : [];
   const outline = hull(onPicture([...base, ...sides, piece.b], view));
   outline.curves = curvesOnPicture([{ centre: piece.a, p: scaledSum(p, piece.radius), q: scaledSum(q, piece.radius), step }], view);
+  outline.sides = sides.map(view.at);
   return outline;
 }
 
@@ -583,6 +585,34 @@ const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // 
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const LIGHT = [-0.6, -0.8];  // where the light comes from, on the picture (the upper left)
 
+// An arrow's head is shaded round it, from its light side to its dark one: the shade the same along every line from
+// its tip, as a cone's is. SVG has no gradient that turns about a point (its two run across, in bands, or outwards,
+// in rings, and a gradient's transform keeps bands bands), so the shading is a fan drawn once: thin wedges from the
+// tip, white up to the highlight and black down the dark side, each barely there and laid on the last, so that
+// no two meet edge to edge. Every head places the one fan by a matrix: its tip, and its two sides for the fan's.
+// The fan's own space: the tip at (0, 0), the light side's edge to (100, 0), the dark side's to (0, 100); across
+// it v, 0 at the light edge and 1 at the dark; the shade there as a stick's is across (FAN_SHADE: [v, lighter (+) or
+// darker (−) by]).
+const FAN_SHADE = [[0, 0.12], [0.3, 0.55], [0.62, 0], [1, -0.38]], FAN_STEPS = [20, 12];  // (wedges: white, black)
+function fan(id) {
+  const [[, edge], [peak, most], [turn], [, least]] = FAN_SHADE, [whites, blacks] = FAN_STEPS, past = 0.06;
+  const short = (x, places) => String(Number(x.toFixed(places))).replace(/^(-?)0\./, '$1.');
+  const wedge = (v1, v2, opacity) => `<path d="M0 0L${fixed(100 * (1 - v1))} ${fixed(100 * v1)}L${fixed(100 * (1 - v2))} ${fixed(100 * v2)}Z" fill-opacity="${short(opacity, 4)}"/>`;
+  const white = [], black = [];
+  // (each wedge: where the shade is at least its level; its own opacity what brings the wedges so far to that level)
+  for (let n = 1, under = 0; n <= whites; n++) {
+    const level = most * (n - 0.5) / whites, reached = most * n / whites;
+    white.push(wedge(level <= edge ? -past : peak * (level - edge) / (most - edge), turn - (turn - peak) * level / most, 1 - (1 - reached) / (1 - under)));
+    under = reached;
+  }
+  for (let n = 1, under = 0; n <= blacks; n++) {
+    const level = -least * (n - 0.5) / blacks, reached = -least * n / blacks;
+    black.push(wedge(turn + (1 - turn) * level / -least, 1 + past, 1 - (1 - reached) / (1 - under)));
+    under = reached;
+  }
+  return `<g id="${id}"><g fill="#fff">${white.join('')}</g><g fill="#000">${black.join('')}</g></g>`;
+}
+
 // The SVG. width, height: px; view: orthographic()'s; pieces: the scene's, as prepared() takes them:
 //   { kind: 'ball', centre, radius | matrix (rows; the unit ball's image), colour, opacity }
 //   { kind: 'rod', a, b, radius, colour, opacity }           a cylinder
@@ -594,7 +624,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const flat = pieces.filter(piece => piece.flat);  // (lines given on the picture itself, px: over everything)
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat)), view, { limit });
   const defs = [], body = [];
-  let serial = 0;
+  let serial = 0, fanned = false;
   // (an outline: its first point, then each step from the one before it, as SVG lets a path be written; a stretch
   // along an ellipse as arcs of it or as the outline's own points (traced()), whichever is the shorter to write: a
   // few points of a small curve are; the points themselves rounded first, so that nothing drifts)
@@ -686,16 +716,26 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       const [base, tip] = [view.at(piece.a), view.at(piece.b)], w = piece.radius * view.scale, c = piece.colour;
       const long = Math.hypot(tip[0] - base[0], tip[1] - base[1]);
       if (long < 0.3) { body.push(`<path d="${path(outline)}" fill="${c}"${seen(piece)}/>`); continue; }
-      // (shaded as a cone is: in wedges from its tip, the light's side brighter, each to the base and past it; the outline cuts them)
+      // (shaded as a cone is, round from its light side to its dark: the fan, placed from the tip between its two
+      // sides and far enough out to cover it; the outline cuts it. The tip seen within the base: the sides taken
+      // either side of its axis, as wide as the base)
       let n = unit([tip[1] - base[1], base[0] - tip[0], 0]);
       if (n[0] * LIGHT[0] + n[1] * LIGHT[1] < 0) n = n.map(x => -x);
       const back = [base[0] - (tip[0] - base[0]) * 0.5, base[1] - (tip[1] - base[1]) * 0.5];  // (past the base: its ellipse's far side)
-      const wedge = (s1, s2, tone) => `<path d="M${fixed(tip[0])} ${fixed(tip[1])}L${fixed(back[0] + n[0] * w * s1 * 1.6)} ${fixed(back[1] + n[1] * w * s1 * 1.6)}L${fixed(back[0] + n[0] * w * s2 * 1.6)} ${fixed(back[1] + n[1] * w * s2 * 1.6)}Z" fill="${tone}"/>`;
+      const ends = outline.sides.length === 2 ? outline.sides : [1, -1].map(way => [back[0] + way * n[0] * w * 1.9, back[1] + way * n[1] * w * 1.9]);
+      const lit = ends.map(end => (end[0] - base[0]) * n[0] + (end[1] - base[1]) * n[1]);
+      const [light, dark] = (lit[0] >= lit[1] ? ends : [ends[1], ends[0]]).map(end => [end[0] - tip[0], end[1] - tip[1]]);
+      const det = light[0] * dark[1] - light[1] * dark[0];
+      if (Math.abs(det) < 1e-9) { body.push(`<path d="${path(outline)}" fill="${c}"${seen(piece)}/>`); continue; }
+      // (how far out the outline reaches, in the two sides' own measure)
+      const reach = 1.03 * Math.max(...outline.map(p => ((p[0] - tip[0]) * (dark[1] - light[1]) - (p[1] - tip[1]) * (dark[0] - light[0])) / det));
+      const placed = [light[0], light[1], dark[0], dark[1]].map(x => String(Number((x * reach / 100).toFixed(4))).replace(/^(-?)0\./, '$1.')).join(' ');
+      if (!fanned) { fanned = true; defs.push(fan('k')); }
       defs.push(`<clipPath id="c${++serial}"><path d="${path(outline)}"/></clipPath>`);
       const away = dot(sub(piece.b, piece.a), view.eye) < -0.05 * len(sub(piece.b, piece.a));  // (its base towards the eye)
       const rim = ellipseOf(outline.curves[0].p, outline.curves[0].q);  // (its base, towards the eye: an ellipse)
       const disc = away ? `<ellipse cx="${fixed(base[0])}" cy="${fixed(base[1])}" rx="${fixed(rim.rx)}" ry="${fixed(rim.ry)}"${rim.rx - rim.ry < 0.01 ? '' : ` transform="rotate(${fixed(rim.angle)} ${fixed(base[0])} ${fixed(base[1])})"`} fill="${darker(c, 0.3)}"/>` : '';
-      body.push(`<g clip-path="url(#c${serial})"${seen(piece)}><path d="${path(outline)}" fill="${c}"/>${wedge(1.2, 0.5, lighter(c, 0.14))}${wedge(0.5, 0.12, lighter(c, 0.5))}${wedge(-0.45, -1.2, darker(c, 0.36))}${disc}</g>`);
+      body.push(`<g clip-path="url(#c${serial})"${seen(piece)}><path d="${path(outline)}" fill="${c}"/><use xlink:href="#k" transform="matrix(${placed} ${fixed(tip[0])} ${fixed(tip[1])})"/>${disc}</g>`);
     } else if (piece.kind === 'face') {
       const opacity = piece.opacity ?? 1;
       body.push(`<path d="${path(piece.points.map(view.at))}" fill="${piece.colour}"${opacity < 0.999 ? ` fill-opacity="${fixed(opacity)}"` : ''}/>`);
@@ -709,7 +749,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
     + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
   const over = flat.map(({ flat: [from, to], colour, width: wide = 1 }) => `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${fanned ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">
 ${body.join('\n')}

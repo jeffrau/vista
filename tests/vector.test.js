@@ -157,7 +157,7 @@ test('a line among atoms and sticks: it stops where it enters one; before one, p
   assert.deepEqual(dashed.sort((p, q) => p[0] - q[0]), [[70, 90, null], [110, 130, '4']]);
 });
 
-test('the SVG: a circle an atom, shaded; a cone shaded in wedges; text; nothing cut where nothing crosses', () => {
+test('the SVG: a circle an atom, shaded; a cone shaded by the one fan; text; nothing cut where nothing crosses', () => {
   const { svg, cuts, shapes } = vectorImage({ width: 200, height: 200, view, background: '#ffffff', title: 'A test',
     pieces: [ball([0, 0, 0], 1), ball([3, 0, 0], 1, { colour: '#7cd63c', opacity: 0.5 }), { kind: 'rod', a: [0, 0, 0], b: [3, 0, 0], radius: 0.1, colour: '#c4c4c9' },
       { kind: 'cone', a: [0, 2, 0], b: [0, 3, 0], radius: 0.3, colour: '#4a4650' }, { kind: 'line', a: [-5, -5, 0], b: [5, -5, 0], colour: '#5a5a5a', width: 1, dash: [4, 3] }],
@@ -172,6 +172,25 @@ test('the SVG: a circle an atom, shaded; a cone shaded in wedges; text; nothing 
   assert.match(svg, /<path d="M[\d.]+ [\d.]+l[-\d. ]+z" fill="url\(#s1\)"\/>/);  // (an outline: each point from the one before)
   assert.match(svg, /stroke-dasharray="4 3"/);
   assert.match(svg, /<text x="20" y="20" font-size="14" fill="#111111" text-anchor="middle" font-style="italic">Mn &amp; F<\/text>/);
-  assert.equal((svg.match(/<g clip-path=/g) ?? []).length, 1);  // (the cone's wedges, within its outline)
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 200 200"/);
+  assert.equal((svg.match(/<g clip-path=/g) ?? []).length, 1);  // (the cone: its colour and the fan, within its outline)
+  // The fan (the user's: "Could we get a smooth gradient on the cones? I don't want you to do it manually… that'll
+  // dramatically increase the size"): once in the file, 20 white wedges and 12 black from (0, 0), each faint, each on
+  // the last (a wedge's far edges only ever move inwards); a head places it by a matrix: here the tip at (100, 70),
+  // the cone 6 px wide and 10 long, straight up, so its light side is the left.
+  const drawn = svg.match(/<g id="k"><g fill="#fff">(.*?)<\/g><g fill="#000">(.*?)<\/g><\/g>/);
+  const wedges = drawn.slice(1, 3).map(part => [...part.matchAll(/<path d="M0 0L([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)Z" fill-opacity="([\d.]+)"\/>/g)].map(found => found.slice(1).map(Number)));
+  assert.deepEqual(wedges.map(part => part.length), [20, 12]);
+  assert.ok(wedges.flat().every(wedge => wedge[4] > 0 && wedge[4] < 0.06), 'each wedge barely there');
+  for (const part of wedges) for (let n = 1; n < part.length; n++) assert.ok(part[n][1] >= part[n - 1][1] - 1e-9 && part[n][3] <= part[n - 1][3] + 1e-9, 'each within the last');
+  // (together: the highlight 0.55 towards white, the dark edge 0.38 towards black, as a stick's)
+  const together = part => 1 - part.reduce((left, wedge) => left * (1 - wedge[4]), 1);
+  assert.ok(near(together(wedges[0]), 0.55, 2e-3) && near(together(wedges[1]), 0.38, 2e-3), `${together(wedges[0])}, ${together(wedges[1])}`);
+  const placed = svg.match(/<use xlink:href="#k" transform="matrix\(([-\d. ]+)\)"\/>/)[1].split(' ').map(Number);
+  assert.equal((svg.match(/<use /g) ?? []).length, 1);
+  assert.deepEqual(placed.slice(4), [100, 70]);
+  assert.ok(placed[0] < 0 && placed[2] > 0 && placed[1] > 0 && placed[3] > 0, `the light side to the left, both downwards from the tip: ${placed}`);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink" viewBox="0 0 200 200"/);
+  // (no arrow, no fan: nothing of it in the file)
+  const plain = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1)] }).svg;
+  assert.ok(!plain.includes('xlink') && !plain.includes('id="k"'));
 });

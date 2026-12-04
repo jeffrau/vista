@@ -1,5 +1,5 @@
 // The vector image's geometry (src/viewer/vector.js): a cut ball's picture, the order pieces are painted in, sticks
-// trimmed to their atoms, and the SVG.
+// trimmed to their atoms, lines parted among the atoms and sticks, and the SVG.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -65,6 +65,52 @@ test('a stick: from the circle where it leaves each atom; cut where a face cross
   // A stick through a face: two lengths, the face between them.
   const crossed = ordered(prepared([{ kind: 'rod', a: [0, 0, -2], b: [1, 0, 2], radius: 0.1, colour: '#c4c4c9' }, face([[-3, -3, 0], [3, -3, 0], [0, 3, 0]])]), view);
   assert.deepEqual(crossed.order.map(piece => piece.kind), ['rod', 'face', 'rod']);
+});
+
+// A line among the atoms and sticks (the user's, La2CuO4: "is this line supposed to be crossing the atom?": a cell's
+// edge was painted whole, over the atom at its corner and over those on it, wherever its own middle was the nearer).
+test('a line among atoms and sticks: it stops where it enters one; before one, painted after it, and behind one, first, wherever its own middle is', () => {
+  const line = (a, b, more = {}) => ({ kind: 'line', a, b, colour: '#5a5a5a', ...more });
+  const kinds = made => made.order.map(piece => piece.kind);
+  const same = (p, q) => p.every((x, n) => near(x, q[n], 1e-6));
+  const h = Math.SQRT1_2;
+  // An edge from an atom's centre, towards the eye and away from it: from the atom's surface, after the atom and before it.
+  const towards = ordered(prepared([ball([0, 0, 0], 1), line([0, 0, 0], [3, 0, 3])]), view);
+  assert.deepEqual(kinds(towards), ['ball', 'line']);
+  assert.ok(same(towards.order[1].a, [h, 0, h]) && same(towards.order[1].b, [3, 0, 3]), JSON.stringify(towards.order[1].a));
+  const away = ordered(prepared([ball([0, 0, 0], 1), line([0, 0, 0], [3, 0, -3])]), view);
+  assert.deepEqual(kinds(away), ['line', 'ball']);
+  assert.ok(same(away.order[0].a, [h, 0, -h]) && same(away.order[0].b, [3, 0, -3]));
+  // A line through an atom: to where it goes in, the atom, on from where it comes out. Through one that is seen
+  // through: what is within it kept, and painted before it.
+  const through = ordered(prepared([ball([0, 0, 0], 1), line([-3, 0, -3], [3, 0, 3])]), view);
+  assert.deepEqual(kinds(through), ['line', 'ball', 'line']);
+  assert.ok(same(through.order[0].b, [-h, 0, -h]) && same(through.order[2].a, [h, 0, h]));
+  assert.ok(near(through.order[2].start, 3 / h + 1, 1e-6));  // (how far along the whole line it starts, Å)
+  const faded = ordered(prepared([ball([0, 0, 0], 1, { opacity: 0.4 }), line([-3, 0, -3], [3, 0, 3])]), view);
+  assert.deepEqual(kinds(faded), ['line', 'ball', 'line']);
+  assert.ok(same(faded.order[0].b, [h, 0, h]) && same(faded.order[2].a, [h, 0, h]));
+  // A long line before an atom, its own middle far behind it: the length across the atom's picture after the atom.
+  const long = ordered(prepared([ball([0, 0, 0], 1), line([-0.5, 0.2, 2.5], [20, 0.2, -18])]), view);
+  assert.deepEqual(kinds(long), ['line', 'ball', 'line']);
+  assert.ok(same(long.order[2].a, [-0.5, 0.2, 2.5]) && near(long.order[2].b[0], Math.sqrt(1 - 0.04), 1e-6), JSON.stringify(long.order[2]));
+  // Along a stick's axis: nothing of it within the stick.
+  const rod = { kind: 'rod', a: [0, 0, 0], b: [0, 3, 0], radius: 0.2, colour: '#c4c4c9' };
+  const inside = ordered(prepared([rod, line([0, -1, 0], [0, 4, 0])]), view).order.filter(piece => piece.kind === 'line');
+  assert.deepEqual(inside.map(piece => [piece.a[1], piece.b[1]].map(y => Number(y.toFixed(6)))).sort((p, q) => p[0] - q[0]), [[-1, 0], [3, 4]]);
+  // Across a stick that leans away: before its far end though further than its middle, painted after it; behind its
+  // near end though nearer than its middle, before it.
+  const leaning = { kind: 'rod', a: [0, 0, 0], b: [4, 0, -4], radius: 0.1, colour: '#c4c4c9' };
+  const before = ordered(prepared([leaning, line([3.5, -2, -3], [3.5, 2, -3])]), view).order;
+  assert.deepEqual(before.map(piece => piece.kind), ['line', 'line', 'rod', 'line']);
+  assert.ok(Math.abs(before[3].a[1]) < 0.11 && Math.abs(before[3].b[1]) < 0.11, 'the length across the stick, alone, over it');
+  const behind = ordered(prepared([leaning, line([0.5, -2, -1], [0.5, 2, -1])]), view).order;
+  assert.deepEqual(behind.map(piece => piece.kind), ['line', 'rod', 'line', 'line']);
+  assert.ok(Math.abs(behind[0].a[1]) < 0.11 && Math.abs(behind[0].b[1]) < 0.11);
+  // A dashed line parted: its second length's dashes carried on from the whole line's (40 px along, of dashes 4 + 2).
+  const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), line([-3, 0, 0], [3, 0, 0], { dash: [4, 2] })] });
+  const dashed = [...svg.matchAll(/<path d="M([\d.]+) 100L([\d.]+) 100"[^>]*stroke-dasharray="4 2"( stroke-dashoffset="([\d.]+)")?/g)].map(found => [Number(found[1]), Number(found[2]), found[4] ?? null]);
+  assert.deepEqual(dashed.sort((p, q) => p[0] - q[0]), [[70, 90, null], [110, 130, '4']]);
 });
 
 test('the SVG: a circle an atom, shaded; a cone shaded in wedges; text; nothing cut where nothing crosses', () => {

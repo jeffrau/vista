@@ -15,6 +15,10 @@
 //     longer bounds a piece is forgotten, so that only what a face really passes through stays cut.
 //   - A stick ends on the circle where it leaves an atom, not at the atom's centre; one that runs through an atom (a
 //     moment's arrow) is two sticks, one each side.
+//   - A line (a cell's edge, a polyhedron's) is cut where its picture crosses the outline of an atom, a stick or an
+//     arrow's head, and where it enters and leaves the atom or the stick itself: each length is then wholly before
+//     it, behind it or within it. What is within is left out (kept, and painted first, where the atom is seen
+//     through), and each length is painted after everything it is before and ahead of everything it is behind.
 // Nothing here knows three.js or the page: positions are [x, y, z] in Å, colours '#rrggbb'.
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
@@ -181,11 +185,137 @@ export function prepared(given) {
   return pieces;
 }
 
+// Where the solid pieces are on the picture, roughly (a box, px), and which of them are at a place: a grid of squares,
+// each with the pieces whose boxes touch it.
+const SOLID = new Set(['ball', 'rod', 'cone']);
+function roughBox(piece, view) {
+  if (piece.kind === 'ball') { const [x, y] = view.at(piece.centre), r = piece.reach * view.scale; return [x - r, x + r, y - r, y + r]; }
+  const [p, q] = [view.at(piece.a), view.at(piece.b)], r = piece.radius * view.scale;
+  return [Math.min(p[0], q[0]) - r, Math.max(p[0], q[0]) + r, Math.min(p[1], q[1]) - r, Math.max(p[1], q[1]) + r];
+}
+function placed(solids, view) {
+  const boxes = solids.map(solid => roughBox(solid, view));
+  if (!solids.length) return { within: () => [] };
+  const sizes = boxes.map(box => Math.max(box[1] - box[0], box[3] - box[2])).sort((p, q) => p - q);
+  const square = Math.max(4, 2 * sizes[sizes.length >> 1]);
+  const [left, top] = [Math.min(...boxes.map(box => box[0])), Math.min(...boxes.map(box => box[2]))];
+  const cells = new Map(), cell = (x, y) => `${x},${y}`, of = (v, from) => Math.floor((v - from) / square);
+  boxes.forEach((box, n) => {
+    for (let x = of(box[0], left); x <= of(box[1], left); x++) for (let y = of(box[2], top); y <= of(box[3], top); y++) {
+      const key = cell(x, y);
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(n);
+    }
+  });
+  const last = Math.max(...boxes.map(box => of(box[1], left))), lowest = Math.max(...boxes.map(box => of(box[3], top)));
+  // (the pieces whose boxes meet the box [x1, x2, y1, y2])
+  const within = box => {
+    const found = new Set();
+    for (let x = Math.max(0, of(box[0], left)); x <= Math.min(last, of(box[1], left)); x++) for (let y = Math.max(0, of(box[2], top)); y <= Math.min(lowest, of(box[3], top)); y++) {
+      for (const n of cells.get(cell(x, y)) ?? []) if (!(boxes[n][1] < box[0] || box[1] < boxes[n][0] || boxes[n][3] < box[2] || box[3] < boxes[n][2])) found.add(n);
+    }
+    return [...found].map(n => solids[n]);
+  };
+  return { within };
+}
+// Where t² a + 2 t b + c ≤ 0: [t1, t2], or null.
+const between = (a, b, c) => {
+  if (a < 1e-18) return c < 0 ? [-Infinity, Infinity] : null;
+  const disc = b * b - a * c;
+  if (disc <= 0) return null;
+  const root = Math.sqrt(disc);
+  return [(-b - root) / a, (-b + root) / a];
+};
+// The part of the segment p + t d, 0 ≤ t ≤ 1, on the picture within a convex outline: [t1, t2], or null.
+function clipped(p, d, outline) {
+  let lo = 0, hi = 1;
+  const sense = Math.sign(outline.reduce((sum, a, n) => { const b = outline[(n + 1) % outline.length]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0)) || 1;
+  for (let n = 0; n < outline.length; n++) {
+    const a = outline[n], b = outline[(n + 1) % outline.length], edge = [b[0] - a[0], b[1] - a[1]];
+    const at = sense * (edge[0] * (p[1] - a[1]) - edge[1] * (p[0] - a[0])), rate = sense * (edge[0] * d[1] - edge[1] * d[0]);  // (inside: ≥ 0)
+    if (Math.abs(rate) < 1e-12) { if (at < 0) return null; continue; }
+    if (rate > 0) lo = Math.max(lo, -at / rate); else hi = Math.min(hi, -at / rate);
+    if (lo >= hi) return null;
+  }
+  return [lo, hi];
+}
+const inside = (point, outline) => clipped(point, [0, 0], outline) !== null;
+// A stick's or an arrow's head's whole outline on the picture (whatever planes have cut it since), kept by its number.
+function outlines(view) {
+  const kept = new Map();
+  return piece => {
+    if (!kept.has(piece.id)) kept.set(piece.id, piece.kind === 'cone' ? coneOutline(piece, view) : pictured({ ...piece, planes: [] }, view)?.outline ?? null);
+    return kept.get(piece.id);
+  };
+}
+// A point of a line beside a solid piece: 1, before it (nearer the eye, outside it); −1, behind it or within it; 0,
+// not on its picture. An atom: in the space where it is the unit ball. A stick or a head: against its axis, where
+// the eye's ray through the point passes nearest it.
+function beside(point, solid, view, outlineOf) {
+  if (solid.kind === 'ball') {
+    const y = apply(solid.inverse, sub(point, solid.centre)), eye = unit(apply(solid.inverse, view.eye)), along = dot(y, eye), all = dot(y, y);
+    if (all - along * along >= 1) return 0;
+    return all > 1 && along > 0 ? 1 : -1;
+  }
+  const outline = outlineOf(solid);
+  if (!outline || outline.length < 3 || !inside(view.at(point), outline)) return 0;
+  const axis = sub(solid.b, solid.a), long = len(axis), u = axis.map(x => x / long), w = sub(point, solid.a), lean = dot(u, view.eye);
+  if (solid.kind === 'rod') {
+    const run = dot(w, u), off = len(add(w, u, -run));
+    if (run >= 0 && run <= long && off < solid.radius) return -1;
+  }
+  const s = 1 - lean * lean > 1e-9 ? Math.max(0, Math.min(long, (dot(w, u) - dot(w, view.eye) * lean) / (1 - lean * lean))) : long / 2;
+  return view.depth(point) < view.depth(add(solid.a, u, s)) ? 1 : -1;
+}
+// The lines parted among the solid pieces: cut where the picture of each crosses a solid's outline and where it enters
+// and leaves the solid itself (an atom, a stick); what is within one that is not seen through, left out.
+function parted(pieces, view) {
+  const solids = pieces.filter(piece => SOLID.has(piece.kind));
+  if (!solids.length || !pieces.some(piece => piece.kind === 'line')) return pieces;
+  const { within } = placed(solids, view), outlineOf = outlines(view), parts = [];
+  for (const piece of pieces) {
+    if (piece.kind !== 'line') { parts.push(piece); continue; }
+    const d = sub(piece.b, piece.a), long = len(d), [from, to] = [view.at(piece.a), view.at(piece.b)], flat = [to[0] - from[0], to[1] - from[1]];
+    if (long < 1e-9) continue;
+    const pad = (piece.width ?? 1) / 2;
+    const marks = [0, 1], gone = [];
+    for (const solid of within([Math.min(from[0], to[0]) - pad, Math.max(from[0], to[0]) + pad, Math.min(from[1], to[1]) - pad, Math.max(from[1], to[1]) + pad])) {
+      let picture = null, body = null;
+      if (solid.kind === 'ball') {
+        const y = apply(solid.inverse, sub(piece.a, solid.centre)), dy = apply(solid.inverse, d), eye = unit(apply(solid.inverse, view.eye));
+        const [p, dp] = [add(y, eye, -dot(y, eye)), add(dy, eye, -dot(dy, eye))];
+        picture = between(dot(dp, dp), dot(p, dp), dot(p, p) - 1);
+        body = picture && between(dot(dy, dy), dot(y, dy), dot(y, y) - 1);
+      } else {
+        const outline = outlineOf(solid);
+        picture = outline && outline.length >= 3 ? clipped(from, flat, outline) : null;
+        if (picture && solid.kind === 'rod') {
+          const axis = sub(solid.b, solid.a), reach = len(axis), u = axis.map(x => x / reach), w = sub(piece.a, solid.a);
+          const [r, dr, run, rate] = [add(w, u, -dot(w, u)), add(d, u, -dot(d, u)), dot(w, u), dot(d, u)];
+          const round = between(dot(dr, dr), dot(r, dr), dot(r, r) - solid.radius ** 2);
+          const ends = Math.abs(rate) < 1e-12 ? (run >= 0 && run <= reach ? [-Infinity, Infinity] : null) : [(0 - run) / rate, (reach - run) / rate].sort((p, q) => p - q);
+          body = round && ends && Math.max(round[0], ends[0]) < Math.min(round[1], ends[1]) ? [Math.max(round[0], ends[0]), Math.min(round[1], ends[1])] : null;
+        }
+      }
+      for (const span of [picture, body]) for (const t of span ?? []) if (t > 1e-9 && t < 1 - 1e-9) marks.push(t);
+      if (body && (solid.opacity ?? 1) > 0.999) gone.push(body);
+    }
+    marks.sort((p, q) => p - q);
+    for (let n = 0; n + 1 < marks.length; n++) {
+      const [t1, t2] = [marks[n], marks[n + 1]], middle = (t1 + t2) / 2;
+      if (t2 - t1 < 1e-9 || gone.some(([lo, hi]) => middle > lo && middle < hi)) continue;
+      parts.push({ ...piece, a: add(piece.a, d, t1), b: add(piece.a, d, t2), start: (piece.start ?? 0) + t1 * long });
+    }
+  }
+  return parts;
+}
+
 // The pieces in the order they are painted, cut where they must be. limit: how many cuts at most (beyond it, a piece
 // that straddles a plane goes to the side its middle is on, uncut).
-export function ordered(pieces, view, { limit = 20000 } = {}) {
+export function ordered(given, view, { limit = 20000 } = {}) {
   const EPS = 1e-6;
   let cuts = 0;
+  const pieces = parted(given, view), outlineOf = outlines(view);
   const middleOf = piece => (piece.kind === 'line' || piece.kind === 'cone' ? add(piece.a, sub(piece.b, piece.a), 0.5) : piece.kind === 'ball' ? piece.centre
     : piece.kind === 'rod' ? add(piece.a, sub(piece.b, piece.a), 0.5) : piece.points.reduce((sum, p) => add(sum, p), [0, 0, 0]).map(x => x / piece.points.length));
   function partition(list) {
@@ -223,7 +353,7 @@ export function ordered(pieces, view, { limit = 20000 } = {}) {
           const x = add(piece.a, sub(piece.b, piece.a), da / (da - db));
           cuts++;
           (da > 0 ? before : behind).push({ ...piece, b: x });
-          (da > 0 ? behind : before).push({ ...piece, a: x });
+          (da > 0 ? behind : before).push({ ...piece, a: x, start: (piece.start ?? 0) + len(sub(x, piece.a)) });
         }
       } else if (piece.kind === 'ball' || piece.kind === 'rod') {
         // (how far it reaches either side of the plane: an atom by its matrix; a cylinder its axis's ends and its radius, tilted)
@@ -248,13 +378,36 @@ export function ordered(pieces, view, { limit = 20000 } = {}) {
     return { normal, here, before: partition(before), behind: partition(behind) };
   }
   const depthOf = piece => (piece.kind === 'ball' || piece.kind === 'rod' ? pictured(piece, view)?.depth ?? view.depth(middleOf(piece)) : view.depth(middleOf(piece)));
+  // Pieces no face separates, the further first: each by its depth, but a line's length after every atom, stick and
+  // head it is before and ahead of every one it is behind or within (parted() has made each wholly the one or the
+  // other): its depth moved to between theirs where its own middle's is not.
+  const NEXT = 1e-5;
+  const settled = leaf => {
+    const keyed = leaf.map(piece => [piece, depthOf(piece)]), solids = keyed.filter(([piece]) => SOLID.has(piece.kind));
+    if (solids.length && solids.length < keyed.length) {
+      const { within } = placed(solids.map(([piece, depth]) => ({ ...piece, planes: [], depth, reach: piece.reach })), view);
+      for (const entry of keyed) {
+        if (entry[0].kind !== 'line') continue;
+        const middle = middleOf(entry[0]), [x, y] = view.at(middle);
+        let after = -Infinity, ahead = Infinity;  // (its depth: more than `after`, less than `ahead`)
+        for (const solid of within([x, x, y, y])) {
+          const side = beside(middle, solid, view, outlineOf);
+          if (side > 0) ahead = Math.min(ahead, solid.depth); else if (side < 0) after = Math.max(after, solid.depth);
+        }
+        if (after >= ahead) entry[1] = (after + ahead) / 2;
+        else if (entry[1] <= after) entry[1] = Math.min(after + NEXT, (after + ahead) / 2);
+        else if (entry[1] >= ahead) entry[1] = Math.max(ahead - NEXT, (after + ahead) / 2);
+      }
+    }
+    return keyed.sort((p, q) => q[1] - p[1]).map(([piece]) => piece);
+  };
   let order = [];
   // (the tree walked without recursion's depth: a long chain of faces is as deep as it is long)
   const stack = [partition(pieces)];
   while (stack.length) {
     const node = stack.pop();
     if (Array.isArray(node)) { order.push(...node); continue; }
-    if (node.leaf) { order.push(...node.leaf.map(piece => [piece, depthOf(piece)]).sort((p, q) => q[1] - p[1]).map(([piece]) => piece)); continue; }
+    if (node.leaf) { order.push(...settled(node.leaf)); continue; }
     const facing = dot(node.normal, view.eye) > 0;
     stack.push(facing ? node.before : node.behind, [...node.here.filter(p => p.kind === 'face'), ...node.here.filter(p => p.kind !== 'face')], facing ? node.behind : node.before);
   }
@@ -366,6 +519,11 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     }
     return bands.get(key);
   };
+  // (a dashed line's length: how far into the dashes it starts, the whole line's carried on)
+  const into = piece => {
+    const along = ((piece.start ?? 0) * view.scale) % piece.dash.reduce((sum, x) => sum + x, 0);
+    return along > 0.005 ? ` stroke-dashoffset="${fixed(along)}"` : '';
+  };
   for (const piece of order) {
     if (piece.kind === 'ball') {
       // (its picture: an ellipse, the unit ball's image; a sphere's a circle)
@@ -408,7 +566,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     } else if (piece.kind === 'line') {
       const [from, to] = [view.at(piece.a), view.at(piece.b)];
       if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.05) continue;
-      body.push(`<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${piece.colour}"${(piece.width ?? 1) === 1 ? '' : ` stroke-width="${fixed(piece.width)}"`}${piece.dash ? ` stroke-dasharray="${piece.dash.map(fixed).join(' ')}"` : ''}${seen(piece)}/>`);
+      body.push(`<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${piece.colour}"${(piece.width ?? 1) === 1 ? '' : ` stroke-width="${fixed(piece.width)}"`}${piece.dash ? ` stroke-dasharray="${piece.dash.map(fixed).join(' ')}"${into(piece)}` : ''}${seen(piece)}/>`);
     }
   }
   const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false }) =>

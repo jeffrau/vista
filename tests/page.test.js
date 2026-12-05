@@ -971,6 +971,42 @@ test('the boundary: a fractional range along each edge, in place of whole cells'
   assert.deepEqual(errors(browser.logs), []);
 });
 
+// A wide line in the vector image (the user's: "something's funny if you do an export to SVG when you have some of the
+// other annotations, like the arrow from the slab geometry… it gets weirdly squashed"): a line wider than 1 px is drawn
+// on the screen by a mesh of one quad, and the image read it as that mesh: a black patch by the origin, and no line.
+test('a vector image\'s wide lines: a slab\'s arrow its stem, head and name; the cells\' edges at any Line Width; no patch', { skip }, async () => {
+  await show(browser, 'COD_1000041_NaCl.cif');
+  await browser.evaluate("document.querySelector('.side-pages [data-page=display]').click()");
+  const box = "[...document.querySelectorAll('.viewer:not(.bz, .tv) .side-group legend')].find(l => l.textContent === 'Unit Cells').parentElement";
+  await browser.evaluate(`[...${box}.querySelectorAll('button')].find(b => b.textContent === 'Slab').click()`);
+  await pause(400);
+  const drawn = `(() => {
+    const root = new DOMParser().parseFromString(window.vista.viewer.vector('#ffffff').svg, 'image/svg+xml').documentElement;
+    const lines = [...root.querySelectorAll('#structure > path[stroke]')].map(line => ({ colour: line.getAttribute('stroke'), width: Number(line.getAttribute('stroke-width') ?? 1),
+      long: (([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1))(line.getAttribute('d').match(/-?[\\d.]+/g).map(Number)) }));
+    return JSON.stringify({ error: root.querySelectorAll('parsererror').length, stem: lines.filter(l => l.colour === '#1b1b1b' && l.width === 1.5).reduce((sum, l) => sum + l.long, 0),
+      widths: [...new Set(lines.map(l => l.width))].sort((p, q) => p - q), lines: lines.length, heads: root.querySelectorAll('#structure g[clip-path]').length,
+      // (a patch: a flat face, dark and not seen through; the slab's own faces are grey and nearly clear)
+      patches: [...root.querySelectorAll('#structure > path[fill^="#"]')].filter(face => !face.hasAttribute('fill-opacity')).length,
+      faces: root.querySelectorAll('#structure > path[fill-opacity]').length, text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(' ') });
+  })()`;
+  const slab = JSON.parse(await browser.evaluate(drawn));
+  assert.equal(slab.error, 0);
+  assert.ok(slab.stem > 30, `the arrow's stem, ${slab.stem.toFixed(0)} px of it, 1.5 px wide`);
+  assert.equal(slab.heads, 1);  // (its head, a cone)
+  assert.equal(slab.patches, 0);
+  assert.ok(slab.faces >= 2, 'the slab\'s two faces');
+  assert.ok(slab.text.includes('(001)'), slab.text);
+  assert.deepEqual(slab.widths, [1, 1.5]);
+  // The cells' edges at Line Width 3: lines 3 px wide (the stem with them), and still no patch.
+  await browser.evaluate(`(input => { input.value = 3; input.dispatchEvent(new Event('input')); })(${sideRow('Line Width')}.querySelector('input[type=range]'))`);
+  await pause(500);
+  const wide = JSON.parse(await browser.evaluate(drawn));
+  assert.ok(wide.widths.includes(3) && !wide.widths.includes(1.5), `widths ${wide.widths}`);
+  assert.equal(wide.patches, 0);
+  assert.ok(wide.lines >= slab.lines - 2, `${wide.lines} lines, of ${slab.lines}`);
+});
+
 // A rebuild costs what it draws, no more (the user's, FeF3's (111) slab: "it seems to be really taxing my computer"):
 // build() had let the last build's materials go before making the new ones, and three.js drops a shader program with
 // its last material, so every program (some twenty) was compiled and linked again each rebuild, and a slab's handle

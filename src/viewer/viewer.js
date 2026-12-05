@@ -3943,6 +3943,18 @@ export async function createViewer(container, data, options = {}) {
             : object.instanceColor ? (object.getColorAt(n, each), hex(material.color, each)) : hex(material.color);
           shaped(object, whole, colour, opacity, atoms_?.[n] ?? null);
         }
+      } else if (object.isLineSegments2 || object.isLine) {  // (before the meshes: a wide line is a mesh too, its geometry the one quad each
+        // segment is drawn with; read as a mesh it was that quad, a black patch by the origin, and no line: the slab's arrow's stem)
+        const colour = hex(material.color), wide = object.isLineSegments2 ? material.linewidth : 1;
+        const dash = (object.isLineSegments2 ? material.dashed : material.isLineDashedMaterial) ? [material.dashSize * scale, material.gapSize * scale] : null;
+        const line = (from, to) => pieces.push({ kind: 'line', a: from, b: to, colour, width: wide, opacity, dash });
+        if (object.isLineSegments2) {
+          const [starts, ends] = [object.geometry.attributes.instanceStart, object.geometry.attributes.instanceEnd];
+          for (let n = 0; n < starts.count; n++) line(point.fromBufferAttribute(starts, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(ends, n).applyMatrix4(object.matrixWorld).toArray());
+        } else {
+          const at_ = object.geometry.attributes.position, step = object.isLineSegments ? 2 : 1;
+          for (let n = 0; n + 1 < at_.count; n += step) line(point.fromBufferAttribute(at_, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(at_, n + 1).applyMatrix4(object.matrixWorld).toArray());
+        }
       } else if (object.isMesh) {
         const g = object.geometry;
         if (full(g) || g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') { shaped(object, object.matrixWorld, hex(material.color), opacity); return; }
@@ -3955,17 +3967,6 @@ export async function createViewer(container, data, options = {}) {
           const [u, v] = [1, 2].map(k => points[k].map((x, i) => x - points[0][i]));
           // (a face a little clearer than on the screen, where the light brightens it: flat colour laid over flat colour darkens faster)
           if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1 });
-        }
-      } else if (object.isLineSegments2 || object.isLine) {
-        const colour = hex(material.color), wide = object.isLineSegments2 ? material.linewidth : 1;
-        const dash = (object.isLineSegments2 ? material.dashed : material.isLineDashedMaterial) ? [material.dashSize * scale, material.gapSize * scale] : null;
-        const line = (from, to) => pieces.push({ kind: 'line', a: from, b: to, colour, width: wide, opacity, dash });
-        if (object.isLineSegments2) {
-          const [starts, ends] = [object.geometry.attributes.instanceStart, object.geometry.attributes.instanceEnd];
-          for (let n = 0; n < starts.count; n++) line(point.fromBufferAttribute(starts, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(ends, n).applyMatrix4(object.matrixWorld).toArray());
-        } else {
-          const at_ = object.geometry.attributes.position, step = object.isLineSegments ? 2 : 1;
-          for (let n = 0; n + 1 < at_.count; n += step) line(point.fromBufferAttribute(at_, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(at_, n + 1).applyMatrix4(object.matrixWorld).toArray());
         }
       }
     });

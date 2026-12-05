@@ -971,6 +971,53 @@ test('the boundary: a fractional range along each edge, in place of whole cells'
   assert.deepEqual(errors(browser.logs), []);
 });
 
+// A rebuild costs what it draws, no more (the user's, FeF3's (111) slab: "it seems to be really taxing my computer"):
+// build() had let the last build's materials go before making the new ones, and three.js drops a shader program with
+// its last material, so every program (some twenty) was compiled and linked again each rebuild, and a slab's handle
+// rebuilds at every move of the pointer; and the instanced meshes' own buffers were never freed.
+test('a rebuild makes no shader program again and leaves no buffer behind: a slab\'s faces moved, and the cells\' ranges', { skip }, async () => {
+  await show(browser, '04_FeF3_pyrochlore_AIAO.mcif');
+  await browser.evaluate("document.querySelector('.side-pages [data-page=display]').click()");
+  const box = "[...document.querySelectorAll('.viewer:not(.bz, .tv) .side-group legend')].find(l => l.textContent === 'Unit Cells').parentElement";
+  const typed = (label, value) => browser.evaluate(`(input => { input.value = '${value}'; input.dispatchEvent(new Event('change')); })(${box}.querySelector('[aria-label="${label}"]'))`);
+  // (what WebGL is asked for from here on: programs linked; buffers made, less those deleted)
+  await browser.evaluate(`(() => {
+    window.asked = { linked: 0, buffers: 0 };
+    for (const proto of [window.WebGL2RenderingContext?.prototype, window.WebGLRenderingContext?.prototype]) {
+      if (!proto || proto.counted) continue;
+      proto.counted = true;
+      const { linkProgram, createBuffer, deleteBuffer } = proto;
+      proto.linkProgram = function (...args) { window.asked.linked++; return linkProgram.apply(this, args); };
+      proto.createBuffer = function (...args) { window.asked.buffers++; return createBuffer.apply(this, args); };
+      proto.deleteBuffer = function (...args) { if (args[0]) window.asked.buffers--; return deleteBuffer.apply(this, args); };
+    }
+  })()`);
+  const asked = async () => { await pause(500); await browser.evaluate('window.vista.viewer.image(1), true'); return JSON.parse(await browser.evaluate('JSON.stringify(window.asked)')); };
+  const count = 'window.vista.viewer.positions().length';
+  // The cells' ranges, changed twelve times: the atoms change, nothing is linked, no buffer more at the end than at the start.
+  const cells = await browser.evaluate(count);
+  for (let round = 0; round < 6; round++) {
+    await browser.evaluate(`(([least, most]) => { least.value = '${round % 2 ? 0 : -0.3}'; least.dispatchEvent(new Event('change')); most.value = '${round % 2 ? 1 : 1.3}'; most.dispatchEvent(new Event('change')); })(${sideRow('Along a')}.querySelectorAll('input'))`);
+    await pause(60);
+    if (round === 0) assert.ok(await browser.evaluate(count) > cells, 'more atoms within a wider range');
+  }
+  assert.deepEqual(await asked(), { linked: 0, buffers: 0 });
+  // A slab along [111] (what it draws first is new: its faces, its arrow; counted from there), its faces moved twelve times.
+  await browser.evaluate(`[...${box}.querySelectorAll('button')].find(b => b.textContent === 'Slab').click()`);
+  await pause(300);
+  await browser.evaluate(`[...${box}.querySelectorAll('.side-axes button')].find(b => b.textContent === '[111]').click()`);
+  await asked();
+  await browser.evaluate('window.asked = { linked: 0, buffers: 0 }');
+  for (let round = 0; round < 6; round++) {
+    await typed('Least along the normal', (0.3 + 0.02 * (round % 3)).toFixed(2));
+    await typed('Most along the normal', (1.3 + 0.02 * (round % 2)).toFixed(2));
+    await pause(60);
+  }
+  await typed('Least along the normal', '0.3');
+  await typed('Most along the normal', '1.3');
+  assert.deepEqual(await asked(), { linked: 0, buffers: 0 });
+});
+
 // A5: the boundary as a slab between two planes (hkl), in place of the cells' ranges. NaCl: a grid of atoms half the
 // cell's edge apart, so each count is the grid's points within the slab.
 test('a slab between two planes: its plane typed or picked by its normal (View\'s symmetry directions), its faces typed and dragged on the strip, wider across, Faces and Arrow off, Cells and Reset All', { skip }, async () => {

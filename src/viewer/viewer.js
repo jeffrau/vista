@@ -1106,6 +1106,13 @@ export async function createViewer(container, data, options = {}) {
   scene.add(content);
   const owned = [];  // materials and geometries of the current build, disposed with it
   const own = thing => { owned.push(thing); return thing; };
+  // The build before's, kept until the new one has been drawn (the user's, 4 December, FeF3's slab: "really taxing my
+  // computer"). three.js keeps a shader program while a material uses it: with the old materials let go first, every
+  // program went with them and was compiled and linked again for the new build's, some twenty of them, a tenth of
+  // a second and more each rebuild, and a slab's handle rebuilds at every move of the pointer. Let go after the
+  // new materials have taken the programs up, none is made again.
+  let retired = [];
+  const letGo = () => { if (!retired.length) return; for (const thing of retired) thing.dispose(); retired = []; };
   // (the Floor: its disc, what it lies under, and the up it was last placed for; a fifth of the structure's radius below
   // its lowest point, 1.5 Å at least: the user's, "a decent distance below")
   const FLOOR_GAP = 0.2;
@@ -1534,9 +1541,11 @@ export async function createViewer(container, data, options = {}) {
 
   function build() {
     if (operation) stopOperation(true);
-    for (const thing of owned) thing.dispose();
+    retired.push(...owned);  // (let go once the new build is drawn: paint())
     owned.length = 0;
     wideMaterials.clear();
+    // (an instanced mesh's own buffers, its places and colours: freed by the mesh's dispose alone, not with its geometry)
+    content.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
     content.clear();
     pies = [];
     shapeCache.clear();
@@ -2674,6 +2683,7 @@ export async function createViewer(container, data, options = {}) {
     const behind = settings.glass && !renderer.xr.isPresenting ? (tile ? tile.background : settings.background) : null;
     if (behind) renderer.setClearColor(behind, 1);
     renderer.render(scene, camera);
+    letGo();  // (the build before's materials, now that this one's have their programs)
     if (behind) renderer.setClearColor(0xffffff, 0);
     if (settings.occlusion > 0 && occlusion && !renderer.xr.isPresenting) occlude(w, h);
     if ((!tile || tile.triad) && settings.triad) {
@@ -8551,6 +8561,8 @@ export async function createViewer(container, data, options = {}) {
     spinning = false;
     clearTimeout(tipTimer);
     controls?.dispose();
+    letGo();
+    content.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
     for (const thing of owned) thing.dispose();
     for (const thing of [...spheres.values(), coarseSphere, coarseStick, shaftGeometry, headGeometry, coarseShaft, coarseHead, diskGeometry, rimGeometry, stick, studioCube, studioSky, studioLamp.material, ...studioScene.children.map(o => o.geometry), ...[studioMap, roomMap].filter(Boolean), pmrem, ringTexture, measureMaterial, glyphGeometry, ...glyphs.values()]) thing.dispose();
     renderer.dispose();

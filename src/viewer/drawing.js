@@ -678,17 +678,27 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // (the axes in the corner: arrows; printed, k times as large, from the picture's corner (the lower left), and so
   // their letters (`corner`); every other word k times as large about where it was)
   const cornered = ([x, y]) => [k * x, height - k * (height - y)];
-  const over = flat.map(({ flat }) => {
+  // (and the selection's marks where they were, in ink, as heavy as the lines (lineWide()): a ring about a chosen atom;
+  // the dashed path through the chosen atoms, an angle's arc)
+  const over = flat.map(({ kind, flat, mark = false, radius = 0, width: wide_ = 1, dash = null, offset = 0 }) => {
+    if (kind === 'ring') return radius > 0.05 ? `<circle cx="${fixed(flat[0][0])}" cy="${fixed(flat[0][1])}" r="${fixed(radius)}" fill="none" stroke="${INK}" stroke-width="${fixed(k * Math.max(0.5, 0.8 * wide_))}"/>` : '';
+    if (mark) {
+      const [from, to] = flat;
+      if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.05) return '';
+      const dashes = dash && dash[0] > 0.01 ? ` stroke-dasharray="${dash.map(v => fixed(v * 0.8 * k)).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset * 0.8 * k)}"` : ''}` : '';
+      return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${INK}" stroke-width="${fixed(k * Math.max(0.5, 0.8 * wide_))}"${dashes}/>`;
+    }
     const [from, to] = flat.map(cornered), L = Math.hypot(to[0] - from[0], to[1] - from[1]);
     if (L < 8 * k) return '';
     const [ux, uy] = [(to[0] - from[0]) / L, (to[1] - from[1]) / L], base = [to[0] - 7 * k * ux, to[1] - 7 * k * uy], h = 2.6 * k;
-    const head = [[to[0], to[1]], [base[0] - h * uy, base[1] + h * ux], [base[0] + h * uy, base[1] - h * ux]];
-    return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${INK}" stroke-width="${fixed(0.9 * k)}"/><path d="M${head.map(([hx, hy]) => `${fixed(hx)} ${fixed(hy)}`).join('L')}z" fill="${INK}"/>`;
+    const tip = [[to[0], to[1]], [base[0] - h * uy, base[1] + h * ux], [base[0] + h * uy, base[1] - h * ux]];
+    return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${INK}" stroke-width="${fixed(0.9 * k)}"/><path d="M${tip.map(([hx, hy]) => `${fixed(hx)} ${fixed(hy)}`).join('L')}z" fill="${INK}"/>`;
   }).filter(Boolean);
-  const words = texts.map(({ x, y, text, size = 16, italic = false, bold = false, anchor = 'middle', halo: haloed = false, corner = false }) => {
-    // (a word's y its baseline, 0.34 of its size below its middle)
+  const words = texts.map(({ x, y, text, size = 16, italic = false, bold = false, anchor = 'middle', halo: haloed = false, corner = false, angle = 0 }) => {
+    // (a word's y its baseline, 0.34 of its size below its middle; a distance's turned along its line, about its middle)
     [x, y] = corner ? cornered([x, y - 0.34 * size]) : [x, y - 0.34 * size];
     return `<text x="${fixed(x)}" y="${fixed(y + 0.34 * size * k)}" font-size="${fixed(size * k)}" fill="${INK}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
+      + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y)})"` : ''}`
       + `${haloed ? ` stroke="${PAPER}" stroke-width="${fixed(3 * k)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`;
   });
   // (the key, at the lower right: each species' mark on a small atom, its name beside it, upright (the user's, 5

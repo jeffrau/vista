@@ -30,6 +30,8 @@ import { keepNotation, pointGroupHtml, setNotation, siteNameCell } from '../ui/s
 import { fraction, triplet } from '../symmetry/elements.js';  // (fraction: a Seitz translation's, the bond symmetry's too)
 import { spinPartNames } from '../symmetry/spin-symbol.js';  // (a site's or a bond's own operations' U, in the spin group)
 import { filmPopover, savePopover, turnPopover } from '../ui/save.js';
+import { pdfOf } from './pdf.js';
+import { tiffOf } from './tiff.js';
 import { FORMATS, filmSize, rateOf, steppedClock, writer as filmWriter } from './film.js';
 import { orthographic, perspective as perspectiveView, vectorImage } from './vector.js';
 import { drawingImage } from './drawing.js';  // (perspective: the camera's name here)
@@ -3083,14 +3085,15 @@ export async function createViewer(container, data, options = {}) {
   let irrepBox = null;  // the part pictured, named large in the view's corner (showIrrep)
   const halos = [];
   // A selected atom is ringed in black, facing the viewer and drawn over everything; its orbit in gray.
+  const RING = [58 / 128, 7 / 128];  // (the ring's radius and width, of its sprite's size: the SVG's too)
   const ringTexture = (() => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 128;
     const context = canvas.getContext('2d');
     context.strokeStyle = '#ffffff';
-    context.lineWidth = 7;
+    context.lineWidth = RING[1] * 128;
     context.beginPath();
-    context.arc(64, 64, 58, 0, 2 * Math.PI);
+    context.arc(64, 64, RING[0] * 128, 0, 2 * Math.PI);
     context.stroke();
     return new THREE.CanvasTexture(canvas);
   })();
@@ -3968,15 +3971,47 @@ export async function createViewer(container, data, options = {}) {
         pieces.push({ kind: 'ball', centre: [m[12], m[13], m[14]], matrix: [[m[0] * r, m[4] * r, m[8] * r], [m[1] * r, m[5] * r, m[9] * r], [m[2] * r, m[6] * r, m[10] * r]], colour, ...look });
       }
     };
+    // (the selection's marks, over the view as on the screen (the user's, 5 December: "if I select some atoms and I get a
+    // distance between them or an angle, it draws the text for the angle and the text for the distance, but it doesn't
+    // draw the dotted line or the circles"): a chosen atom's ring; the dashed path through the chosen atoms, each
+    // angle's arc, a polyhedron's edges; on the picture itself, its dashes as long as the screen's where each piece is)
+    const marked = (object, material) => {
+      const colour = hex(material.color), opacity = strength(material);
+      if (object.isSprite) {
+        const centre = object.getWorldPosition(point).toArray(), wide = object.getWorldScale(new THREE.Vector3()).x * view.scaleAt(centre);
+        pieces.push({ kind: 'ring', flat: [view.at(centre)], radius: RING[0] * wide, width: RING[1] * wide, colour, opacity, mark: true });
+        return;
+      }
+      const at_ = object.geometry.attributes.position, step = object.isLineSegments ? 2 : 1, dashed = material.isLineDashedMaterial;
+      let gone = 0;  // (along the path so far, Å: where its dashes are)
+      for (let n = 0; n + 1 < at_.count; n += step) {
+        const [p, q] = [n, n + 1].map(i => point.fromBufferAttribute(at_, i).applyMatrix4(object.matrixWorld).toArray());
+        const long = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), [P, Q] = [view.at(p), view.at(q)], ratio = long > 1e-9 ? Math.hypot(Q[0] - P[0], Q[1] - P[1]) / long : 0;
+        const period = material.dashSize + material.gapSize;
+        pieces.push({ kind: 'line', flat: [P, Q], colour, width: 1, opacity, mark: true,
+          ...(dashed ? { dash: [material.dashSize * ratio, material.gapSize * ratio], offset: (gone % period) * ratio } : {}) });
+        gone += long;
+      }
+    };
     content.traverseVisible(object => {
       const material = object.material;
+      if (material && !Array.isArray(material) && material.depthTest === false && halos.includes(object) && (object.isSprite ? material.map === ringTexture : object.isLine)) {
+        marked(object, material);
+        return;
+      }
       if (object.isCSS2DObject) {
         const element = object.element, text = element.textContent.trim();
         if (!text || element.style.display === 'none') return;
-        const style = getComputedStyle(element), size = parseFloat(style.fontSize) || 14, [x, y] = view.at(object.getWorldPosition(point).toArray());
+        const style = getComputedStyle(element), size = parseFloat(style.fontSize) || 14;
+        let [x, y] = view.at(object.getWorldPosition(point).toArray());
         if (Number(style.opacity) < 0.05) return;
+        // (a distance's, turned along its line and lifted off it, as orientMeasures() turns it: rotate(θ) translateY(-0.8em))
+        const turn = element.firstElementChild?.style.transform ?? '', angle = Number(/rotate\((-?[\d.]+)deg\)/.exec(turn)?.[1] ?? 0);
+        const lift = -Number(/translateY\((-?[\d.]+)em\)/.exec(turn)?.[1] ?? 0) * size, radians = angle * Math.PI / 180;
+        x += lift * Math.sin(radians);
+        y -= lift * Math.cos(radians);
         texts.push({ x, y: y + size * 0.34, text, size, colour: css(style.color), italic: style.fontStyle === 'italic', bold: Number(style.fontWeight) >= 600,
-          halo: getComputedStyle(element.firstElementChild ?? element).textShadow !== 'none' });
+          halo: getComputedStyle(element.firstElementChild ?? element).textShadow !== 'none', ...(angle ? { angle } : {}) });
         return;
       }
       if (!material || Array.isArray(material) || material.visible === false || ['hull', 'disk', 'rim'].includes(object.userData.role) || object.userData.floor || object.isSprite) return;
@@ -4036,11 +4071,20 @@ export async function createViewer(container, data, options = {}) {
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
       shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
   }
-  function save({ format, scale, background, shading, highlight, fill, size }) {  // (its background As Shown, the view's; or none)
-    const shown_ = background === 'shown' ? settings.background : background;
-    if (format === 'drawing') { download(new Blob([vector('#ffffff', { drawing: true, shading, fill, size }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}-drawing.svg`); return; }
-    if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
-    else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
+  // (the Save card's: a Raster as a PNG or a TIFF, a Vector or a Drawing as a PDF or an SVG; its background As Shown,
+  // the view's, or none)
+  async function save({ format, scale, background, shading, highlight, fill, size, file }) {
+    const shown_ = background === 'shown' ? settings.background : background, name = panel.dataset.name || 'cell';
+    if (format === 'raster') {
+      const canvas = image(scale, shown_);
+      if (file === 'tiff') download(await tiffOf(canvas, 96 * scale), `${name}.tiff`);
+      else canvas.toBlob(blob => download(blob, `${name}.png`), 'image/png');
+      return;
+    }
+    const { svg } = format === 'drawing' ? vector('#ffffff', { drawing: true, shading, fill, size }) : vector(shown_, { shading, highlight });
+    const stem = format === 'drawing' ? `${name}-drawing` : name;
+    if (file === 'pdf') download(new Blob([await pdfOf(svg)], { type: 'application/pdf' }), `${stem}.pdf`);
+    else download(new Blob([svg], { type: 'image/svg+xml' }), `${stem}.svg`);
   }
   // A Drawing previewed, a mode (the user's, 5 December: "Do number 1", a Preview button on the Save card; then "if I
   // rotate when we're in preview mode, it re-renders. It rotates in the original renderer, but then when I finish

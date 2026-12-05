@@ -914,7 +914,9 @@ export const aheadOf = view => (!view.camera ? piece => [piece] : piece => {
 //   { kind: 'cone', a (its base's middle), b (its tip), radius, colour, opacity }
 //   { kind: 'face', points, colour, opacity, lit }           a flat polygon; lit, shaded by the light (a polyhedron's face)
 //   { kind: 'line', a, b, colour, width (px), opacity, dash: [on, off] (px) }
-// texts: [{ x, y, text, size, colour, italic, bold, anchor, halo }], over everything; background: a colour or none.
+// and over everything, on the picture itself (px): a line { kind: 'line', flat: [from, to], colour, width, head (an
+// arrow's: { long, wide }), dash, offset (where its dashes start), opacity, mark (the selection's, not the axes')}, a
+// ring { kind: 'ring', flat: [centre], radius, width, colour, opacity } (a chosen atom's). texts: [{ x, y, text, size, colour, italic, bold, anchor, halo }], over everything; background: a colour or none.
 // The look (the Save card's, for an SVG): shading, 'gradient' (each atom, stick and head shaded round, lit from the
 // upper left) or 'flat' (each one colour; a stick's or a head's flat end still its one tone, or an arrow seen end on
 // would be lost in its shaft); highlight: a white glint on each atom, up to the light (with Gradient, where its shading
@@ -1160,18 +1162,25 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       body.push(`<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${piece.colour}"${(piece.width ?? 1) === 1 ? '' : ` stroke-width="${fixed(piece.width)}"`}${dash ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${into(piece, dash, scale)}` : ''}${seen(piece)}/>`);
     }
   }
-  const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false }) =>
+  // (a word turned, `angle` degrees about its middle: a distance's, along its line)
+  const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false, angle = 0 }) =>
     `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
+    + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y - 0.34 * size)})"` : ''}`
     + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
   // (lines on the picture; an arrow's, a head at its end as the screen's axes have (the user's, 5 December: "the basis
   // vectors in SVG aren't arrows; they're just lines"): 0.28 of the line long as it is turned, head.wide px either side)
-  const over = flat.map(({ flat: [from, to], colour, width: wide = 1, head = null }) => {
+  // (and the selection's marks: a ring, a circle about an atom; a dashed line, its dashes from `offset` on)
+  const over = flat.map(({ kind, flat: [from, to], colour, width: wide = 1, head = null, radius = 0, dash = null, offset = 0, opacity = 1 }) => {
+    const seen_ = opacity < 0.999 ? ` opacity="${fixed(opacity)}"` : '';
+    if (kind === 'ring') return radius > 0.05 ? `<circle cx="${fixed(from[0])}" cy="${fixed(from[1])}" r="${fixed(radius)}" fill="none" stroke="${colour}" stroke-width="${fixed(wide)}"${seen_}/>` : '';
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]], L = Math.hypot(dx, dy);
-    if (!head || L < 0.5) return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`;
+    if (dash && L < 0.05) return '';
+    const dashes = dash && dash[0] > 0.01 ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset)}"` : ''}` : '';
+    if (!head || L < 0.5) return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}${dashes}${seen_}/>`;
     const base = [to[0] - head.long * dx, to[1] - head.long * dy], [nx, ny] = [-dy / L * head.wide, dx / L * head.wide];
     return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`
       + `<path d="M${fixed(to[0])} ${fixed(to[1])}L${fixed(base[0] + nx)} ${fixed(base[1] + ny)}L${fixed(base[0] - nx)} ${fixed(base[1] - ny)}z" fill="${colour}"/>`;
-  });
+  }).filter(Boolean);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg"${linked ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">

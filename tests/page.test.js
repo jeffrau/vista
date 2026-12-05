@@ -1339,6 +1339,14 @@ test('two atoms clicked are measured, and the image is what the screen shows, la
   await browser.screenshot(`${SCREENS}/measured.png`);
   assert.ok(share < 0.002, `the image differs from the screen in ${(100 * share).toFixed(2)}% of its pixels`);
   // Without the HTML drawn in, the labels and the distance would be missing: the comparison would see it.
+  // And in the vector image (the user's, 5 December: "it draws the text for the angle and the text for the distance,
+  // but it doesn't draw the dotted line or the circles"): a ring about each chosen atom, the dashed line between them,
+  // and the distance turned along it, as on the screen.
+  const marked = JSON.parse(await browser.evaluate(`(() => { const root = new DOMParser().parseFromString(window.vista.viewer.vector('#ffffff').svg, 'image/svg+xml').documentElement;
+    const turned = /rotate\\((-?[\\d.]+)deg\\)/.exec(document.querySelector('.measure-label span').style.transform)?.[1];
+    return JSON.stringify({ rings: root.querySelectorAll('circle[fill="none"]').length, dashed: root.querySelectorAll('path[stroke-dasharray]').length,
+      word: [...root.querySelectorAll('text')].find(t => / Å$/.test(t.textContent))?.getAttribute('transform')?.split(' ')[0], turned }); })()`));
+  assert.deepEqual([marked.rings, marked.dashed, marked.word], [2, 1, `rotate(${Number(marked.turned)}`], JSON.stringify(marked));
   assert.deepEqual(errors(browser.logs), []);
 });
 
@@ -1434,13 +1442,17 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.equal(made.text, 'abc');
   assert.equal(made.background, '#ffffff');
   assert.equal(made.title, '01_MnF2_collinear');  // (the file's name, as the saved file's)
-  // The Save card: Format, PNG, SVG or Drawing; Resolution a PNG's alone; Save writes the file of that kind.
+  // The Save card: Format, Raster, Vector or Drawing (the user's, 5 December: "It should probably be raster or
+  // vector"); Resolution a Raster's alone; Save as each kind of file: a Raster's PNG or TIFF, a Vector's PDF or SVG.
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   const card = "document.querySelector('.save-card')";
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG Drawing', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
-  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'SVG').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
+  const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => b.getClientRects().length).map(b => b.textContent)`;  // (those on the screen)
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster* Vector Drawing', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
+  assert.deepEqual(await browser.evaluate(actions), ['Save as PNG', 'Save as TIFF']);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Vector').click()`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
+  assert.deepEqual(await browser.evaluate(actions), ['Save as PDF', 'Save as SVG']);
   // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
   // either.
   const highlight = `${card}.querySelector('.save-checks')`;
@@ -1448,12 +1460,22 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
   assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
   await browser.evaluate(`${highlight}.querySelector('input').click()`);
+  // (each file saved kept, the hook wrapped once a page: wrapped again, each kept twice)
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
-    URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
-  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+    URL.createObjectURL = window.keeping ??= (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as SVG').click()`);
   await pause(300);
   assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear.svg', 'blob:']]);
   assert.equal(await browser.evaluate(card), null);
+  // (and as a PDF: one page, the stage's size at 0.75 pt to the px, the axes' letters words in Times)
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as PDF').click()`);
+  await browser.waitFor('window.saved.length === 2');
+  const paper = JSON.parse(await browser.evaluate(`window.blobs[1].arrayBuffer().then(b => { const text = new TextDecoder('latin1').decode(b), stage = document.querySelector('${view} .viewer-stage');
+    return JSON.stringify({ name: window.saved[1][0], type: window.blobs[1].type, head: text.slice(0, 8), tail: text.trim().slice(-5), box: /\\/MediaBox \\[([^\\]]*)\\]/.exec(text)?.[1],
+      stage: [stage.clientWidth, stage.clientHeight], fonts: [...text.matchAll(/\\/BaseFont \\/([\\w-]+)/g)].map(m => m[1]) }); })`));
+  assert.deepEqual([paper.name, paper.type, paper.head, paper.tail, paper.fonts], ['01_MnF2_collinear.pdf', 'application/pdf', '%PDF-1.4', '%%EOF', ['Times-Italic']]);
+  assert.equal(paper.box, `0 0 ${paper.stage.map(v => Math.round(750 * v) / 1000).join(' ')}`);
   // (the file saved as chosen: no gradient, a dot on each atom drawn)
   const flat = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     return JSON.stringify({ gradients: root.querySelectorAll('radialGradient, linearGradient').length, dots: root.querySelectorAll('#structure circle[fill="#fff"]').length }); })`));
@@ -1471,11 +1493,18 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.match(inked.style, /\.r,\.a\{stroke-width:[\d.]+\}\.i\{stroke-width:[\d.]+\}/);  // (and ink under each atom's edge)
   await outlines(0);
   await pause(300);
-  // (and Gradient and PNG again, for the tests after)
+  // (a Raster as a TIFF: 2× the stage, deflated)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Gradient').click()`);
-  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
-  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Raster').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as TIFF').click()`);
+  await browser.waitFor('window.saved.length === 3');
+  const tiff = JSON.parse(await browser.evaluate(`window.blobs[2].arrayBuffer().then(b => { const view = new DataView(b), at = view.getUint32(4, true), tags = {};
+    for (let n = 0; n < view.getUint16(at, true); n++) { const e = at + 2 + 12 * n, type = view.getUint16(e + 2, true); tags[view.getUint16(e, true)] = type === 3 ? view.getUint16(e + 8, true) : view.getUint32(e + 8, true); }
+    const stage = document.querySelector('${view} .viewer-stage');
+    return JSON.stringify({ name: window.saved[2][0], order: view.getUint16(0, true), size: [tags[256], tags[257]], compression: tags[259], stage: [stage.clientWidth, stage.clientHeight] }); })`));
+  assert.deepEqual([tiff.name, tiff.order, tiff.size, tiff.compression], ['01_MnF2_collinear.tiff', 0x4949, tiff.stage.map(v => 2 * v), 8]);
+  assert.deepEqual(errors(browser.logs), []);
   assert.deepEqual(errors(browser.logs), []);
 });
 
@@ -1488,12 +1517,12 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Drawing').click()`);
   // (none of the other choices but its own (the user's, 5 December): Shading, Gradient or Flat; Fill, Hatching or Stipple;
   // Size; at first Gradient, Stipple and Column (the user's, 5 December); first Hatching and Screen)
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
   for (const label of ['Hatching', 'Screen']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching* Stipple', 'Size: Screen* Page Column']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching* Stipple', 'Size: Screen* Page Column']);
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
-    URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
-  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+    URL.createObjectURL = window.keeping ??= (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as SVG').click()`);
   await pause(300);
   assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear-drawing.svg', 'blob:']]);
   const drawn = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
@@ -1515,8 +1544,8 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   // again.
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   for (const label of ['Flat', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient Flat*', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
-  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector Drawing*', 'Shading: Gradient Flat*', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as SVG').click()`);
   await pause(300);
   const dotted = JSON.parse(await browser.evaluate(`window.blobs[1].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     const dots = e => e.getAttribute('stroke-linecap') === 'round' && /h0/.test(e.getAttribute('d'));
@@ -1527,13 +1556,21 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   // (a column wide, 8.6 cm, the picture as it was)
   assert.equal(dotted.size[0], '8.6cm');
   assert.ok(/^[\d.]+cm$/.test(dotted.size[1]) && dotted.viewBox === `0 0 ${drawn.size.join(' ')}`, JSON.stringify(dotted));
+  // (and as a PDF, the same page: 8.6 cm, 243.78 pt, wide; the key's names words in Times)
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as PDF').click()`);
+  await browser.waitFor('window.saved.length === 3');
+  const paper = JSON.parse(await browser.evaluate(`window.blobs[2].arrayBuffer().then(b => { const text = new TextDecoder('latin1').decode(b);
+    return JSON.stringify({ name: window.saved[2][0], box: /\\/MediaBox \\[0 0 ([\\d.]+) ([\\d.]+)\\]/.exec(text)?.slice(1).map(Number), fonts: [...text.matchAll(/\\/BaseFont \\/([\\w-]+)/g)].map(m => m[1]).sort() }); })`));
+  assert.deepEqual([paper.name, paper.box[0], paper.fonts], ['01_MnF2_collinear-drawing.pdf', 243.78, ['Times-Italic', 'Times-Roman']]);
+  assert.ok(Math.abs(paper.box[1] - 72 / 2.54 * parseFloat(dotted.size[1])) < 0.01, JSON.stringify(paper));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   for (const label of ['Gradient', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
   // Previewed (the user's, 5 December: "Do number 1"; then "if I rotate when we're in preview mode, it re-renders"):
   // Preview beside Save, a Drawing's alone; the file Save writes, over the view, as large as it; End Preview at the
   // stage's upper right. Turned, the view's own picture, then the Drawing again, of the view turned; End Preview ends it.
   const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => b.getClientRects().length).map(b => b.textContent)`;  // (those on the screen)
-  assert.deepEqual(await browser.evaluate(actions), ['Preview', 'Save']);
+  assert.deepEqual(await browser.evaluate(actions), ['Preview', 'Save as PDF', 'Save as SVG']);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Preview').click()`);
   const covered = `(cover => !!cover && !cover.hidden && cover.querySelector('img').complete)(document.querySelector('${view} .viewer-preview'))`;
   await browser.waitFor(covered, { timeout: 10000 });
@@ -1541,7 +1578,7 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
     cover: [cover.clientWidth, cover.clientHeight], stage: [cover.parentNode.clientWidth, cover.parentNode.clientHeight], card: !!document.querySelector('.save-card') })))(document.querySelector('${view} .viewer-preview'))`));
   assert.ok(!shown.card && shown.cover.join() === shown.stage.join(), JSON.stringify({ ...shown, svg: undefined }));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
-  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as SVG').click()`);
   await pause(300);
   assert.equal(shown.svg, await browser.evaluate('window.blobs.at(-1).text()'));
   assert.match(shown.svg, /width="8\.6cm"/);
@@ -1555,10 +1592,10 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.ok(turned !== shown.svg && /width="8\.6cm"/.test(turned));
   await browser.evaluate(`document.querySelector('${view} .viewer-preview-end').click()`);
   assert.equal(await browser.evaluate(`document.querySelectorAll('${view} .viewer-preview, ${view} .viewer-preview-end').length`), 0);
-  // (and PNG again, for the tests after: Save alone)
+  // (and Raster again, for the tests after: Save as PNG or TIFF)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
-  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
-  assert.deepEqual(await browser.evaluate(actions), ['Save']);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Raster').click()`);
+  assert.deepEqual(await browser.evaluate(actions), ['Save as PNG', 'Save as TIFF']);
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   assert.deepEqual(errors(browser.logs), []);
 });
@@ -1587,6 +1624,19 @@ test('the Brillouin zone: turned to and back, its points and Q, a card, two poin
   const share = await unlike(browser, '.bz-stage canvas', 'window.vista.zoneView.image(1)');
   await browser.screenshot(`${SCREENS}/zone.png`);
   assert.ok(share < 0.002, `the zone's image differs from the screen in ${(100 * share).toFixed(2)}% of its pixels`);
+  // Its Save card: a Raster alone (no Format), saved as a PNG at the resolution chosen (it had thrown, given the card's
+  // choices for its scale, and saved nothing).
+  await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
+    URL.createObjectURL = window.keeping ??= (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL), true)`);
+  await browser.evaluate("document.querySelector('[data-bz-save]').click()");
+  const zoneCard = "document.querySelector('.save-card')";
+  assert.deepEqual(await browser.evaluate(`[...${zoneCard}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent)`), ['Resolution', 'Background']);
+  assert.deepEqual(await browser.evaluate(`[...${zoneCard}.querySelectorAll('.side-actions button')].filter(b => b.getClientRects().length).map(b => b.textContent)`), ['Save as PNG', 'Save as TIFF']);
+  await browser.evaluate(`[...${zoneCard}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as PNG').click()`);
+  await browser.waitFor('window.saved.length === 1');
+  const zoneSaved = JSON.parse(await browser.evaluate(`createImageBitmap(window.blobs[0]).then(i => JSON.stringify({ name: window.saved[0][0], size: [i.width, i.height],
+    stage: (c => [c.clientWidth, c.clientHeight])(document.querySelector('.bz-stage canvas')) }))`));
+  assert.ok(/-brillouin-zone\.png$/.test(zoneSaved.name) && zoneSaved.size.join() === zoneSaved.stage.map(v => 2 * v).join(), JSON.stringify(zoneSaved));
   // The Stars page, and back to the structure.
   await browser.evaluate("document.querySelector('.bz-side [data-page=stars]').click()");
   assert.equal(await browser.evaluate("document.querySelectorAll('.bz-star tr[data-arm]').length"), 4);

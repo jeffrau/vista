@@ -492,3 +492,15 @@ test('the SVG\'s axes: arrows, as the screen\'s are, each a line to a head 0.28 
   assert.match(svg, /<path d="M52 148L52 140\.8" stroke="#111111"\/><path d="M52 138L54\.1 140\.8L49\.9 140\.8z" fill="#111111"\/>/);
   assert.match(svg, /<path d="M10 10L20 10" stroke="#111111"\/>\n/);  // (a line without a head as it was)
 });
+
+test('the selection\'s marks over the SVG, as on the screen: a ring about a chosen atom, a dashed line, a distance turned along it', () => {
+  // (the user's, 5 December: "it draws the text for the angle and the text for the distance, but it doesn't draw the
+  // dotted line or the circles")
+  const { svg } = vectorImage({ width: 200, height: 200, view, background: '#ffffff',
+    pieces: [{ kind: 'ring', flat: [[50, 60]], radius: 12.7, width: 1.53, colour: '#111111', opacity: 1, mark: true },
+      { kind: 'line', flat: [[50, 60], [110, 120]], colour: '#111111', width: 1, opacity: 1, mark: true, dash: [6, 4], offset: 2.5 }],
+    texts: [{ x: 84.2, y: 85.5, text: '3.300 Å', size: 13, angle: 45 }] });
+  assert.match(svg, /<circle cx="50" cy="60" r="12\.7" fill="none" stroke="#111111" stroke-width="1\.53"\/>/);
+  assert.match(svg, /<path d="M50 60L110 120" stroke="#111111" stroke-dasharray="6 4" stroke-dashoffset="2\.5"\/>/);
+  assert.match(svg, /<text x="84\.2" y="85\.5" [^>]*transform="rotate\(45 84\.2 81\.08\)">3\.300 Å<\/text>/);  // (about its middle, 0.34 of 13 above its baseline)
+});

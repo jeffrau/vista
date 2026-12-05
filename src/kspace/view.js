@@ -21,6 +21,7 @@ import { keepNotation, pointGroupHtml, setNotation } from '../ui/symmetry.js';
 import { characterTableEvents, correlationGroups, correlationHtml } from '../ui/charactertables.js';
 import { fraction } from '../symmetry/elements.js';
 import { savePopover } from '../ui/save.js';
+import { tiffOf } from '../viewer/tiff.js';
 import { remembered, remember } from '../ui/remember.js';
 import { bottomSheet } from '../ui/sheet.js';
 import { sideHandle, splitPage } from '../ui/panes.js';
@@ -694,7 +695,9 @@ function draw(panel, data, { tex, katex, signal }) {
     render();
   }));
   panel.querySelector('[data-bz-reset]').addEventListener('click', () => restart());
-  const saving = savePopover(panel.querySelector('[data-bz-save]'), (scale, background) => save(scale, background), { signal });  // (the one way: U3)
+  // (the one way: U3; a Raster alone, as a PNG or a TIFF, on white As Shown, or on none)
+  const saving = savePopover(panel.querySelector('[data-bz-save]'), ({ scale, background, file }) => save(scale, background === 'shown' ? '#ffffff' : null, file),
+    { signal, formats: ['raster'] });
   // The key's entries turn the outline, or a star's points, off and on; a reset turns them all on.
   const entries = [...panel.querySelectorAll('[data-bz-toggle]')];
   const toggle = (entry, on) => {
@@ -793,12 +796,12 @@ function draw(panel, data, { tex, katex, signal }) {
     if (scale !== ratio) { renderer.setPixelRatio(ratio); renderer.setSize(size.x, size.y, false); render(); }
     return out;
   };
-  const save = (scale, background) => {
-    image(scale, background).toBlob(blob => {
-      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${data.name || 'structure'}-brillouin-zone.png` });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }, 'image/png');
+  const save = async (scale, background, file = 'png') => {
+    const canvas = image(scale, background), name = `${data.name || 'structure'}-brillouin-zone.${file === 'tiff' ? 'tiff' : 'png'}`;
+    const blob = file === 'tiff' ? await tiffOf(canvas, 96 * scale) : await new Promise(done => canvas.toBlob(done, 'image/png'));
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
   // The selection, as the structure viewer's: a click on a point chooses it (up to three; any number with

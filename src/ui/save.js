@@ -1,15 +1,15 @@
 // The ways to save the view. As an image (BRAINSTORMING's U3): the head's save button opens a small card under it, its
-// resolution (1×, 2×, 4× the stage's) and background (none, white, gray) and Save PNG; the choices kept while the page
-// is open, and across visits only by Save as Default (choices(), then src/ui/remember.js). As a film of the Symmetry
-// page's animation (A21): the player's Record button opens one over it, its format (GIF, and MP4 and WebP where the
-// browser writes them; MP4 at first), its shape (16:9, 4:3, 1:1, 4:5, 9:16; 1:1 at first), its resolution (its shorter
-// side: 720 or 1080 pixels, and for an MP4 1440 or 2160; 720 at first) whatever the window's, and its frame rate (30
-// or 60 a second, an MP4's or a WebP's; a GIF's is 25), then Record (the next operation played is filmed). As a film of
-// one turn of the view (the user's, 4 November: "record the crystal doing a rotation like it does during the 'Auto'
-// setting in one 360 deg turn so it can loop"): the head's Record button opens one under it, its format, shape,
-// resolution and frame rate as the player's, and its length (20 s at first; Auto's own pace, 40 s), then Record. The
-// films' choices, as the image's, kept while the page is open and across visits by Save as Default (the user's, 12
-// November). Escape, or a click elsewhere, closes any.
+// format, resolution (1×, 2×, 4× the stage's), background and the rest, and a Save as for each kind of file (below);
+// the choices kept while the page is open, and across visits only by Save as Default (choices(), then
+// src/ui/remember.js). As a film of the Symmetry page's animation (A21): the player's Record button opens one over it,
+// its format (GIF, and MP4 and WebP where the browser writes them; MP4 at first), its shape (16:9, 4:3, 1:1, 4:5, 9:16;
+// 1:1 at first), its resolution (its shorter side: 720 or 1080 pixels, and for an MP4 1440 or 2160; 720 at first)
+// whatever the window's, and its frame rate (30 or 60 a second, an MP4's or a WebP's; a GIF's is 25), then Record (the
+// next operation played is filmed). As a film of one turn of the view (the user's, 4 November: "record the crystal
+// doing a rotation like it does during the 'Auto' setting in one 360 deg turn so it can loop"): the head's Record
+// button opens one under it, its format, shape, resolution and frame rate as the player's, and its length (20 s at
+// first; Auto's own pace, 40 s), then Record. The films' choices, as the image's, kept while the page is open and
+// across visits by Save as Default (the user's, 12 November). Escape, or a click elsewhere, closes any.
 import { remembered } from './remember.js';
 
 const SCALES = [[1, '1×'], [2, '2×'], [4, '4×']];
@@ -110,40 +110,49 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
   return { close, toggle: () => (card ? close() : open()) };
 }
 
-// The Save card: PNG (the screen's picture, at a multiple of its size) or SVG (a vector image: shapes, sharp at any
-// size; A24), on the view's background or none; or Drawing (an SVG drawn as the older literature's plates are, in ink
-// on white: src/viewer/drawing.js; the user's, 5 December), which takes none of the other choices but its own. An SVG's
-// look (the user's, 5 December): its shading, Gradient or Flat (each atom, bond and arrow one colour), and a glint on
-// each atom (Highlight; with either, the user's: "the gradient shading could have the highlight box too. Why not?").
-// A Drawing's (the user's, 5 December: "2 little toggles, one which is flat and then gradient... another toggle, which
+// The Save card: Raster (the screen's picture, at a multiple of its size) or Vector (shapes, sharp at any size; A24),
+// on the view's background or none; or Drawing (drawn as the older literature's plates are, in ink on white:
+// src/viewer/drawing.js; the user's, 5 December), which takes none of the other choices but its own. Each saved as
+// its kinds of file (the user's, 5 December: "It should probably be raster or vector. And then instead of save, it
+// should be save as PDF, save as SVG. And then for the raster, save as PNG, and maybe another option... And then
+// drawing should have save as PDF and save as SVG"): a Raster as a PNG or a TIFF (src/viewer/tiff.js), a Vector or a
+// Drawing as a PDF (src/viewer/pdf.js) or an SVG; onSave given the choices and `file`, which. A Vector's look (the
+// user's, 5 December): its shading, Gradient or Flat (each atom, bond and arrow one colour), and a glint on each atom
+// (Highlight; with either, the user's: "the gradient shading could have the highlight box too. Why not?"). A
+// Drawing's (the user's, 5 December: "2 little toggles, one which is flat and then gradient... another toggle, which
 // is hatching versus stipple"): its shading the same choice, Flat its atoms each filled evenly, and its fill, Hatching
 // (lines) or Stipple (dots), the atoms' and the polyhedra's. And its size (the user's, 5 December, of a weight for
 // print: "Do #1"): Screen, or a journal's Page or Column, its marks heavier to print at that width
 // (src/viewer/drawing.js, printWeight()). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
 // should be gradient stipple column"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
-// card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's).
-const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG'], ['drawing', 'Drawing']];
+// card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's). `formats`, those
+// offered (the Brillouin zone's, Raster alone: the row then not shown).
+const IMAGE_FORMATS = [['raster', 'Raster'], ['vector', 'Vector'], ['drawing', 'Drawing']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
 const SIZES = [['screen', 'Screen'], ['page', 'Page'], ['column', 'Column']];
-const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
-export function savePopover(button, onSave, { signal, preview = null } = {}) {
+const IMAGE_DEFAULTS = { format: 'raster', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
+const FILES = { raster: [['png', 'PNG'], ['tiff', 'TIFF']], vector: [['pdf', 'PDF'], ['svg', 'SVG']], drawing: [['pdf', 'PDF'], ['svg', 'SVG']] };
+export function savePopover(button, onSave, { signal, preview = null, formats = IMAGE_FORMATS.map(([value]) => value) } = {}) {
+  const offered = IMAGE_FORMATS.filter(([value]) => formats.includes(value));
   const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
+  choices.format = { png: 'raster', svg: 'vector' }[choices.format] ?? choices.format;  // (kept before Raster and Vector)
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
-  if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
+  if (!offered.some(([value]) => value === choices.format)) choices.format = offered[0][0];
   if (!SHADINGS.some(([value]) => value === choices.shading)) choices.shading = 'gradient';
   if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = IMAGE_DEFAULTS.fill;
   if (!SIZES.some(([value]) => value === choices.size)) choices.size = IMAGE_DEFAULTS.size;
   choices.highlight = choices.highlight === true;
-  const svg = picked => picked.format === 'svg', drawn = picked => picked.format === 'drawing';
+  const is = format => picked => picked.format === format, raster = is('raster'), vector = is('vector'), drawn = is('drawing');
   const card = choiceCard(button, {
     label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
-    rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background', picked => picked.format !== 'drawing'],
-      ['Shading', SHADINGS, 'shading', picked => svg(picked) || drawn(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', drawn]],
-    checks: ['Show', [['highlight', 'Highlight']], svg],
-    actions: [...(preview ? [['Preview', () => preview({ ...choices }), drawn]] : []), ['Save', () => onSave({ ...choices })]],
+    rows: [...(offered.length > 1 ? [['Format', offered, 'format']] : []), ['Resolution', SCALES, 'scale', raster], ['Background', BACKGROUNDS, 'background', picked => !drawn(picked)],
+      ['Shading', SHADINGS, 'shading', picked => !raster(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', drawn]],
+    checks: ['Show', [['highlight', 'Highlight']], vector],
+    actions: [...(preview ? [['Preview', () => preview({ ...choices }), drawn]] : []),
+      ...offered.flatMap(([format]) => FILES[format].map(([file, name]) => [`Save as ${name}`, () => onSave({ ...choices, file }), is(format)]))],
   });
   button.addEventListener('click', card.toggle);
-  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, IMAGE_DEFAULTS); } };
+  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, IMAGE_DEFAULTS); if (!formats.includes(choices.format)) choices.format = offered[0][0]; } };
 }
 
 // A film card's choices: its own at first, those Save as Default kept (under name) where this browser offers them, and

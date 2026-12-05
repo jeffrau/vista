@@ -449,3 +449,20 @@ test('the Drawing\'s Size: a page or a column wide, its marks heavier to print, 
   // (stippled, its dots k times as large)
   assert.match(drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'], size: 'column', fill: 'stipple' }).svg, /stroke-width="2\.02" stroke-linecap="round"/);
 });
+
+test('where a face meets an atom it cuts, a line: the arc of its plane\'s circle within the face, on the piece before it; none where the plane goes on past the face', () => {
+  // (the user's, 5 December, of opaque polyhedra: "the thing associated with the polyhedral shape terminates at a
+  // sphere, but it doesn't draw a little line"). An atom of radius 2 at the origin, a polyhedron's corner: a face from
+  // it to (8, ±2, 4), coming towards the eye, its plane through the atom's middle. The plane's circle within the face:
+  // ±12.6° (atan(2 / √80)) about (2, 0, 1) / √5 · 2, on the picture (117.9, 100) and (117.44, 100 ∓ 4.36), turned to
+  // the eye (z > 0); a line there, just outside the atom's piece before the face.
+  const ball = { kind: 'ball', centre: [0, 0, 0], radius: 2, colour: '#9c7ac7', species: 0 };
+  const face = shift => ({ kind: 'face', role: 'polyhedron', points: [[0, 0, 0], [8, 2, 4], [8, -2, 4]].map(p => p.map((x, i) => x + shift * [2, 0, 1][i] / Math.sqrt(5))), colour: '#888888', opacity: 1 });
+  const seams = svg => [...svg.matchAll(/<path d="M([-\d.]+) ([-\d.]+)A[^"]*? ([-\d.]+) ([-\d.]+)" fill="none" stroke="#111111" stroke-width="([\d.]+)" stroke-linecap="round"\/>/g)].map(found => found.slice(1).map(Number));
+  const met = seams(drawingImage({ width: 200, height: 200, view, pieces: [ball, face(0)], names: ['F'] }).svg);
+  assert.equal(met.length, 1, JSON.stringify(met));
+  const [x1, y1, x2, y2, w] = met[0], ends = [[x1, y1], [x2, y2]].sort((p, q) => p[1] - q[1]);
+  for (const [[x, y], [ex, ey]] of ends.map((end, n) => [end, [117.44, 100 + (n ? 4.36 : -4.36)]])) assert.ok(near(x, ex + w / 2, 0.3) && near(y, ey, 0.3), JSON.stringify({ x, y, ex, ey, w }));
+  // (the same plane, its face moved 3 Å along it, past the atom: the atom cut where no face is; no line)
+  assert.deepEqual(seams(drawingImage({ width: 200, height: 200, view, pieces: [ball, face(3)], names: ['F'] }).svg), []);
+});

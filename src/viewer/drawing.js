@@ -19,7 +19,7 @@
 //   spread evenly, as many as cover as much. A plane: finely ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
-import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, printWeight, wordPlaces, LIGHT, SUN } from './vector.js';
+import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, printWeight, wordPlaces, seamer, LIGHT, SUN } from './vector.js';
 export { printWeight, PRINT_WIDTHS } from './vector.js';  // (the Save card's Size, the Drawing's and a Vector's)
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
@@ -394,6 +394,8 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // within it: no margin along a cut, where there is no edge (the user's, 5 December: "Error in FeF3 stipple, white
   // gap"), and a sliver its share)
   const wholes = new Map(ready.filter(piece => piece.kind === 'face').map(piece => [piece.id, piece])), spreads = new Map();
+  // (where a face meets an atom it cuts, a line: seamer())
+  const seams = seamer([...wholes.values()]);
   // (the species drawn: those with moments first, then the fewer (the darker, so that the many are drawn light), then
   // the larger, then as the file has them; each its style)
   const balls = order.filter(piece => piece.kind === 'ball'), pictures = new Map(balls.map(ball => [ball.id, ballPicture(ball, view)]));
@@ -571,7 +573,10 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       let inside = '';
       if (marked) { defs.push(`<clipPath id="c${++serial}"><path d="${d}"/></clipPath>`); inside = `<g clip-path="url(#c${serial})">${marked}</g>`; }
       const edge = stretches === null ? ring('none') : stretches.length ? `<path d="${banded(cut.curves[0], stretches, w / 2)}" fill="none" stroke="${INK}" stroke-width="${fixed(w)}"/>` : '';
-      body.push(`<path d="${d}" fill="${fill}"${black(style) ? ` stroke="${INK}"` : ''}/>${inside}${edge}`);
+      // (and where a face meets it, a line as heavy (the user's, 5 December: "it doesn't draw a little line"):
+      // seamer(); just outside the piece, as its rim's is, so that the two meet)
+      const seam = seams(piece, cut, view).map(({ curve, stretches: along }) => `<path d="${banded(cut.curves[curve], along, w / 2)}" fill="none" stroke="${INK}" stroke-width="${fixed(w)}" stroke-linecap="round"/>`).join('');
+      body.push(`<path d="${d}" fill="${fill}"${black(style) ? ` stroke="${INK}"` : ''}/>${inside}${edge}${seam}`);
     } else if (piece.kind === 'rod' && (piece.role === 'bond' || piece.role === 'hbond')) {
       const span = kept(piece);
       if (!span) continue;

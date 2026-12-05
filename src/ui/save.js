@@ -118,18 +118,19 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 // is hatching versus stipple"): its shading the same choice, Flat its atoms each filled evenly, and its fill, Hatching
 // (lines) or Stipple (dots), the atoms' and the polyhedra's. And its size (the user's, 5 December, of a weight for
 // print: "Do #1"): Screen, or a journal's Page or Column, its marks heavier to print at that width
-// (src/viewer/drawing.js, printWeight()).
+// (src/viewer/drawing.js, printWeight()). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
+// should be gradient stipple column").
 const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG'], ['drawing', 'Drawing']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
 const SIZES = [['screen', 'Screen'], ['page', 'Page'], ['column', 'Column']];
-const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'hatching', size: 'screen' };
+const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
 export function savePopover(button, onSave, { signal } = {}) {
   const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
   if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
   if (!SHADINGS.some(([value]) => value === choices.shading)) choices.shading = 'gradient';
-  if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = 'hatching';
-  if (!SIZES.some(([value]) => value === choices.size)) choices.size = 'screen';
+  if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = IMAGE_DEFAULTS.fill;
+  if (!SIZES.some(([value]) => value === choices.size)) choices.size = IMAGE_DEFAULTS.size;
   choices.highlight = choices.highlight === true;
   const svg = picked => picked.format === 'svg', drawn = picked => picked.format === 'drawing';
   const card = choiceCard(button, {

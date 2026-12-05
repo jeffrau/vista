@@ -1486,7 +1486,10 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   const card = "document.querySelector('.save-card')";
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Drawing').click()`);
-  // (none of the other choices but its own (the user's, 5 December): Shading, Gradient or Flat; Fill, Hatching or Stipple)
+  // (none of the other choices but its own (the user's, 5 December): Shading, Gradient or Flat; Fill, Hatching or Stipple;
+  // Size; at first Gradient, Stipple and Column (the user's, 5 December); first Hatching and Screen)
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
+  for (const label of ['Hatching', 'Screen']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
   assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching* Stipple', 'Size: Screen* Page Column']);
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
     URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
@@ -1508,7 +1511,8 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.equal(drawn.tones.length, 2);  // (each species' tone in the key)
   assert.ok(drawn.dashed >= 1, `${drawn.dashed} hidden edges`);
   assert.equal(drawn.text, 'abc');
-  // Flat and Stipple: every atom and face dotted, none in circles; the key's the same; then Gradient and Hatching again.
+  // Flat and Stipple: every atom and face dotted, none in circles; the key's the same; then Gradient, Stipple and Column
+  // again.
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   for (const label of ['Flat', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
   assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient Flat*', 'Fill: Hatching Stipple*', 'Size: Screen Page Column*']);
@@ -1524,7 +1528,7 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.equal(dotted.size[0], '8.6cm');
   assert.ok(/^[\d.]+cm$/.test(dotted.size[1]) && dotted.viewBox === `0 0 ${drawn.size.join(' ')}`, JSON.stringify(dotted));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
-  for (const label of ['Gradient', 'Hatching', 'Screen']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
+  for (const label of ['Gradient', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   // (and PNG again, for the tests after)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);

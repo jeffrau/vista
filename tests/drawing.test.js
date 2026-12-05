@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { orthographic } from '../src/viewer/vector.js';
-import { covered, darkness, drawingImage, faceInk, flatInk, hatching, marks, stipple, TONES } from '../src/viewer/drawing.js';
+import { covered, darkness, drawingImage, faceInk, flatInk, hatching, marks, printWeight, stipple, TONES } from '../src/viewer/drawing.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -321,4 +321,47 @@ test('the Drawing stippled: a polyhedron\'s face dotted evenly, as many as cover
   const off = ([x, y]) => Math.abs((x - 100) * 0.6 + (y - 100) * 0.8), all = pieces.flat();
   const [onCut, elsewhere] = [all.filter(p => off(p) < 1).length, all.filter(p => off(p) >= 3 && off(p) < 5).length / 2];
   assert.ok(onCut > 0.8 * elsewhere, `${onCut} dots along the cut, ${elsewhere} elsewhere`);
+});
+
+test('the Drawing\'s Size: a page or a column wide, its marks heavier to print, none under 0.25 pt; the screen\'s as before', () => {
+  // A column (8.6 cm, 243.8 pt) of a picture 986 px wide: a pixel 0.247 pt; the marks 0.5 / 0.247 = 2.02 times as
+  // heavy, so that one of the screen's pixels prints at 0.5 pt; no ruled line under 0.25 pt, 1.01 px. A page (17.8 cm)
+  // 0.49 px, the marks as they are (0.98, at least 1). The screen's none.
+  const weigh = (width, size) => Object.values(printWeight(width, size)).map(v => (typeof v === 'number' ? Number(v.toFixed(3)) : v));
+  assert.deepEqual(weigh(986, 'column'), [2.022, 1.011, 8.6]);
+  assert.deepEqual(weigh(986, 'page'), [1, 0.489, 17.8]);
+  assert.deepEqual(weigh(986, 'screen'), [1, 0, null]);
+  assert.deepEqual(weigh(1600, 'column').slice(0, 2), [3.282, 1.641]);
+  // The first drawing's scene on a picture 986 by 728 px (f 10 / 16), and a polyhedron's face turned 45 degrees up from
+  // the eye (normal (0, −1, 1) / √2: lit 0.04, dark 0.53, its lines 0.158 of the grid), the axes' corner and a letter
+  // of it, a label.
+  const ball = (centre, radius, species) => ({ kind: 'ball', centre, radius, colour: '#9c7ac7', species });
+  const face = { kind: 'face', role: 'polyhedron', points: [[10, -25, -25], [30, -25, -25], [30, -5, -5], [10, -5, -5]], colour: '#888', opacity: 0.5 };
+  const pieces = [ball([-4, 0, 2], 1, 0), ball([4, 0, -2], 1, 0), ball([0, 0, -2], 0.7, 1), face, { kind: 'line', flat: [[52, 676], [82, 676]], colour: '#111111', width: 1 }];
+  const texts = [{ x: 94, y: 681, text: 'a', size: 16, italic: true, corner: true }, { x: 300, y: 105.44, text: 'Mn1', size: 16 }];
+  const draw = size => drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'], size }).svg;
+  const [screen, column] = [draw('screen'), draw('column')], k = 0.5 / (8.6 / 2.54 * 72 / 986), least = 0.25 / (8.6 / 2.54 * 72 / 986);
+  assert.equal(screen, drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'] }).svg);
+  // (its size in cm, the picture the same)
+  assert.match(column, /viewBox="0 0 986 728" width="8\.6cm" height="6\.35cm"/);
+  assert.match(screen, /viewBox="0 0 986 728" width="986" height="728"/);
+  // (each atom's outline k times as heavy)
+  const outlines = svg => [...svg.matchAll(/<circle cx="(60|140)" cy="100" r="[\d.]+" fill="#ffffff" stroke="#111111" stroke-width="([\d.]+)"\/>/g)].map(found => Number(found[2])).sort((p, q) => p - q);
+  outlines(column).forEach((w, n) => assert.ok(near(w, k * outlines(screen)[n], 0.01), `${w} for ${outlines(screen)[n]}`));
+  // (the face's lines: on the screen 2.8 f = 1.75 px apart, 0.28 wide; a column's every second of its grid (1.75 k
+  // apart), twice as wide as its own (0.56), 1.12 px, over the least, the ink the same)
+  const ruling = svg => { const found = /<path d="((?:M[-\d. ]+L[-\d. ]+)+)" stroke="#111111" stroke-width="([\d.]+)"\/>/.exec(svg); const ys = [...found[1].matchAll(/M[-\d.]+ ([-\d.]+)/g)].map(m => Number(m[1])).sort((p, q) => p - q); return { wide: Number(found[2]), apart: ys[1] - ys[0] }; };
+  const [fine, printed] = [ruling(screen), ruling(column)];
+  assert.ok(near(fine.apart, 1.75, 0.02) && near(fine.wide, 0.28, 0.01), JSON.stringify(fine));
+  assert.ok(near(printed.apart, 2 * 1.75 * k, 0.03) && printed.wide >= least && near(printed.wide / printed.apart, fine.wide / fine.apart, 0.004), JSON.stringify(printed));
+  // (the key's atoms and names k times as large; the corner's arrow from k times as far from the corner, k times as
+  // long, its letter too; the label k times as large about its middle)
+  assert.match(column, new RegExp(`<circle cx="[\\d.]+" cy="[\\d.]+" r="${(7 * k).toFixed(2).replace(/0$/, '')}" fill="#ffffff" stroke="#111111" stroke-width="2\\.02"/>`));
+  assert.match(column, /font-size="30\.33" font-style="italic" fill="#111111">Mn</);
+  assert.match(column, new RegExp(`<path d="M${(52 * k).toFixed(2).replace(/0$/, '')} ${(728 - 52 * k).toFixed(2).replace(/0$/, '')}L`));
+  assert.match(column, new RegExp(`<text x="${(94 * k).toFixed(2).replace(/0$/, '')}" y="[\\d.]+" font-size="32\\.36" fill="#111111" text-anchor="middle" font-style="italic">a</text>`));
+  const label = /<text x="300" y="([\d.]+)" font-size="32\.36"[^>]*>Mn1</.exec(column);
+  assert.ok(label && near(Number(label[1]), 100 + 0.34 * 16 * k, 0.02), label?.[0]);
+  // (stippled, its dots k times as large)
+  assert.match(drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'], size: 'column', fill: 'stipple' }).svg, /stroke-width="2\.02" stroke-linecap="round"/);
 });

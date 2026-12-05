@@ -128,14 +128,14 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 // print: "Do #1"): Screen, or a journal's Page or Column, its marks heavier to print at that width
 // (src/viewer/vector.js, printWeight()); a Vector's too, the same choice (the user's, 5 December: "the sizing options
 // the same way we have for the drawing... It's mainly just for the annotations and things"). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
-// should be gradient stipple column"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
+// should be gradient stipple column"), and Highlight checked (the user's: "Highlight should be on by default"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
 // card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's); drawn again as its
 // choices change on the card (`changed`, told each change). `formats`, those
 // offered (the Brillouin zone's, Raster alone: the row then not shown).
 const IMAGE_FORMATS = [['raster', 'Raster'], ['vector', 'Vector'], ['drawing', 'Drawing']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
 const SIZES = [['screen', 'Screen'], ['page', 'Page'], ['column', 'Column']];
-const IMAGE_DEFAULTS = { format: 'raster', scale: 2, background: 'shown', backdrop: false, shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
+const IMAGE_DEFAULTS = { format: 'raster', scale: 2, background: 'shown', backdrop: false, shading: 'gradient', highlight: true, fill: 'stipple', size: 'column' };
 const FILES = { raster: [['png', 'PNG'], ['tiff', 'TIFF']], vector: [['pdf', 'PDF'], ['svg', 'SVG']], drawing: [['pdf', 'PDF'], ['svg', 'SVG']] };
 export function savePopover(button, onSave, { signal, preview = null, changed = null, formats = IMAGE_FORMATS.map(([value]) => value) } = {}) {
   const offered = IMAGE_FORMATS.filter(([value]) => formats.includes(value));
@@ -146,7 +146,7 @@ export function savePopover(button, onSave, { signal, preview = null, changed = 
   if (!SHADINGS.some(([value]) => value === choices.shading)) choices.shading = 'gradient';
   if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = IMAGE_DEFAULTS.fill;
   if (!SIZES.some(([value]) => value === choices.size)) choices.size = IMAGE_DEFAULTS.size;
-  choices.highlight = choices.highlight === true;
+  choices.highlight = typeof choices.highlight === 'boolean' ? choices.highlight : IMAGE_DEFAULTS.highlight;
   choices.backdrop = choices.backdrop === true;
   const is = format => picked => picked.format === format, raster = is('raster'), vector = is('vector'), drawn = is('drawing');
   const card = choiceCard(button, {

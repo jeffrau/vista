@@ -404,6 +404,11 @@ function clipped(p, d, outline) {
   return [lo, hi];
 }
 const inside = (point, outline) => clipped(point, [0, 0], outline) !== null;
+// (how far a point is from a segment, on the picture)
+const segmentGap = ([x, y], [x1, y1], [x2, y2]) => {
+  const [dx, dy] = [x2 - x1, y2 - y1], t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
+};
 // A flat polygon's normal (Newell's: from all its sides, whatever three of its corners are in a line), its sense its
 // corners' order's.
 export const newell = points => unit(points.reduce((n, p, k) => {
@@ -1020,7 +1025,6 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const ahead = aheadOf(view);
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat).map(heavier).flatMap(ahead)), view, { limit });
   const defs = [], body = [], plain = shading === 'flat', glinted = highlight, ringed = inked > 0.005;
-  const shone = new Set();  // (the atoms whose glint is drawn, by number: one piece of an atom has it)
   let serial = 0, fanned = false, linked = false;  // (linked: something in the file refers to another by xlink:href)
   const path = written;
   // (the outlines, as dark as the screen's, in the file once: an atom's a band as wide as asked just outside its rim,
@@ -1111,7 +1115,23 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     const along = ((piece.start ?? 0) * scale) % dash.reduce((sum, x) => sum + x, 0);
     return along > 0.005 ? ` stroke-dashoffset="${fixed(along)}"` : '';
   };
-  for (const piece of order) {
+  // (a cut atom's glint: the pieces whose surface is under some of it, by their place in the order, and whether it
+  // is drawn whole, once, with the last of them, nothing drawn between them over it (each its own share cut by its
+  // outline would leave a hairline where two meet, each edge smoothed alone); worked out at its first piece)
+  const glints = new Map();
+  const over_ = (glint, from, to, id) => order.slice(from + 1, to).some(other => {
+    if (other.kind === 'ball' && other.id === id) return false;
+    const c = [glint.cx, glint.cy], reach = (a, b, margin) => segmentGap(c, view.at(a), view.at(b)) < glint.r + margin;
+    if (other.kind === 'face') {
+      const corners = other.points.map(view.at);
+      return inside(c, corners) || corners.some((corner, n) => segmentGap(c, corner, corners[(n + 1) % corners.length]) < glint.r);
+    }
+    if (other.kind === 'ball') return Math.hypot(...view.at(other.centre).map((v, n) => v - c[n])) < glint.r + other.reach * view.scaleAt(other.centre, other.reach);
+    if (other.kind === 'rod' || other.kind === 'cone') return reach(other.a, other.b, other.radius * Math.max(view.scaleAt(other.a, other.radius), view.scaleAt(other.b, other.radius)));
+    if (other.kind === 'line') return reach(other.a, other.b, (other.width ?? 1) / 2);
+    return true;
+  });
+  for (const [index, piece] of order.entries()) {
     if (piece.kind === 'ball') {
       const { x, y, rx, ry, angle, B, p, q, r } = ballPicture(piece, view);
       const circular = Math.abs(rx - ry) < 0.01;
@@ -1141,23 +1161,37 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
           under.push(`<path class="r"${wide(ink)} d="${band(cut.curves[0], stretches, ink / 2)}"/>`);
         }
       }
-      // (its glint, with the piece whose surface it is on: the point of the atom's near side whose picture it is; cut
-      // by the piece's outline where it is not wholly within it)
-      if (glint && !shone.has(piece.id)) {
-        let on = null;
-        if (view.camera) {  // (in perspective: where the eye's ray through it first meets the atom)
-          const way = view.ray([glint.cx, glint.cy]), ye = apply(piece.inverse, sub(view.camera, piece.centre)), dy = apply(piece.inverse, way);
-          const [a, b, c] = [dot(dy, dy), dot(ye, dy), dot(ye, ye) - 1], disc = b * b - a * c;
-          if (disc >= 0) on = add(view.camera, way, (-b - Math.sqrt(disc)) / a);
-        } else {
-          const det = p * r - q * q, z = [(r * glint.at[0] - q * glint.at[1]) / det, (p * glint.at[1] - q * glint.at[0]) / det];
-          const y0 = add(scaledSum(B[0], z[0]), B[1], z[1]), k = unit(cross(B[0], B[1]));
-          const s = Math.sqrt(Math.max(0, 1 - dot(y0, y0))) * Math.sign(dot(apply(piece.matrix, k), view.eye) || 1);
-          on = add(piece.centre, apply(piece.matrix, add(y0, k, s)));
+      // (its glint, with each piece whose surface is under some of it: where a place on the dot is, the point of the
+      // atom's near side whose picture it is; cut by the piece's outline where it is not wholly within it. A plane
+      // through the dot: each side its share (it had been the piece under its middle alone, the rest cut away: the
+      // user's, of quartz, "The highlight is a little truncated"), or, nothing drawn between them over it, the whole
+      // dot with the last)
+      if (glint) {
+        if (!glints.has(piece.id)) {
+          const sharers = [];
+          order.forEach((other, n) => {
+            if (other.kind !== 'ball' || other.id !== piece.id) return;
+            const surfaceAt = ([u, v]) => {  // (the near side's point whose picture is (u, v), or none)
+              if (view.camera) {  // (in perspective: where the eye's ray through it first meets the atom)
+                const way = view.ray([u, v]), ye = apply(other.inverse, sub(view.camera, other.centre)), dy = apply(other.inverse, way);
+                const [a, b, c] = [dot(dy, dy), dot(ye, dy), dot(ye, ye) - 1], disc = b * b - a * c;
+                return disc >= 0 ? add(view.camera, way, (-b - Math.sqrt(disc)) / a) : null;
+              }
+              const at = [u - x, v - y], det = p * r - q * q, z = [(r * at[0] - q * at[1]) / det, (p * at[1] - q * at[0]) / det];
+              const y0 = add(scaledSum(B[0], z[0]), B[1], z[1]), k = unit(cross(B[0], B[1]));
+              if (dot(y0, y0) > 1) return null;
+              const s = Math.sqrt(1 - dot(y0, y0)) * Math.sign(dot(apply(other.matrix, k), view.eye) || 1);
+              return add(other.centre, apply(other.matrix, add(y0, k, s)));
+            };
+            const rim = Array.from({ length: 16 }, (_, m) => [glint.cx + glint.r * Math.cos(m * Math.PI / 8), glint.cy + glint.r * Math.sin(m * Math.PI / 8)]);
+            const halfway = rim.filter((_, m) => m % 2 === 0).map(([u, v]) => [(u + glint.cx) / 2, (v + glint.cy) / 2]);
+            if ([[glint.cx, glint.cy], ...halfway, ...rim].some(place => { const on = surfaceAt(place); return on && kept(on, other.planes); })) sharers.push(n);
+          });
+          glints.set(piece.id, { sharers, whole: sharers.length > 1 && !over_(glint, sharers[0], sharers[sharers.length - 1], piece.id) });
         }
-        if (on && kept(on, piece.planes)) {
-          shone.add(piece.id);
-          const within = Array.from({ length: 16 }, (_, m) => [glint.cx + glint.r * Math.cos(m * Math.PI / 8), glint.cy + glint.r * Math.sin(m * Math.PI / 8)])
+        const { sharers, whole } = glints.get(piece.id);
+        if (whole ? index === sharers[sharers.length - 1] : sharers.includes(index)) {
+          const within = whole || Array.from({ length: 16 }, (_, m) => [glint.cx + glint.r * Math.cos(m * Math.PI / 8), glint.cy + glint.r * Math.sin(m * Math.PI / 8)])
             .every(point => inside(point, cut.outline));
           if (!within) defs.push(`<clipPath id="c${++serial}"><path d="${d}"/></clipPath>`);
           over.push(glintShape(glint, within ? '' : ` clip-path="url(#c${serial})"`));

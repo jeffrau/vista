@@ -1459,14 +1459,13 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Shading: Gradient* Flat', 'Size: Screen Page Column*', 'Show: ']);
   assert.deepEqual(await browser.evaluate(actions), ['Save as PDF', 'Save as SVG']);
   // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
-  // either; Background, unchecked: none behind it (the user's: "by default have it unchecked, and only add the
-  // background if it's checked").
+  // either, checked at first (the user's: "Highlight should be on by default"); Background, unchecked: none behind it
+  // (the user's: "by default have it unchecked, and only add the background if it's checked").
   const highlight = `${card}.querySelector('.save-checks')`, checks = `[...${highlight}.querySelectorAll('label')].map(label => [label.textContent, label.querySelector('input').checked])`;
   assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
-  assert.deepEqual(await browser.evaluate(checks), [['Highlight', false], ['Background', false]]);
+  assert.deepEqual(await browser.evaluate(checks), [['Highlight', true], ['Background', false]]);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
   assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
-  await browser.evaluate(`${highlight}.querySelector('input').click()`);
   // (each file saved kept, the hook wrapped once a page: wrapped again, each kept twice)
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
     URL.createObjectURL = window.keeping ??= (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);

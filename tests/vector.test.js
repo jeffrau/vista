@@ -304,8 +304,10 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.match(shaded, /<radialGradient id="b1" cx="\.36" cy="\.32" r="0\.7">/);  // (its box from −r to r: −0.27 r, −0.36 r)
   assert.equal((shaded.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
   assert.equal((vectorImage({ width: 200, height: 200, view, pieces }).svg.match(/<circle [^>]*fill="#fff"/g) ?? []).length, 0);
-  // An atom in two: the dot once, with the half whose surface it is on, whole within it; a plane through it: cut by
-  // that half's outline.
+  // An atom in two: the dot once, with the half whose surface it is on, whole within it. A face through it: each half
+  // its share, cut by its outline, the face between them (the user's, of quartz: "The highlight is a little
+  // truncated": it had been one half's share alone). Its plane through it but the face itself away from the dot:
+  // the whole dot, once, uncut, with the nearer half (two shares would leave a hairline where they meet).
   const sheet = face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]);
   const halves = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), sheet], shading: 'flat', highlight: true }).svg;
   assert.equal((halves.match(/fill="#fff"/g) ?? []).length, 1);
@@ -314,8 +316,13 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   const u2 = [nn[1] * u1[2] - nn[2] * u1[1], nn[2] * u1[0] - nn[0] * u1[2], nn[0] * u1[1] - nn[1] * u1[0]];
   const through = face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [0, 1, 2].map(i => 3 * s * u1[i] + 3 * t * u2[i])));
   const across = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), through], shading: 'flat', highlight: true }).svg;
-  assert.equal((across.match(/fill="#fff"/g) ?? []).length, 1);
-  assert.match(across, /<circle cx="97\.53" cy="96\.7" r="1\.6" fill="#fff" clip-path="url\(#c1\)"\/>/);
+  assert.deepEqual([...across.matchAll(/<circle cx="97\.53" cy="96\.7" r="1\.6" fill="#fff"( clip-path="url\(#c\d\)")?\/>/g)].map(found => found[1]), [' clip-path="url(#c1)"', ' clip-path="url(#c2)"']);
+  assert.equal((across.match(/fill="#fff"/g) ?? []).length, 2);
+  const aside = face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [0, 1, 2].map(i => (3 * s + 3.5) * u1[i] + 3 * t * u2[i])));
+  const apart_ = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), aside], shading: 'flat', highlight: true }).svg;
+  assert.equal((apart_.match(/<path d="[^"]*" fill="#9c7ac7"\/>/g) ?? []).length, 2);  // (cut in two still)
+  assert.deepEqual(apart_.match(/<circle [^>]*fill="#fff"[^>]*>/g), ['<circle cx="97.53" cy="96.7" r="1.6" fill="#fff"/>']);
+  assert.ok(apart_.indexOf('fill="#fff"') > apart_.lastIndexOf('fill="#9c7ac7"/>'), 'with the half drawn last');
   // Outlines (the view's, px; round what has them there): the style once; a whole atom's a line 1.5 px wide on the
   // circle 0.75 px further out, under it, the circle filled too (the atom's edge over ink, not over the background:
   // Firefox smooths each shape's edge alone, and two drawn edge to edge let it through, the user's "little slight

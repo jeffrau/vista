@@ -157,6 +157,15 @@ function dotPath(points) {
   return d;
 }
 
+// Whether (x, y) is within a convex outline on the picture, `inset` from each of its edges at least (sign: which way
+// round it goes, +1 or −1; found where not given).
+function within(outline, x, y, inset = 0, sign = Math.sign(outline.reduce((sum, p, i) => { const q = outline[(i + 1) % outline.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0))) {
+  return outline.every((p, i) => {
+    const q = outline[(i + 1) % outline.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return L < 1e-9 || sign * ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / L >= inset;
+  });
+}
+
 // Dots spread evenly over a convex outline on the picture (a polyhedron's face), as many as cover `cover` of it, clear
 // of its edges by `inset`: Poisson-disc sampled (Bridson's), each at least r from every other, r = √(0.63 / n) for n
 // dots to the px² (so that they come within about 5 % of `cover`); from a seed, the same each time.
@@ -166,10 +175,7 @@ export function scattered(outline, cover, seed, inset = DOT + 0.25) {
   for (let i = 0; i < count; i++) { const [p, q] = [outline[i], outline[(i + 1) % count]]; area += p[0] * q[1] - q[0] * p[1]; }
   const sign = Math.sign(area);
   if (!sign || cover <= 0) return [];
-  const inside = (x, y) => outline.every((p, i) => {
-    const q = outline[(i + 1) % count], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    return L < 1e-9 || sign * ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / L >= inset;
-  });
+  const inside = (x, y) => within(outline, x, y, inset, sign);
   const r = Math.sqrt(0.63 * Math.PI * DOT * DOT / Math.min(0.8, cover)), cell = r / Math.SQRT2;
   const xs = outline.map(p => p[0]), ys = outline.map(p => p[1]), [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   const cols = Math.ceil((x1 - x0) / cell) + 1, rows = Math.ceil((y1 - y0) / cell) + 1;
@@ -370,9 +376,13 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   const mode = { flat: shading === 'flat', dots: fill === 'stipple' };
   const flat = pieces.filter(piece => piece.flat);
   const given = pieces.filter(piece => !piece.flat).flatMap(aheadOf(view));
-  const { order } = ordered(prepared(given), view, { limit });
+  const ready = prepared(given), { order } = ordered(ready, view, { limit });
   const defs = [], body = [];
   let serial = 0, faces = 0;
+  // (a face's dots, spread once over the whole of it and shared among the pieces the order cut it into, each those
+  // within it: no margin along a cut, where there is no edge (the user's, 5 December: "Error in FeF3 stipple, white
+  // gap"), and a sliver its share)
+  const wholes = new Map(ready.filter(piece => piece.kind === 'face').map(piece => [piece.id, piece])), spreads = new Map();
   // (the species drawn: those with moments first, then the fewer (the darker, so that the many are drawn light), then
   // the larger, then as the file has them; each its style)
   const balls = order.filter(piece => piece.kind === 'ball'), pictures = new Map(balls.map(ball => [ball.id, ballPicture(ball, view)]));
@@ -540,7 +550,13 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
         // stippling to shade in the polyhedra"), from as light: where the lines would be under 0.12 px, none)
         const ink = faceInk(normal, view), wide = ink * FACE_GAP * f, paper = opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : '';
         if (mode.dots) {
-          const dots = wide >= 0.12 ? dotPath(scattered(points, ink, 5 + 7919 * ++faces)) : '';
+          let dots = '';
+          if (wide >= 0.12) {
+            const whole = wholes.get(piece.id) ?? piece;
+            if (!spreads.has(piece.id)) spreads.set(piece.id, scattered(whole.points.map(view.at), ink, 5 + 7919 * ++faces));
+            const spread = spreads.get(piece.id);
+            dots = dotPath(whole.points.length === piece.points.length && whole.points.every((p, n) => p === piece.points[n]) ? spread : spread.filter(([x, y]) => within(points, x, y, 0)));
+          }
           body.push(`${paper}${dots ? `<path d="${dots}" stroke="${INK}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>` : ''}`);
           continue;
         }

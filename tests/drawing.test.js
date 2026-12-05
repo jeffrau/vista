@@ -276,7 +276,7 @@ test('the Drawing\'s Shading and Fill: stippled, each tone dots as dark as its l
   }
 });
 
-test('the Drawing stippled: a polyhedron\'s face dotted evenly, as many as cover as much as its lines would, clear of its edges; none where the light falls full on', () => {
+test('the Drawing stippled: a polyhedron\'s face dotted evenly, as many as cover as much as its lines would, clear of its edges; none where the light falls full on; none kept back where the order cuts it', () => {
   // A triangle 6 Å round its middle, square to n = (0.45, −0.6, 0.66) (the light's way turned about the eye's): lit
   // −0.13, dark (0.92 + 0.13) / 1.67 = 0.63, its lines 0.3 of that of the gap: 0.19 of the face.
   const face = n => {
@@ -309,4 +309,16 @@ test('the Drawing stippled: a polyhedron\'s face dotted evenly, as many as cover
   assert.doesNotMatch(drawingImage({ width: 200, height: 200, view, pieces: [face(n)] }).svg, /stroke-linecap="round"/);
   const lit = drawingImage({ width: 200, height: 200, view, pieces: [face([-0.45, 0.6, 0.66])], fill: 'stipple' }).svg;
   assert.doesNotMatch(lit, /stroke-linecap="round"/);
+  // A face cut in two by another's plane (the order's: the lit one first, so that it cuts the other): its dots spread
+  // over the whole and shared, none kept back from the cut, where there is no edge (the user's, 5 December: "Error in
+  // FeF3 stipple, white gap"). The two squares 12 Å across through the middle, square to n and to the light; the cut
+  // y = 0.75 x, on the picture through (100, 100) square to (0.6, 0.8). Within 1 px of it as many dots as in a strip
+  // 2 px wide elsewhere (3 to 5 px from it), within 20 % (kept 0.75 px back each side, 40 for 73).
+  const square = normal => { const z = (x, y) => -(normal[0] * x + normal[1] * y) / normal[2]; return { kind: 'face', role: 'polyhedron', points: [[-6, -6], [6, -6], [6, 6], [-6, 6]].map(([x, y]) => [x, y, z(x, y)]), colour: '#888', opacity: 0.5 }; };
+  const cut = drawingImage({ width: 200, height: 200, view, pieces: [square([-0.45, 0.6, 0.66]), square(n)], fill: 'stipple' }).svg;
+  const pieces = [...cut.matchAll(/<path d="([^"]+)" stroke="#111111" stroke-width="1" stroke-linecap="round" fill="none"\/>/g)].map(found => dotsOf(found[1]));
+  assert.equal(pieces.length, 2);
+  const off = ([x, y]) => Math.abs((x - 100) * 0.6 + (y - 100) * 0.8), all = pieces.flat();
+  const [onCut, elsewhere] = [all.filter(p => off(p) < 1).length, all.filter(p => off(p) >= 3 && off(p) < 5).length / 2];
+  assert.ok(onCut > 0.8 * elsewhere, `${onCut} dots along the cut, ${elsewhere} elsewhere`);
 });

@@ -3926,7 +3926,7 @@ export async function createViewer(container, data, options = {}) {
   // over the view rather than in it (marks, glyphs, sprites), the floor, the octants' shading. (The outlines are not
   // read as meshes: each outlined mesh is marked, userData.outlined, and the image draws its own.)
   // Orthographic always: from a perspective view, the same direction, as large as the view's middle is. The look, the
-  // Save card's: shading (Gradient or Flat), highlight (a glint on each atom, with Flat); and the view's Outlines, as
+  // Save card's: shading (Gradient or Flat), highlight (a glint on each atom); and the view's Outlines, as
   // wide on the picture as on the screen, round what has them there (the atoms, the bonds, the moments' arrows).
   function vector(background = settings.background, { shading = 'gradient', highlight = false } = {}) {
     settle();

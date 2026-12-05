@@ -111,7 +111,8 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 
 // The Save card: PNG (the screen's picture, at a multiple of its size) or SVG (a vector image: shapes, sharp at any
 // size; A24), on the view's background or none. An SVG's look (the user's, 5 December): its shading, Gradient or Flat
-// (each atom, bond and arrow one colour), and with Flat a glint on each atom (Highlight).
+// (each atom, bond and arrow one colour), and a glint on each atom (Highlight; with either, the user's: "the gradient
+// shading could have the highlight box too. Why not?").
 const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']];
 const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false };
@@ -126,7 +127,7 @@ export function savePopover(button, onSave, { signal } = {}) {
     label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
     rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background'],
       ['Shading', SHADINGS, 'shading', svg]],
-    checks: ['Show', [['highlight', 'Highlight']], picked => svg(picked) && picked.shading === 'flat'],
+    checks: ['Show', [['highlight', 'Highlight']], svg],
     actions: [['Save', () => onSave({ ...choices })]],
   });
   button.addEventListener('click', card.toggle);

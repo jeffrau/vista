@@ -1396,12 +1396,13 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
   assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'SVG').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None', 'Shading: Gradient* Flat']);
-  // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; with Flat, Highlight (a white dot on each atom).
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
+  // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
+  // either.
   const highlight = `${card}.querySelector('.save-checks')`;
-  assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), true);
-  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
   assert.deepEqual(await browser.evaluate(`[${highlight}.closest('.side-row').hidden, ${highlight}.textContent, ${highlight}.querySelector('input').checked]`), [false, 'Highlight', false]);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
+  assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
   await browser.evaluate(`${highlight}.querySelector('input').click()`);
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
     URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);

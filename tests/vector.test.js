@@ -271,12 +271,17 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.match(flat, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/>/);
   assert.match(flat, /<path d="[^"]*" fill="#808080"\/>/);
   assert.match(flat, /<path d="[^"]*" fill="#4a4650"\/>/);
-  // Highlight, with Flat: a white dot 0.45 of the way to the rim towards the light (the upper left, (−0.6, −0.8) on
-  // the picture), 0.16 of the radius across, over its atom. With Gradient, none (the shading has its own).
+  // Highlight: a white dot 0.45 of the way to the rim towards the light (the upper left, (−0.6, −0.8) on the
+  // picture), 0.16 of the radius across, over its atom. With Gradient too (the user's: "the gradient shading could
+  // have the highlight box too. Why not?"), where the shading is brightest (0.28 and 0.36 of the radius left and up).
   const lit = vectorImage({ width: 200, height: 200, view, pieces, shading: 'flat', highlight: true }).svg;
   assert.match(lit, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/><circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff"\/>/);
   assert.equal((lit.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
-  assert.equal((vectorImage({ width: 200, height: 200, view, pieces, highlight: true }).svg.match(/<circle [^>]*fill="#fff"/g) ?? []).length, 0);
+  const shaded = vectorImage({ width: 200, height: 200, view, pieces, highlight: true }).svg;
+  assert.match(shaded, /<circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/><circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff"\/>/);
+  assert.match(shaded, /<radialGradient id="b1" cx="0\.36" cy="0\.32" r="0\.7">/);  // (its box from −r to r: −0.28 r, −0.36 r)
+  assert.equal((shaded.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
+  assert.equal((vectorImage({ width: 200, height: 200, view, pieces }).svg.match(/<circle [^>]*fill="#fff"/g) ?? []).length, 0);
   // An atom in two: the dot once, with the half whose surface it is on, whole within it; a plane through it: cut by
   // that half's outline.
   const sheet = face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]);
@@ -310,6 +315,27 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   // (an arrow's head outlined, the user's: "Be nice if the moments had outlines": all the way round, under its
   // shading, which its outline's clip would cut)
   assert.match(vectorImage({ width: 200, height: 200, view, pieces: [{ ...head, outlined: true }], outline: 1.5 }).svg, /<path class="o" d="([^"]*)"\/><g clip-path="url\(#c1\)"><path d="\1" fill="#4a4650"\/>/);
+  // A flat end towards the eye, outlined all the way round (the user's: "the circle, that's the bottom of the head,
+  // that should have an outline"; "Same thing with the circle for the tail"): its rim where the side leaves it, a
+  // band 1.5 px wide just outside it (as the side's outline is, and lined up with it: "line up with the other
+  // outline"), the arc towards the side. A head pointing away, leaning 30° (its base 5 px by 2.5, its tip 8.66 px to
+  // the left): from where its two lines leave the base, x = 100 − 2.5² / 8.66, out 0.75 px square to those lines,
+  // round its left.
+  const lean = Math.PI / 6, rim = svg => [...svg.matchAll(/<path class="r" d="M([-\d.]+) ([-\d.]+)A([\d.]+) ([\d.]+) [-\d.]+ ([01]) [01] ([-\d.]+) ([-\d.]+)"\/>/g)].map(found => found.slice(1).map(Number));
+  const away = vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ ...head, a: [0, 0, 0], b: [-Math.cos(lean), 0, -Math.sin(lean)], radius: 0.5, outlined: true }] }).svg;
+  const [[x1, y1, rx, ry, large, x2, y2]] = rim(away);
+  assert.deepEqual([rx, ry, large], [5.75, 3.25, 0]);
+  const side = [100 - 6.25 / 8.66, 100 - 5 * Math.sqrt(1 - (6.25 / 8.66 / 2.5) ** 2)], along = [side[0] - (100 - 8.66), side[1] - 100], length = Math.hypot(...along);
+  const leaves = [side[0] + 0.75 * along[1] / length, side[1] - 0.75 * along[0] / length];  // (out from the line, up)
+  assert.ok(near(x1, leaves[0], 0.03) && near(Math.min(y1, y2), leaves[1], 0.03) && near(x2, x1, 0.01) && near(y1 + y2, 200, 0.02), `${x1} ${y1} ${x2} ${y2}; ${leaves}`);
+  // (a stick's open end towards the eye, 4 px by 2, 26 px to the right: round its left, from 0.75 px above its top to
+  // as far below its bottom)
+  const tail = vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ ...stick, b: [3 * Math.cos(lean), 0, 3 * Math.sin(lean)], outlined: true }] }).svg;
+  const [[t1, s1, , , , t2, s2]] = rim(tail);
+  assert.ok(near(t1, 100 + 30 * Math.cos(lean), 0.02) && near(t2, t1, 0.02) && near(Math.abs(s1 - s2), 5.5, 0.02), `${t1} ${s1} ${t2} ${s2}`);
+  // (facing away, or not outlined: none)
+  assert.equal(rim(vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ ...head, a: [0, 0, 0], b: [Math.cos(lean), 0, Math.sin(lean)], radius: 0.5, outlined: true }] }).svg).length, 0);
+  assert.equal(rim(vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ ...head, a: [0, 0, 0], b: [-Math.cos(lean), 0, -Math.sin(lean)], radius: 0.5 }] }).svg).length, 0);
   // Faded: the atom and its outline as one.
   assert.match(vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1, { opacity: 0.4, outlined: true })], outline: 1.5 }).svg,
     /<g opacity="\.4"><circle [^>]*class="r"\/><circle [^>]*\/><\/g>/);

@@ -307,7 +307,12 @@ const FLAT = { light: [[-45, 2, 0.2]], mid: [[-45, 1, 0.26]], dark: [[-45, 1, 0.
 export const flatInk = style => (black(style) ? 1 : 1 - (FLAT[style] ?? []).reduce((left, [, apart, wide]) => left * (1 - wide / apart), 1));
 
 // Lines on a grid too fine to print (wide under `least`, px): every m-th kept, m times as wide, the ink the same; m.
-const printable = (wide, least) => (wide > 0 && wide < least ? Math.ceil(least / wide - 1e-9) : 1);
+// Three at the most (the user's, 5 December: "I think you can still spread out the lines. I was just worried about the
+// lines being too spread out. There should be a cap"): lighter still, every third, the least line (heavier than its
+// tone, not further apart). And the width of every m-th line, the least at the least.
+const PRINT_SPREAD = 3;
+const printable = (wide, least) => (wide > 0 && wide < least ? Math.min(PRINT_SPREAD, Math.ceil(least / wide - 1e-9)) : 1);
+const printWidth = (wide, m, least) => Math.max(m * wide, least);
 
 // The Save card's Size (the user's, 5 December, of a weight for print: "Do #1"): a Drawing as wide as a journal's
 // figure, APS's (Physical Review's) two widths, a page's (7 in, 17.8 cm) and a column's (3⅜ in, 8.6 cm), or the
@@ -333,7 +338,7 @@ export function marks(style, R, id, seed, { flat = false, dots = false, k = 1, l
   if (flat) {
     if (black(style) || !FLAT[style]) return [];
     if (dots && tone) return dotted(() => flatInk(style), flatInk(style));
-    const ruled = FLAT[style].map(([angle, apart, wide]) => { const m = printable(wide * gap, least); return `<path d="${ruling(R, angle, m * apart * gap, k)}" stroke="${INK}" stroke-width="${fixed(m * wide * gap)}" fill="none"/>`; });
+    const ruled = FLAT[style].map(([angle, apart, wide]) => { const m = printable(wide * gap, least); return `<path d="${ruling(R, angle, m * apart * gap, k)}" stroke="${INK}" stroke-width="${fixed(printWidth(wide * gap, m, least))}" fill="none"/>`; });
     return [ruled.length > 1 ? `<g id="${id}">${ruled.join('')}</g>` : ruled[0].replace('<path ', `<path id="${id}" `)];
   }
   if (tone && dots) {
@@ -418,11 +423,6 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // (the white margins' unit: the screen's, not k times it, for print (the user's, 5 December: "The white outlines seem
   // a little aggressive in column mode"); a margin (0.7 of it) none under the least line, 0.25 pt)
   const paper = Math.max(f / k, least / 0.7);
-  // (the polyhedra's ruling: one grid, FACE_GAP f px apart; printed, every M-th line of it on every face alike, M as few
-  // as keep a face of ink 0.15 (half the darkest) at the least line, each face's width its tone, a lighter one's the
-  // least (the user's, 5 December, of Sr2RuO4 a page wide: "Flat hatching at this spacing is not really hatching":
-  // each face had kept as few as its own tone needed, the lightest every fourth or more, stripes beside the next))
-  const faceStep = FACE_GAP * f * Math.max(1, Math.ceil(least / (0.15 * FACE_GAP * f) - 1e-9));
   // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
   const symbols = new Map();
   for (const species of ranked) {
@@ -653,12 +653,14 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
           body.push(`${paper}${dots ? `<path d="${dots}" stroke="${INK}" stroke-width="${fixed(2 * DOT_ * k)}" stroke-linecap="round" fill="none"/>` : ''}`);
           continue;
         }
-        // (every face faceStep apart, as wide as its tone there, the least at the least)
-        const lines = wide >= 0.12 * k ? ruled(points, 0, faceStep) : '';
-        body.push(`${paper}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(Math.max(ink * faceStep, least))}"/>` : ''}`);
+        // (too fine to print, every m-th line of the grid, m times as wide; every third at the most (the user's, 5
+        // December, of Sr2RuO4 a page wide: "Flat hatching at this spacing is not really hatching": a light face had kept
+        // every fourth or more, stripes beside the next face's hatching), the least line)
+        const m = printable(wide, least), lines = wide >= 0.12 * k ? ruled(points, 0, m * FACE_GAP * f) : '';
+        body.push(`${paper}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(printWidth(wide, m, least))}"/>` : ''}`);
       } else {
         const m = printable(0.35 * f, least), lines = ruled(points, 60, m * 2.4 * f);
-        if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(m * 0.35 * f)}"/>`);
+        if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(printWidth(0.35 * f, m, least))}"/>`);
       }
     } else if (piece.kind === 'line') {
       const [p, q] = [view.at(piece.a), view.at(piece.b)];

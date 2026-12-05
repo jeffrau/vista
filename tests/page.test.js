@@ -1529,12 +1529,14 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.ok(/^[\d.]+cm$/.test(dotted.size[1]) && dotted.viewBox === `0 0 ${drawn.size.join(' ')}`, JSON.stringify(dotted));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   for (const label of ['Gradient', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
-  // Previewed (the user's, 5 December: "Do number 1"): Preview beside Save, a Drawing's alone; the file Save writes, over
-  // the view, as large as it; a click closes it.
+  // Previewed (the user's, 5 December: "Do number 1"; then "if I rotate when we're in preview mode, it re-renders"):
+  // Preview beside Save, a Drawing's alone; the file Save writes, over the view, as large as it; End Preview at the
+  // stage's upper right. Turned, the view's own picture, then the Drawing again, of the view turned; End Preview ends it.
   const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => b.getClientRects().length).map(b => b.textContent)`;  // (those on the screen)
   assert.deepEqual(await browser.evaluate(actions), ['Preview', 'Save']);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Preview').click()`);
-  await browser.waitFor(`document.querySelector('${view} .viewer-preview img')?.complete`, { timeout: 10000 });
+  const covered = `(cover => !!cover && !cover.hidden && cover.querySelector('img').complete)(document.querySelector('${view} .viewer-preview'))`;
+  await browser.waitFor(covered, { timeout: 10000 });
   const shown = JSON.parse(await browser.evaluate(`(cover => fetch(cover.querySelector('img').src).then(r => r.text()).then(svg => JSON.stringify({ svg,
     cover: [cover.clientWidth, cover.clientHeight], stage: [cover.parentNode.clientWidth, cover.parentNode.clientHeight], card: !!document.querySelector('.save-card') })))(document.querySelector('${view} .viewer-preview'))`));
   assert.ok(!shown.card && shown.cover.join() === shown.stage.join(), JSON.stringify({ ...shown, svg: undefined }));
@@ -1543,8 +1545,16 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   await pause(300);
   assert.equal(shown.svg, await browser.evaluate('window.blobs.at(-1).text()'));
   assert.match(shown.svg, /width="8\.6cm"/);
-  await browser.evaluate(`document.querySelector('${view} .viewer-preview').click()`);
-  assert.equal(await browser.evaluate(`document.querySelectorAll('${view} .viewer-preview').length`), 0);
+  const corner = JSON.parse(await browser.evaluate(`(end => JSON.stringify({ text: end?.textContent, end: end && [end.getBoundingClientRect().right, end.getBoundingClientRect().top],
+    stage: [end.parentNode.getBoundingClientRect().right, end.parentNode.getBoundingClientRect().top] }))(document.querySelector('${view} .viewer-preview-end'))`));
+  assert.ok(corner.text === 'End Preview' && Math.abs(corner.stage[0] - corner.end[0] - 8) <= 1 && Math.abs(corner.end[1] - corner.stage[1] - 8) <= 1, JSON.stringify(corner));  // (8 px in, past the stage's border)
+  await browser.evaluate(`document.querySelector('${view} [data-view=a]').click(), true`);
+  await browser.waitFor(`document.querySelector('${view} .viewer-preview').hidden`, { timeout: 5000 });
+  await browser.waitFor(covered, { timeout: 10000 });
+  const turned = await browser.evaluate(`fetch(document.querySelector('${view} .viewer-preview img').src).then(r => r.text())`);
+  assert.ok(turned !== shown.svg && /width="8\.6cm"/.test(turned));
+  await browser.evaluate(`document.querySelector('${view} .viewer-preview-end').click()`);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('${view} .viewer-preview, ${view} .viewer-preview-end').length`), 0);
   // (and PNG again, for the tests after: Save alone)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);

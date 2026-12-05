@@ -706,7 +706,9 @@ button, .button {
 .viewer-switches { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; margin-left: auto; }
 .viewer-switches[hidden] { display: none; }
 /* A box being drawn over the view (A30: Shift-drag, or Box): the atoms inside it chosen. */
-.viewer-preview { position: absolute; inset: 0; z-index: 6; background: var(--paper); cursor: zoom-out; }  /* (a Drawing previewed, over the view: the Save card's Preview) */
+.viewer-preview { position: absolute; inset: 0; z-index: 6; background: var(--paper); pointer-events: none; }  /* (a Drawing previewed, over the view, the pointer through it to the view: the Save card's Preview) */
+.viewer-preview[hidden] { display: none; }  /* (the view turning: the screen's picture until it is still) */
+.viewer-preview-end { position: absolute; top: 8px; right: 8px; z-index: 7; }  /* (End Preview, at the stage's upper right) */
 .viewer-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .viewer-box { position: absolute; z-index: 5; pointer-events: none; border: 1px dashed var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .viewer-box[hidden] { display: none; }

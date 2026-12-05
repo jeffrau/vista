@@ -1571,6 +1571,7 @@ export async function createViewer(container, data, options = {}) {
   }
 
   function build() {
+    builds++;  // (a Drawing previewed: drawn again)
     if (operation) stopOperation(true);
     retired.push(...owned);  // (let go once the new build is drawn: paint())
     owned.length = 0;
@@ -2387,6 +2388,7 @@ export async function createViewer(container, data, options = {}) {
     };
   }
   const CORNER = 8;  // px, from the stage's edges
+  const PREVIEWING = 26;  // px, End Preview's height and a little (a Drawing previewed: the common-origin view below it)
   // The key of a part of Γ_perm pictured in colours (find-gamma's colourKey, bc00cf2): a small sphere coloured as an
   // arrow pointing to each of its points would be (its components along the part's axes, G0's idealized x, y, z, in
   // the x̂, ŷ, ẑ pairs), in the top left corner; an arrow along each axis out of it, its name at the tip, set as the
@@ -2501,7 +2503,7 @@ export async function createViewer(container, data, options = {}) {
     };
     recolour();
     const size = (width, height) => Math.round(Math.max(72, Math.min(120, 0.15 * Math.min(width, height))));  // px, square
-    const drawing = cornerDrawing(view, 1.12, (width, height) => { const s = size(width, height); return [width - s - CORNER, CORNER, s]; });
+    const drawing = cornerDrawing(view, 1.12, (width, height) => { const s = size(width, height); return [width - s - CORNER, CORNER + (previewing ? PREVIEWING : 0), s]; });  // (below End Preview, a Drawing previewed)
     return {
       ...drawing, recolour, shown: () => settings.origin,
       paint(width, height, toward) { outline.lookAt(toward); drawing.paint(width, height, toward); },
@@ -2515,6 +2517,7 @@ export async function createViewer(container, data, options = {}) {
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
   const perspective = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
   let camera = ortho;
+  let previewing = null, builds = 0, filters = 0;  // (a Drawing previewed, below: drawn again as these change)
   let controls;
   let size = [1, 1];  // what is being drawn: the stage, or an image (CSS px)
   const shownSize = () => [stage.clientWidth, stage.clientHeight];
@@ -2677,6 +2680,7 @@ export async function createViewer(container, data, options = {}) {
     return Math.min(512, Math.ceil(1.5 * OCCLUSION * height / span) + 16);
   }
   function paint(tile = null) {
+    if (!tile) previewing?.painted();  // (a Drawing previewed: drawn again once the view is still)
     facePies();
     const distance = camera.position.distanceTo(controls.target);
     fog.near = distance - reach;  // the near side of the cell: no fog
@@ -2987,6 +2991,7 @@ export async function createViewer(container, data, options = {}) {
   }
 
   function filter({ instant = false, duration = FADE } = {}) {
+    filters++;  // (a Drawing previewed: drawn again)
     showLooks();
     // While an operation is shown (the Symmetry page), the structure is faded behind its moving copy, and
     // the polyhedra and coplanar disks are put away, the bonds kept (the user's); as it ends, the atoms come back first
@@ -4037,23 +4042,52 @@ export async function createViewer(container, data, options = {}) {
     if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
     else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
   }
-  // A Drawing previewed (the user's, 5 December: "Do number 1", a Preview button on the Save card): the file Save would
-  // write, over the view at its size (a Page's or a Column's marks as heavy as they print, against the screen's), drawn
-  // once the card has gone; a click or Escape closes it.
-  let previewed = null;
-  function preview({ shading, fill, size }) {
-    previewed?.();
-    requestAnimationFrame(() => setTimeout(() => {
-      if (disposed) return;
-      const url = URL.createObjectURL(new Blob([vector('#ffffff', { drawing: true, shading, fill, size }).svg], { type: 'image/svg+xml' }));
-      const cover = Object.assign(document.createElement('div'), { className: 'viewer-preview' });
-      cover.append(Object.assign(document.createElement('img'), { src: url, alt: `${panel.dataset.name || 'cell'} drawing` }));
-      const ends = new AbortController(), close = () => { cover.remove(); URL.revokeObjectURL(url); ends.abort(); previewed = null; };
-      cover.addEventListener('click', close);
-      window.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); close(); } }, { signal: AbortSignal.any([signal, ends.signal]) });
-      stage.append(cover);
-      previewed = close;
-    }));
+  // A Drawing previewed, a mode (the user's, 5 December: "Do number 1", a Preview button on the Save card; then "if I
+  // rotate when we're in preview mode, it re-renders. It rotates in the original renderer, but then when I finish
+  // rotating, it shows me the line drawing... some sort of indicator or button, maybe in the upper right-hand corner,
+  // that indicates that we're doing this preview and lets me end the preview mode"): the file Save would write, over
+  // the view at its size (a Page's or a Column's marks as heavy as they print, against the screen's), the pointer
+  // through it to the view. The view changed (its camera, size, settings, build, what is shown or hidden), the screen's
+  // picture until it has been still QUIET ms (a fade's or an operation's paints putting it off), then drawn again. End
+  // Preview, at the stage's upper right, or Escape, ends it; Preview again, drawn with the card's choices then.
+  const QUIET = 250;
+  function preview({ shading, fill, size: print }) {
+    previewing?.end();
+    const cover = Object.assign(document.createElement('div'), { className: 'viewer-preview', hidden: true });
+    const picture = Object.assign(document.createElement('img'), { alt: `${panel.dataset.name || 'cell'} drawing` });
+    const end = Object.assign(document.createElement('button'), { type: 'button', className: 'side-button viewer-preview-end', textContent: 'End Preview' });
+    cover.append(picture);
+    stage.append(cover, end);
+    const ends = new AbortController();
+    let url = null, timer = null, drawn = '', drawing = false;
+    const state = () => [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, ...size, builds, filters, hidden.size].join(' ') + JSON.stringify(settings);
+    const draw = () => {
+      timer = null;
+      if (disposed || previewing !== mode) return;
+      drawing = true;
+      let svg;
+      try { svg = vector('#ffffff', { drawing: true, shading, fill, size: print }).svg; } finally { drawing = false; }
+      const at = state();
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      picture.onload = () => { if (previewing === mode && state() === at) { drawn = at; cover.hidden = false; } };
+      picture.src = url;
+      drawn = at;
+    };
+    const mode = {
+      painted: () => {  // (and while it waits, any paint, a fade's or an operation's, puts it off)
+        if (drawing || (timer === null && state() === drawn)) return;
+        cover.hidden = true;
+        drawn = '';
+        clearTimeout(timer);
+        timer = setTimeout(draw, QUIET);
+      },
+      end: () => { clearTimeout(timer); cover.remove(); end.remove(); if (url) URL.revokeObjectURL(url); ends.abort(); if (previewing === mode) { previewing = null; render(); } },
+    };
+    end.addEventListener('click', mode.end);
+    window.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && previewing === mode) { event.preventDefault(); mode.end(); } }, { signal: AbortSignal.any([signal, ends.signal]) });
+    previewing = mode;
+    render();  // (drawn QUIET ms on, the card gone)
   }
   const saving = savePopover(panel.querySelector('[data-save]'), save, { signal, preview });  // (the one way: U3)
 

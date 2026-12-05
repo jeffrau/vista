@@ -295,13 +295,15 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.equal((across.match(/fill="#fff"/g) ?? []).length, 1);
   assert.match(across, /<circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff" clip-path="url\(#c1\)"\/>/);
   // Outlines (the view's, px; round what has them there): the style once; a whole atom's a line 1.5 px wide on the
-  // circle 0.75 px further out, under it; a stick's along its two sides and across its ends where it meets the atoms
+  // circle 0.75 px further out, under it, the circle filled too (the atom's edge over ink, not over the background:
+  // Firefox smooths each shape's edge alone, and two drawn edge to edge let it through, the user's "little slight
+  // gaps"); a stick's along its two sides and across its ends where it meets the atoms
   // (the user's: "the places where the bonds touch the atoms, should they have lines"), a line twice as wide under
   // it; nothing round what has none.
   const outlined = pieces.map(piece => (piece.kind === 'cone' ? piece : { ...piece, outlined: true }));
   const inked = vectorImage({ width: 200, height: 200, view, pieces: outlined, outline: 1.5 }).svg;
-  assert.match(inked, /<style>\.o,\.r\{fill:none;stroke:#1b1b1b;stroke-linejoin:round\}\.o\{stroke-width:3\}\.r\{stroke-width:1\.5\}<\/style>/);
-  assert.match(inked, /<circle cx="100" cy="100" r="10\.75" class="r"\/><circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/>/);
+  assert.match(inked, /<style>\.o,\.r,\.i\{fill:none;stroke:#1b1b1b;stroke-linejoin:round\}\.a\{fill:#1b1b1b;stroke:#1b1b1b\}\.o\{stroke-width:3\}\.r,\.a\{stroke-width:1\.5\}\.i\{stroke-width:2\.25\}<\/style>/);
+  assert.match(inked, /<circle cx="100" cy="100" r="10\.75" class="a"\/><circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/>/);
   const round = inked.match(/<path class="o" d="([^"]*)"\/><path d="([^"]*)" fill="url\(#s1\)"\/>/);
   assert.equal(round[1], round[2]);  // (all the way round: its sides, and its ends seen edge on, lines across it)
   // Cut by a face across it: each piece's line along its sides and across its end in its atom, not along the cut.
@@ -310,7 +312,7 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   const parts = [...halved.matchAll(/<path class="o" d="([^"]*)"\/>/g)].map(found => found[1]);
   assert.equal(parts.length, 2);
   for (const part of parts) assert.ok((part.match(/M/g) ?? []).length === 1 && !part.endsWith('z'), part);
-  assert.equal((inked.match(/class="[or]"/g) ?? []).length, 3);  // (the head has none)
+  assert.equal((inked.match(/class="[aor]"/g) ?? []).length, 3);  // (the head has none)
   assert.ok(!vectorImage({ width: 200, height: 200, view, pieces, outline: 1.5 }).svg.includes('class='));
   // (an arrow's head outlined, the user's: "Be nice if the moments had outlines": all the way round, under its
   // shading, which its outline's clip would cut)
@@ -338,7 +340,7 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.equal(rim(vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ ...head, a: [0, 0, 0], b: [-Math.cos(lean), 0, -Math.sin(lean)], radius: 0.5 }] }).svg).length, 0);
   // Faded: the atom and its outline as one.
   assert.match(vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1, { opacity: 0.4, outlined: true })], outline: 1.5 }).svg,
-    /<g opacity="\.4"><circle [^>]*class="r"\/><circle [^>]*\/><\/g>/);
+    /<g opacity="\.4"><circle [^>]*class="a"\/><circle [^>]*\/><\/g>/);
   // An atom in two: each half's outline round its own half of the rim alone, an arc 0.75 px out from it; the two meet
   // where the cut meets the rim, none along the cut.
   const cut = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1, { outlined: true }), sheet], outline: 1.5 }).svg;
@@ -347,6 +349,18 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.ok(near(arcs[0][0], arcs[1][2], 0.02) && near(arcs[0][1], arcs[1][3], 0.02) && near(arcs[0][2], arcs[1][0], 0.02) && near(arcs[0][3], arcs[1][1], 0.02), JSON.stringify(arcs));
   for (const [x, y] of arcs) assert.ok(near(Math.hypot(x - 100, y - 100), 10.75, 0.02));
   assert.ok(near(arcs[0][0], 100, 0.02) && near(Math.abs(arcs[0][1] - 100), 10.75, 0.02), 'the cut meets the rim at its top and its bottom');
+  // (under each, ink from 1.5 px within the rim to the band's middle, a line 2.25 px wide on the circle 9.625 px out,
+  // the atom's edge over it; round the same stretch, but where that would come within half a pixel of the cut)
+  const inner = svg => [...svg.matchAll(/<path class="i" d="M([-\d.]+) ([-\d.]+)A9\.63 9\.63 0 [01] [01] ([-\d.]+) ([-\d.]+)"\/><path class="r"/g)].map(found => found.slice(1).map(Number));
+  assert.equal(inner(cut).length, 2, cut);
+  for (const [x1, y1, x2, y2] of inner(cut)) assert.ok(near(x1, x2, 0.01) && near(Math.abs(x1 - 100), 0, 0.05) && near(y1 + y2, 200, 0.01) && near(Math.abs(y1 - 100), 9.62, 0.01), `${x1} ${y1} ${x2} ${y2}`);
+  // (cut square to the picture 0.9 Å right of the middle: the piece 1 px wide on the right has none, too narrow for
+  // it; the other's ends where a point 0.5 px within the rim is 8.5 px right, 63.5° round from the top, short of the
+  // corners, 64.2°)
+  const thin = inner(vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [ball([0, 0, 0], 1, { outlined: true }), face([[0.9, -3, -3], [0.9, 3, -3], [0.9, 3, 3], [0.9, -3, 3]])] }).svg);
+  const short = Math.asin(8.5 / 9.5), ends = [100 + 9.625 * Math.sin(short), 100 - 9.625 * Math.cos(short)];
+  assert.equal(thin.length, 1);
+  assert.ok(near(thin[0][0], ends[0], 0.02) && near(thin[0][1], ends[1], 0.02) && near(thin[0][2], ends[0], 0.02) && near(thin[0][3], 200 - ends[1], 0.02), `${thin[0]}; ${ends}`);
 });
 
 // In perspective (the user's, 5 December: "The SVG should follow the view. That's the whole point."): the eye 10 Å

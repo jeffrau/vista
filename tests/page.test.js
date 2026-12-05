@@ -1463,11 +1463,11 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   await outlines(0.04);
   await pause(400);
   const inked = JSON.parse(await browser.evaluate(`(() => { const root = new DOMParser().parseFromString(window.vista.viewer.vector('#ffffff').svg, 'image/svg+xml').documentElement;
-    return JSON.stringify({ atoms: root.querySelectorAll('#structure .r').length, bonds: root.querySelectorAll('#structure .o').length, style: root.querySelector('style')?.textContent,
+    return JSON.stringify({ atoms: root.querySelectorAll('#structure .a, #structure .r').length, bonds: root.querySelectorAll('#structure .o').length, style: root.querySelector('style')?.textContent,
       heads: [...root.querySelectorAll('#structure g[clip-path]')].filter(g => g.previousElementSibling?.classList.contains('o')).length }); })()`));
   assert.ok(inked.atoms >= made.atoms && inked.bonds > 20, JSON.stringify(inked));
   assert.equal(inked.heads, 9);  // (the arrows outlined too, on the screen and so here: the user's)
-  assert.match(inked.style, /\.r\{stroke-width:[\d.]+\}/);
+  assert.match(inked.style, /\.r,\.a\{stroke-width:[\d.]+\}\.i\{stroke-width:[\d.]+\}/);  // (and ink under each atom's edge)
   await outlines(0);
   await pause(300);
   // (and Gradient and PNG again, for the tests after)

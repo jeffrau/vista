@@ -179,6 +179,19 @@ test('an arrow\'s head foreshortened: its cone\'s outline, its base round as the
   assert.ok(round.length > 0 && round.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3, 0.02)), JSON.stringify(round));
 });
 
+test('a line\'s white margin to its ends; at a corner, short only as far as clears the lines that meet there', () => {
+  // Three lines 0.8 px wide from the middle (f 1, the margin 0.7 px either side, so 1.1 from the line's middle): along
+  // x, 50 px; up the picture; towards the eye (seen end on). The first's margin from 0.4 px out (half the one up the
+  // picture, square to it) to its far end, 150 (the user's, 5 December: "The white outline of the cell seems to stop":
+  // it had stopped 2 f short of each end, 102 to 148). At 60 degrees instead: 1.1 cot 60 + 0.4 / sin 60 = 1.1 px out.
+  const line = b => ({ kind: 'line', a: [0, 0, 0], b, colour: '#111111', width: 1 });
+  const margins = svg => [...svg.matchAll(/<path d="M([\d.]+) 100L([\d.]+) 100" stroke="#ffffff"/g)].map(found => found.slice(1).map(Number));
+  const square = margins(drawingImage({ width: 200, height: 200, view, pieces: [line([5, 0, 0]), line([0, 5, 0]), line([0, 0, 5])] }).svg);
+  assert.ok(square.length === 1 && near(square[0][0], 100.4, 0.01) && near(square[0][1], 150, 0.01), JSON.stringify(square));
+  const sixty = margins(drawingImage({ width: 200, height: 200, view, pieces: [line([5, 0, 0]), line([2.5, 5 * Math.sin(Math.PI / 3), 0])] }).svg);
+  assert.ok(sixty.length === 1 && near(sixty[0][0], 100 + 1.1 / Math.tan(Math.PI / 3) + 0.4 / Math.sin(Math.PI / 3), 0.01) && near(sixty[0][1], 150, 0.01), JSON.stringify(sixty));
+});
+
 test('a bond\'s white margin: none within the atoms it joins, up to their outlines, so that each outline is whole where the bond leaves it', () => {
   // From an atom at the middle (10 px round, the further: its outline 0.6 f = 0.375 px) to one 3 Å along and 3 nearer
   // (its outline 1.8 f = 1.125 px): the bond leaves the first at 7 px from its middle, within its picture; its margin

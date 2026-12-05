@@ -438,8 +438,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // (a line's white margin, under it: 0.7 of `paper` either side, as a head's is (the user's, 5 December: "how thick
   // that white thing is around the bond and how it goes over the atom, and it doesn't even go to the end"); along it, a
   // to b in space (p to q on the picture), but not within an atom it ends in or passes through: up to its outline, so
-  // that the outline is whole where a bond, an arrow or a cell's edge leaves it. Short of a free end by `short`, so as
-  // not to cut the lines that meet there; of q by `end`, where an arrow's head is)
+  // that the outline is whole where a bond, an arrow or a cell's edge leaves it. To its other ends (the user's, 5
+  // December: "The white outline of the cell seems to stop": it had stopped 2 f short of each), short only of a corner,
+  // as far as clears the lines that meet there (clear()); of q by `end`, where an arrow's head is)
   const margin = 0.7 * paper, short = 2 * f;
   const atoms = [...new Map(balls.map(ball => [ball.id, ball])).values()];
   // (whether a to b meets an atom in space: within its ellipsoid somewhere)
@@ -457,15 +458,17 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const [t0, t1] = [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)];
     return t1 > 0 && t0 < 1 ? [t0, t1] : null;
   };
-  const halo = (a, b, p, q, wide, end = short) => {
+  const halo = (a, b, p, q, wide, end = null) => {
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (L < 1) return '';
     let runs = [[0, 1]];
     const cut = ([t0, t1]) => { runs = runs.flatMap(([s, e]) => [[s, Math.min(e, t0)], [Math.max(s, t1), e]].filter(([from, to]) => to > from)); };
     const within_ = atoms.filter(ball => meets(ball, a, b)).map(ball => inAtom(ball, p, q)).filter(Boolean);
     within_.forEach(cut);
-    if (!within_.some(([t0]) => t0 <= 0)) cut([-1, short / L]);
-    if (!within_.some(([, t1]) => t1 >= 1) || end !== short) cut([1 - end / L, 2]);
+    const reach = wide / 2 + margin;
+    if (!within_.some(([t0]) => t0 <= 0)) cut([-1, clear(a, p, q, reach) / L]);
+    if (end !== null) cut([1 - end / L, 2]);
+    else if (!within_.some(([, t1]) => t1 >= 1)) cut([1 - clear(b, q, p, reach) / L, 2]);
     const at = t => `${fixed(p[0] + t * (q[0] - p[0]))} ${fixed(p[1] + t * (q[1] - p[1]))}`;
     const d = runs.filter(([s, e]) => (e - s) * L >= 1).map(([s, e]) => `M${at(s)}L${at(e)}`).join('');
     return d ? `<path d="${d}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>` : '';
@@ -508,6 +511,29 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // two ends): an open path round the rest, or closed where none are)
   const keyOf = point => point.map(v => v.toFixed(4)).join(' ');
   const shafts = new Map(given.filter(piece => piece.kind === 'rod' && piece.role === 'arrow').map(piece => [keyOf(piece.b), piece.radius]));
+  // (a line's width; each end where lines meet, a cell's corner: the lines that leave it, their far ends and widths)
+  const lineWide = piece => (piece.role === 'edge' ? f * (0.5 + 0.7 * nearness(add(piece.a, sub(piece.b, piece.a), 0.5)))
+    : piece.role === 'cell' ? (behind(piece) ? 0.7 : 0.9) * f : k * Math.max(0.5, 0.8 * (piece.width ?? 1)));
+  const joints = new Map();
+  for (const line of given.filter(piece => piece.kind === 'line')) for (const [end, away] of [[line.a, line.b], [line.b, line.a]]) {
+    if (!joints.has(keyOf(end))) joints.set(keyOf(end), []);
+    joints.get(keyOf(end)).push({ away, wide: lineWide(line) });
+  }
+  // (how far short of its end at p (a in space; q its other end, on the picture) a margin `reach` either side of a line
+  // stops, so as not to cross the lines that meet there, each w wide and θ from it: reach cot θ + w / (2 sin θ) within a
+  // right angle, w sin θ / 2 past it; 6 f at the most; none where none meet)
+  const clear = (a, p, q, reach) => {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]), e = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+    let most = 0;
+    for (const { away, wide: w } of joints.get(keyOf(a)) ?? []) {
+      const r = view.at(away), M = Math.hypot(r[0] - p[0], r[1] - p[1]);
+      if (M < 1e-6) continue;  // (one seen end on)
+      const cos = (e[0] * (r[0] - p[0]) + e[1] * (r[1] - p[1])) / M, sin = Math.abs(e[0] * (r[1] - p[1]) - e[1] * (r[0] - p[0])) / M;
+      if (sin < 1e-3) continue;  // (itself, or one along it)
+      most = Math.max(most, cos > 0 ? reach * cos / sin + w / (2 * sin) : w * sin / 2);
+    }
+    return Math.min(most, 6 * f);
+  };
   // (each head by where its shaft meets it: a shaft's margin stops short of its head's base, as far back along the
   // shaft as the base reaches on the picture and the margin past that, so that a shaft painted after its head (the
   // arrow turned away from the eye) leaves no white within the head (the user's, 5 December: "Weird white dots in
@@ -575,7 +601,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const [wa, wb] = span.map(point => Math.max(1.3 * f, 1.5 * piece.radius * view.scaleAt(point))), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
       const head = heads.get(keyOf(span[1]));
-      const end = head ? Math.max(short, baseReach(head, q, [(p[0] - q[0]) / L, (p[1] - q[1]) / L]) + margin) : short;
+      const end = head ? Math.max(short, baseReach(head, q, [(p[0] - q[0]) / L, (p[1] - q[1]) / L]) + margin) : null;
       body.push(`${halo(...span, p, q, Math.max(wa, wb), end)}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
       // (an arrow's head: the outline of a cone 0.75 as wide as its own, as its shaft is, its base round as the eye sees
@@ -633,9 +659,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const [p, q] = [view.at(piece.a), view.at(piece.b)];
       if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05) continue;
       const middle = add(piece.a, sub(piece.b, piece.a), 0.5);
-      let wide = piece.role === 'edge' ? f * (0.5 + 0.7 * nearness(middle)) : piece.role === 'cell' ? 0.9 * f : k * Math.max(0.5, 0.8 * (piece.width ?? 1));
+      const wide = lineWide(piece);
       let dash = piece.dash ? piece.dash.map(v => v * 0.8 * k) : null;
-      if (piece.role === 'cell' && behind(piece)) { wide = 0.7 * f; dash = [3.5 * f, 2.5 * f]; }
+      if (piece.role === 'cell' && behind(piece)) dash = [3.5 * f, 2.5 * f];
       // (dashes carried on from where the line began, as the SVG's are)
       const offset = dash ? ((piece.start ?? 0) * view.scaleAt(middle)) % (dash[0] + dash[1]) : 0;
       const line = `<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(wide)}"${dash ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset)}"` : ''}` : ''}/>`;

@@ -69,7 +69,9 @@ test('the scripts\' inline styles place things or carry a datum\'s colour, no lo
         const [property, value] = declaration.split(':').map(x => x.trim());
         const placing = /^grid-(row|column)$/.test(property);
         const datum = /^background(-color)?$/.test(property) && /\$\{/.test(value);  // (a species' or a class's colour)
-        if (!placing && !datum) odd.push(`${file}: ${declaration}`);
+        // (a vector image's own: in perspective an outline's width, which its class's rule would be over as an attribute)
+        const drawn = property === 'stroke-width' && file.endsWith('/src/viewer/vector.js');
+        if (!placing && !datum && !drawn) odd.push(`${file}: ${declaration}`);
       }
     }
   }

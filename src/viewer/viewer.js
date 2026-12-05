@@ -4071,9 +4071,9 @@ export async function createViewer(container, data, options = {}) {
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
       shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0, size });
   }
-  // (the Save card's: a Raster as a PNG or a TIFF, a Vector or a Drawing as a PDF or an SVG; its background As Shown,
-  // the view's, or none)
-  async function save({ format, scale, background, shading, highlight, fill, size, file }) {
+  // (the Save card's: a Raster as a PNG or a TIFF, a Vector or a Drawing as a PDF or an SVG; a Raster's background As
+  // Shown, the view's, or none; a Vector's the view's where Background is checked (backdrop), else none)
+  async function save({ format, scale, background, backdrop = false, shading, highlight, fill, size, file }) {
     const shown_ = background === 'shown' ? settings.background : background, name = panel.dataset.name || 'cell';
     if (format === 'raster') {
       const canvas = image(scale, shown_);
@@ -4081,7 +4081,7 @@ export async function createViewer(container, data, options = {}) {
       else canvas.toBlob(blob => download(blob, `${name}.png`), 'image/png');
       return;
     }
-    const { svg } = format === 'drawing' ? vector('#ffffff', { drawing: true, shading, fill, size }) : vector(shown_, { shading, highlight, size });
+    const { svg } = format === 'drawing' ? vector('#ffffff', { drawing: true, shading, fill, size }) : vector(backdrop ? settings.background : null, { shading, highlight, size });
     const stem = format === 'drawing' ? `${name}-drawing` : name;
     if (file === 'pdf') download(new Blob([await pdfOf(svg)], { type: 'application/pdf' }), `${stem}.pdf`);
     else download(new Blob([svg], { type: 'image/svg+xml' }), `${stem}.svg`);
@@ -4093,9 +4093,12 @@ export async function createViewer(container, data, options = {}) {
   // the view at its size (a Page's or a Column's marks as heavy as they print, against the screen's), the pointer
   // through it to the view. The view changed (its camera, size, settings, build, what is shown or hidden), the screen's
   // picture until it has been still QUIET ms (a fade's or an operation's paints putting it off), then drawn again. End
-  // Preview, at the stage's upper right, or Escape, ends it; Preview again, drawn with the card's choices then.
+  // Preview, at the stage's upper right, or Escape, ends it; Preview again, drawn with the card's choices then. Its
+  // Shading, Fill or Size changed on the card meanwhile, drawn again with them at once (the user's, 5 December: "if I
+  // switch from stipple to hatching, the preview should update"; choose(), told by the card).
   const QUIET = 250;
   function preview({ shading, fill, size: print }) {
+    let look = { shading, fill, print };
     previewing?.end();
     const cover = Object.assign(document.createElement('div'), { className: 'viewer-preview', hidden: true });
     const picture = Object.assign(document.createElement('img'), { alt: `${panel.dataset.name || 'cell'} drawing` });
@@ -4110,7 +4113,7 @@ export async function createViewer(container, data, options = {}) {
       if (disposed || previewing !== mode) return;
       drawing = true;
       let svg;
-      try { svg = vector('#ffffff', { drawing: true, shading, fill, size: print }).svg; } finally { drawing = false; }
+      try { svg = vector('#ffffff', { drawing: true, shading: look.shading, fill: look.fill, size: look.print }).svg; } finally { drawing = false; }
       const at = state();
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -4126,6 +4129,12 @@ export async function createViewer(container, data, options = {}) {
         clearTimeout(timer);
         timer = setTimeout(draw, QUIET);
       },
+      choose: ({ format, shading: s, fill: f, size: p }) => {  // (the card's choices changed: a Drawing's, drawn again; the picture before kept till then)
+        if (format !== 'drawing' || (s === look.shading && f === look.fill && p === look.print)) return;
+        look = { shading: s, fill: f, print: p };
+        clearTimeout(timer);
+        timer = setTimeout(draw, 0);  // (after the card's button shows itself chosen)
+      },
       end: () => { clearTimeout(timer); cover.remove(); end.remove(); if (url) URL.revokeObjectURL(url); ends.abort(); if (previewing === mode) { previewing = null; render(); } },
     };
     end.addEventListener('click', mode.end);
@@ -4133,7 +4142,7 @@ export async function createViewer(container, data, options = {}) {
     previewing = mode;
     render();  // (drawn QUIET ms on, the card gone)
   }
-  const saving = savePopover(panel.querySelector('[data-save]'), save, { signal, preview });  // (the one way: U3)
+  const saving = savePopover(panel.querySelector('[data-save]'), save, { signal, preview, changed: choices => previewing?.choose(choices) });  // (the one way: U3)
 
   // The sidebar's pages (U1), each one kind of thing: Structure, what it is (the selection, then the page's own
   // sections, options.sections: its facts and sites); Symmetry, where there is symmetry to show (the selection, the

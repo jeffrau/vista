@@ -1451,12 +1451,14 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(await browser.evaluate(rows), ['Format: Raster* Vector Drawing', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
   assert.deepEqual(await browser.evaluate(actions), ['Save as PNG', 'Save as TIFF']);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Vector').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Size: Screen Page Column*', 'Show: ']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Shading: Gradient* Flat', 'Size: Screen Page Column*', 'Show: ']);
   assert.deepEqual(await browser.evaluate(actions), ['Save as PDF', 'Save as SVG']);
   // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
-  // either.
-  const highlight = `${card}.querySelector('.save-checks')`;
-  assert.deepEqual(await browser.evaluate(`[${highlight}.closest('.side-row').hidden, ${highlight}.textContent, ${highlight}.querySelector('input').checked]`), [false, 'Highlight', false]);
+  // either; Background, unchecked: none behind it (the user's: "by default have it unchecked, and only add the
+  // background if it's checked").
+  const highlight = `${card}.querySelector('.save-checks')`, checks = `[...${highlight}.querySelectorAll('label')].map(label => [label.textContent, label.querySelector('input').checked])`;
+  assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
+  assert.deepEqual(await browser.evaluate(checks), [['Highlight', false], ['Background', false]]);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
   assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), false);
   await browser.evaluate(`${highlight}.querySelector('input').click()`);
@@ -1470,13 +1472,18 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   // (a column wide, as the Drawing's Size (the user's, 5 December: "It's mainly just for the annotations and
   // things"): 8.6 cm, the axes' letters k times as large, k a pixel of the screen's at 0.5 pt)
   const columned = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    return JSON.stringify({ width: root.getAttribute('width'), sizes: [...root.querySelectorAll('#text text')].map(t => Number(t.getAttribute('font-size'))), stage: document.querySelector('${view} .viewer-stage').clientWidth }); })`));
+    return JSON.stringify({ width: root.getAttribute('width'), sizes: [...root.querySelectorAll('#text text')].map(t => Number(t.getAttribute('font-size'))), stage: document.querySelector('${view} .viewer-stage').clientWidth,
+      back: root.querySelector('rect[width="100%"]')?.getAttribute('fill') ?? null }); })`));
+  assert.equal(columned.back, null);  // (Background unchecked: nothing behind it)
   const k = Math.max(1, 0.5 / (8.6 / 2.54 * 72 / columned.stage));
   assert.equal(columned.width, '8.6cm');
   assert.ok(k > 1.2 && columned.sizes.length === 3 && columned.sizes.every(size => Math.abs(size - 16 * k) < 0.01), `${columned.sizes} ${k}`);
-  // (and as a PDF at Screen: one page, the stage's size at 0.75 pt to the px, the axes' letters words in Times)
+  // (and as a PDF at Screen, Background checked: one page, the stage's size at 0.75 pt to the px, the axes' letters
+  // words in Times; the view's white behind it, the page's rectangle the first thing in its content)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Screen').click()`);
+  await browser.evaluate(`[...${highlight}.querySelectorAll('label')].find(label => label.textContent === 'Background').querySelector('input').click()`);
+  assert.deepEqual(await browser.evaluate(checks), [['Highlight', true], ['Background', true]]);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as PDF').click()`);
   await browser.waitFor('window.saved.length === 2');
   const paper = JSON.parse(await browser.evaluate(`window.blobs[1].arrayBuffer().then(b => { const text = new TextDecoder('latin1').decode(b), stage = document.querySelector('${view} .viewer-stage');
@@ -1484,6 +1491,10 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
       stage: [stage.clientWidth, stage.clientHeight], fonts: [...text.matchAll(/\\/BaseFont \\/([\\w-]+)/g)].map(m => m[1]) }); })`));
   assert.deepEqual([paper.name, paper.type, paper.head, paper.tail, paper.fonts], ['01_MnF2_collinear.pdf', 'application/pdf', '%PDF-1.4', '%%EOF', ['Times-Italic']]);
   assert.equal(paper.box, `0 0 ${paper.stage.map(v => Math.round(750 * v) / 1000).join(' ')}`);
+  const backed = await browser.evaluate(`window.blobs[1].arrayBuffer().then(b => { const bytes = new Uint8Array(b), text = Array.from(bytes, c => String.fromCharCode(c)).join('');
+    const stream = bytes.slice(text.indexOf('stream\\n') + 7, text.indexOf('\\nendstream'));
+    return new Response(new Blob([stream]).stream().pipeThrough(new DecompressionStream('deflate'))).text(); })`);
+  assert.match(backed, /^[\d. -]+ cm\n4 M\nq\n1 1 1 rg\n0 0 m\n/);
   // (the file saved as chosen: no gradient, a dot on each atom drawn)
   const flat = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     return JSON.stringify({ gradients: root.querySelectorAll('radialGradient, linearGradient').length, dots: root.querySelectorAll('#structure circle[fill="#fff"]').length }); })`));
@@ -1598,6 +1609,22 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   await browser.waitFor(covered, { timeout: 10000 });
   const turned = await browser.evaluate(`fetch(document.querySelector('${view} .viewer-preview img').src).then(r => r.text())`);
   assert.ok(turned !== shown.svg && /width="8\.6cm"/.test(turned));
+  // (its choices changed on the card meanwhile, drawn again with them (the user's, 5 December: "if I switch from
+  // stipple to hatching, the preview should update"): the other Fill, then Page, 17.8 cm; Highlight, not a Drawing's,
+  // nothing)
+  const redrawn = async label => {
+    const before = await browser.evaluate(`document.querySelector('${view} .viewer-preview img').src`);
+    await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
+    await browser.waitFor(`document.querySelector('${view} .viewer-preview img').src !== '${before}' && ${covered}`, { timeout: 10000 });
+    return browser.evaluate(`fetch(document.querySelector('${view} .viewer-preview img').src).then(r => r.text())`);
+  };
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  const other = await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => ['Hatching', 'Stipple'].includes(b.textContent) && !b.classList.contains('active')).textContent`);
+  const refilled = await redrawn(other);
+  assert.ok(refilled !== turned && /width="8\.6cm"/.test(refilled));
+  assert.match(await redrawn('Page'), /width="17\.8cm"/);
+  assert.ok(await browser.evaluate('!!document.querySelector(".save-card")'), 'the card left open');
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`document.querySelector('${view} .viewer-preview-end').click()`);
   assert.equal(await browser.evaluate(`document.querySelectorAll('${view} .viewer-preview, ${view} .viewer-preview-end').length`), 0);
   // (and Raster again, for the tests after: Save as PNG or TIFF)

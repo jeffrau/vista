@@ -26,7 +26,8 @@ const LENGTHS = [[10, '10 s'], [20, '20 s'], [40, '40 s']];  // (a turn's, in se
 // its actions; under the button, or over it (above). An option [value, name, open] is offered only where open(choices)
 // (or always, without one), a row only where shown(choices), an action [text, act, shown] too; a choice no longer
 // offered becomes the nearest offered before it in its row (2160p, a GIF chosen: 1080p).
-function choiceCard(button, { label, rows, actions, choices, checks = null, slider = null, above = false, end = false, signal }) {
+// (changed: told each time a choice is changed, with the choices)
+function choiceCard(button, { label, rows, actions, choices, checks = null, slider = null, above = false, end = false, changed = null, signal }) {
   let card = null, shows = [];
   const close = () => { card?.remove(); card = null; shows = []; button.setAttribute('aria-expanded', 'false'); };
   const place = () => {
@@ -41,7 +42,7 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
     const group = Object.assign(document.createElement('span'), { className: 'viewer-tools' });
     const buttons = options.map(([value, name]) => {
       const option = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
-      option.addEventListener('click', () => { choices[key] = value; refresh(); });
+      option.addEventListener('click', () => { choices[key] = value; refresh(); changed?.(choices); });
       return option;
     });
     group.append(...buttons);
@@ -66,7 +67,7 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
     const group = Object.assign(document.createElement('span'), { className: 'save-checks' });
     for (const [key, name] of options) {
       const input = Object.assign(document.createElement('input'), { type: 'checkbox', checked: choices[key] });
-      input.addEventListener('change', () => { choices[key] = input.checked; });
+      input.addEventListener('change', () => { choices[key] = input.checked; changed?.(choices); });
       const box = Object.assign(document.createElement('label'), { className: 'check side-option' });
       box.append(input, Object.assign(document.createElement('span'), { textContent: name }));
       group.append(box);
@@ -81,7 +82,7 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
     row.append(Object.assign(document.createElement('span'), { className: 'side-label', textContent: text }));
     const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step, value: choices[key] });
     const output = Object.assign(document.createElement('output'), { textContent: format(choices[key]) });
-    input.addEventListener('input', () => { choices[key] = Number(input.value); output.textContent = format(choices[key]); });
+    input.addEventListener('input', () => { choices[key] = Number(input.value); output.textContent = format(choices[key]); changed?.(choices); });
     const box = Object.assign(document.createElement('span'), { className: 'side-slider' });
     box.append(input, output);
     row.append(box);
@@ -110,8 +111,10 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
   return { close, toggle: () => (card ? close() : open()) };
 }
 
-// The Save card: Raster (the screen's picture, at a multiple of its size) or Vector (shapes, sharp at any size; A24),
-// on the view's background or none; or Drawing (drawn as the older literature's plates are, in ink on white:
+// The Save card: Raster (the screen's picture, at a multiple of its size), on the view's background or none; or
+// Vector (shapes, sharp at any size; A24), none behind it unless Background is checked (the user's, 5 December: "in
+// the show row, put a background checkbox, and by default have it unchecked, and only add the background if it's
+// checked. Otherwise, it's usual transparent"), then the view's; or Drawing (drawn as the older literature's plates are, in ink on white:
 // src/viewer/drawing.js; the user's, 5 December), which takes none of the other choices but its own. Each saved as
 // its kinds of file (the user's, 5 December: "It should probably be raster or vector. And then instead of save, it
 // should be save as PDF, save as SVG. And then for the raster, save as PNG, and maybe another option... And then
@@ -126,14 +129,15 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 // (src/viewer/vector.js, printWeight()); a Vector's too, the same choice (the user's, 5 December: "the sizing options
 // the same way we have for the drawing... It's mainly just for the annotations and things"). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
 // should be gradient stipple column"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
-// card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's). `formats`, those
+// card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's); drawn again as its
+// choices change on the card (`changed`, told each change). `formats`, those
 // offered (the Brillouin zone's, Raster alone: the row then not shown).
 const IMAGE_FORMATS = [['raster', 'Raster'], ['vector', 'Vector'], ['drawing', 'Drawing']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
 const SIZES = [['screen', 'Screen'], ['page', 'Page'], ['column', 'Column']];
-const IMAGE_DEFAULTS = { format: 'raster', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
+const IMAGE_DEFAULTS = { format: 'raster', scale: 2, background: 'shown', backdrop: false, shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
 const FILES = { raster: [['png', 'PNG'], ['tiff', 'TIFF']], vector: [['pdf', 'PDF'], ['svg', 'SVG']], drawing: [['pdf', 'PDF'], ['svg', 'SVG']] };
-export function savePopover(button, onSave, { signal, preview = null, formats = IMAGE_FORMATS.map(([value]) => value) } = {}) {
+export function savePopover(button, onSave, { signal, preview = null, changed = null, formats = IMAGE_FORMATS.map(([value]) => value) } = {}) {
   const offered = IMAGE_FORMATS.filter(([value]) => formats.includes(value));
   const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
   choices.format = { png: 'raster', svg: 'vector' }[choices.format] ?? choices.format;  // (kept before Raster and Vector)
@@ -143,12 +147,13 @@ export function savePopover(button, onSave, { signal, preview = null, formats = 
   if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = IMAGE_DEFAULTS.fill;
   if (!SIZES.some(([value]) => value === choices.size)) choices.size = IMAGE_DEFAULTS.size;
   choices.highlight = choices.highlight === true;
+  choices.backdrop = choices.backdrop === true;
   const is = format => picked => picked.format === format, raster = is('raster'), vector = is('vector'), drawn = is('drawing');
   const card = choiceCard(button, {
-    label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
-    rows: [...(offered.length > 1 ? [['Format', offered, 'format']] : []), ['Resolution', SCALES, 'scale', raster], ['Background', BACKGROUNDS, 'background', picked => !drawn(picked)],
+    label: 'Save the view as an image', choices, signal, end: true, changed: changed && (picked => changed({ ...picked })),  // (Save at the far right: the user's)
+    rows: [...(offered.length > 1 ? [['Format', offered, 'format']] : []), ['Resolution', SCALES, 'scale', raster], ['Background', BACKGROUNDS, 'background', raster],
       ['Shading', SHADINGS, 'shading', picked => !raster(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', picked => !raster(picked)]],
-    checks: ['Show', [['highlight', 'Highlight']], vector],
+    checks: ['Show', [['highlight', 'Highlight'], ['backdrop', 'Background']], vector],
     actions: [...(preview ? [['Preview', () => preview({ ...choices }), drawn]] : []),
       ...offered.flatMap(([format]) => FILES[format].map(([file, name]) => [`Save as ${name}`, () => onSave({ ...choices, file }), is(format)]))],
   });

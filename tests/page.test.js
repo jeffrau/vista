@@ -624,6 +624,11 @@ test('Lighting and Scene: Light, the Direction sphere dragged, Turns With, Brigh
   const ball = await browser.evaluate(`(() => { const r = ${lighting}.querySelector('canvas').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; })()`);
   await changes('Direction', () => browser.drag(ball[0], ball[1], ball[0] + ball[2] - 2, ball[1]));
   assert.equal(await preset(), '');
+  // Its arrow keys turn the light alone: the view as it was (they had turned it as well).
+  const placed = () => browser.evaluate(`JSON.stringify(window.vista.viewer.positions().map(p => [Math.round(p.x), Math.round(p.y)]))`);
+  const still = await placed();
+  await changes('the sphere\'s ←', () => browser.evaluate(`${lighting}.querySelector('canvas').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })), true`));
+  assert.equal(await placed(), still, 'the view turned with the light');
   // Turns With: Crystal, the light kept where it is (the picture as it was), then fixed to the crystal as the view
   // turns: along a, unlike Studio's light there.
   await pick('Studio');

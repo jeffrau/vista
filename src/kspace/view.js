@@ -674,7 +674,7 @@ function draw(panel, data, { tex, katex, signal }) {
   const along = { x: [x, z], y: [y, z], z: [z, y] };
   panel.querySelectorAll('[data-bz-view]').forEach(button => button.addEventListener('click', () => glide(facing(...along[button.dataset.bzView]))));
   window.addEventListener('keydown', event => {
-    if (!over || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (!over || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const turn = { ArrowLeft: [0, 1, 1], ArrowRight: [0, 1, -1], ArrowUp: [1, 0, 1], ArrowDown: [1, 0, -1] }[key];
     const factor = { '+': 1.2, '=': 1.2, '-': 1 / 1.2, _: 1 / 1.2 }[key];

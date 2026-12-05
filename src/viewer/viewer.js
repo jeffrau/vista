@@ -4069,7 +4069,7 @@ export async function createViewer(container, data, options = {}) {
     }
     if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)), shading, fill, size });
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
-      shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0, size });
+      shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0, size, light: lightInView() });  // (the view's light: the user's, 5 December)
   }
   // (the Save card's: a Raster as a PNG or a TIFF, a Vector or a Drawing as a PDF or an SVG; a Raster's background As
   // Shown, the view's, or none; a Vector's the view's where Background is checked (backdrop), else none)
@@ -5937,7 +5937,8 @@ export async function createViewer(container, data, options = {}) {
     glide(direction, up_, 350, controls.target.clone(), { up: up_, distance: toward.length(), zoom: camera.zoom });  // its zoom and centre kept
   }
   const step_ = THREE.MathUtils.degToRad(15);
-  // The arrow keys turn the view as the buttons do, and + (=) and − (_) zoom in and out by a fifth; never while typing.
+  // The arrow keys turn the view as the buttons do, and + (=) and − (_) zoom in and out by a fifth; never while typing,
+  // nor when a control has taken the key (the light's sphere, a menu, a divider: they had turned the view as well).
   function zoom(factor) {
     moved = true;
     if (camera.isOrthographicCamera) {
@@ -5952,7 +5953,7 @@ export async function createViewer(container, data, options = {}) {
   window.addEventListener('keydown', event => {
     const turn = { ArrowLeft: ['yaw', -1], ArrowRight: ['yaw', 1], ArrowUp: ['pitch', -1], ArrowDown: ['pitch', 1] }[event.key];
     const factor = { '+': 1.2, '=': 1.2, '-': 1 / 1.2, '_': 1 / 1.2 }[event.key];
-    if ((!turn && !factor) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if ((!turn && !factor) || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable], .side-range-head')) return;
     event.preventDefault();
     if (turn) rotate(turn[0], turn[1] * step_);

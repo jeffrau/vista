@@ -1,6 +1,6 @@
 // A vector image of the view: an SVG of shapes, sharp at any size, each one a thing a drawing program can select.
 // Not the screen's picture: no lighting from the scene, no shadows or reflections; atoms, sticks and arrows shaded
-// simply, lit from the upper left. Orthographic or in perspective, as the view is (the user's, 5 December: "The SVG
+// simply, lit from where the view's light is (a Drawing's from the upper left). Orthographic or in perspective, as the view is (the user's, 5 December: "The SVG
 // should follow the view. That's the whole point."): in perspective an atom's picture is the cone of the eye's rays
 // that graze it, a stick's sides and a head's are the lines along it that the eye's rays graze, each circle on a
 // piece is drawn as the ellipse its picture is, a plane's near side is the side the eye is on, and nearer is nearer
@@ -759,9 +759,10 @@ const toward = (hex, to, t) => hexOf(rgb(hex).map((v, i) => v + (to[i] - v) * t)
 const lighter = (hex, t) => toward(hex, [255, 255, 255], t), darker = (hex, t) => toward(hex, [0, 0, 0], t);
 const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // (two places, no zero before the point: .5)
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-export const LIGHT = [-0.6, -0.8];  // where the light comes from, on the picture (the upper left)
-// A flat surface's tone, by how far it faces the light, which is at the upper left (where the atoms' highlights are)
-// and before the picture: full on, lighter by a third (0.35); edge on to it, darker by as much (−0.3).
+export const LIGHT = [-0.6, -0.8];  // where a Drawing's light comes from, on the picture (the upper left)
+// A flat surface's tone, by how far it faces the light: full on, lighter by a third (0.35); edge on to it, darker by
+// as much (−0.3). A Drawing's light at the upper left (where the atoms' highlights are) and before the picture (SUN);
+// a vector image's the view's own (vectorImage()'s `light`).
 export const SUN = [-0.45, 0.6, 0.66];  // (to the right, up, towards the eye)
 export const toneOf = (normal, view) => -0.3 + 0.65 * Math.max(0, dot(normal, view.right) * SUN[0] + dot(normal, view.up) * SUN[1] + dot(normal, view.eye) * SUN[2]);
 
@@ -1037,15 +1038,33 @@ export function printWeight(width, size) {
 // and over everything, on the picture itself (px): a line { kind: 'line', flat: [from, to], colour, width, head (an
 // arrow's: { long, wide }), dash, offset (where its dashes start), opacity, mark (the selection's, not the axes')}, a
 // ring { kind: 'ring', flat: [centre], radius, width, colour, opacity } (a chosen atom's). texts: [{ x, y, text, size, colour, italic, bold, anchor, halo }], over everything; background: a colour or none.
-// The look (the Save card's, for an SVG): shading, 'gradient' (each atom, stick and head shaded round, lit from the
-// upper left) or 'flat' (each one colour; a stick's or a head's flat end still its one tone, or an arrow seen end on
-// would be lost in its shaft); highlight: a white glint on each atom, up to the light (with Gradient, where its shading
-// is brightest); outline: the view's Outlines (Display's), px, a dark line so wide outside each atom and stick that has
+// The look (the Save card's, for an SVG): shading, 'gradient' (each atom, stick and head shaded round, lit by
+// `light`) or 'flat' (each one colour; a stick's or a head's flat end still its one tone, or an arrow seen end on
+// would be lost in its shaft); highlight: a white glint on each atom, where the light would glint on it (Blinn's: the
+// way half between the light's and the eye's); light: where the light comes from, in the view's frame (to the right, up, towards the eye): the
+// view's own (the user's, 5 December: "we have a light direction. Can we use it for the SVG?"; SUN, the upper left,
+// had been every image's), each atom's bright spot, its glint, a stick's and a head's lit side, a face's and a flat
+// end's tone by it; outline: the view's Outlines (Display's), px, a dark line so wide outside each atom and stick that has
 // one there (outlined); in perspective so wide where the view's centre is, and each piece's as far off as it is.
 // size: the Save card's Size (printWeight()), 'screen', 'page' or 'column': its lines, words, axes and the selection's
 // marks k times as heavy, the file so many cm wide.
-export function vectorImage({ width, height, view, pieces, texts = [], background = null, title = '', limit, shading = 'gradient', highlight = false, outline: inked = 0, size = 'screen' }) {
+export function vectorImage({ width, height, view, pieces, texts = [], background = null, title = '', limit, shading = 'gradient', highlight = false, outline: inked = 0, size = 'screen', light = SUN }) {
   const { k, cm } = printWeight(width, size);
+  // (the light: its way in the view's frame (lamp) and in the scene's (sun); an atom's bright spot 0.6 of its radius
+  // towards the light's place on the picture ((−0.27, −0.36) of it for SUN, where it had been); its glint where the way half
+  // between the light's and the eye's meets it (shine, of its radius): Blinn's)
+  const lamp = unit(light), sun = add(add(scaledSum(view.right, lamp[0]), view.up, lamp[1]), view.eye, lamp[2]);
+  const spot = [0.6 * lamp[0], -0.6 * lamp[1]], halfway = [lamp[0], lamp[1], lamp[2] + 1], shine = len(halfway) > 1e-6 ? [halfway[0] / len(halfway), -halfway[1] / len(halfway)] : null;
+  const toneAt = normal => -0.3 + 0.65 * Math.max(0, dot(normal, sun));
+  // (a stick's or a head's lit side on the picture, a to b in space, from and to on the picture: n, the way across it
+  // towards the light's part square to its axis; lateral, how far round that part is from the eye to the side, 0 to 1)
+  const sideLit = (a, b, from, to) => {
+    const axis = unit(sub(b, a)), square = add(sun, axis, -dot(sun, axis));
+    let n = unit([to[1] - from[1], from[0] - to[0], 0]);
+    const across = add(scaledSum(view.right, n[0]), view.up, -n[1]), flat_ = add(across, axis, -dot(across, axis)), l = len(flat_), s = l > 1e-9 ? dot(square, flat_) / l : 0;
+    if (s < 0) n = n.map(x => -x);
+    return { n, lateral: len(square) > 1e-9 ? Math.min(1, Math.abs(s) / len(square)) : 0 };
+  };
   const flat = pieces.filter(piece => piece.flat);  // (lines given on the picture itself, px: over everything)
   // (printed, the scene's lines k times as wide, their dashes k times as long)
   const heavier = piece => (k > 1 && piece.kind === 'line' ? { ...piece, width: (piece.width ?? 1) * k, ...(piece.dash ? { dash: piece.dash.map(x => x * k) } : {}) } : piece);
@@ -1100,8 +1119,10 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   // to the atom's)
   const glintOf = (x, y, rx, ry, angle) => {
     const a = angle * Math.PI / 180, [c, s] = [Math.cos(a), Math.sin(a)], L = [[c * rx, -s * ry], [s * rx, c * ry]];
-    const lit = [L[0][0] * LIGHT[0] + L[1][0] * LIGHT[1], L[0][1] * LIGHT[0] + L[1][1] * LIGHT[1]], l = Math.hypot(...lit);
-    const at = [0.45 * (L[0][0] * lit[0] + L[0][1] * lit[1]) / l, 0.45 * (L[1][0] * lit[0] + L[1][1] * lit[1]) / l];
+    const far = shine ? Math.hypot(...shine) : 0;
+    if (far < 1e-6) return { at: [0, 0], cx: x, cy: y, r: 0.16 * Math.min(rx, ry) };  // (the light behind the eye: in the middle)
+    const lit = [L[0][0] * shine[0] + L[1][0] * shine[1], L[0][1] * shine[0] + L[1][1] * shine[1]], l = Math.hypot(...lit);
+    const at = [far * (L[0][0] * lit[0] + L[0][1] * lit[1]) / l, far * (L[1][0] * lit[0] + L[1][1] * lit[1]) / l];
     return { at, cx: x + at[0], cy: y + at[1], r: 0.16 * Math.min(rx, ry) };
   };
   const glintShape = (glint, more = '') => `<circle cx="${fixed(glint.cx)}" cy="${fixed(glint.cy)}" r="${fixed(glint.r)}" fill="#fff"${more}/>`;
@@ -1112,27 +1133,30 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const shadeOf = colour => {
     if (!shades.has(colour)) {
       shades.set(colour, `b${shades.size + 1}`);
-      defs.push(`<radialGradient id="${shades.get(colour)}" cx="0.36" cy="0.32" r="0.7"><stop offset="0" stop-color="${lighter(colour, 0.6)}"/><stop offset="0.45" stop-color="${colour}"/><stop offset="1" stop-color="${darker(colour, 0.33)}"/></radialGradient>`);
+      defs.push(`<radialGradient id="${shades.get(colour)}" cx="${fixed(0.5 + spot[0] / 2)}" cy="${fixed(0.5 + spot[1] / 2)}" r="0.7"><stop offset="0" stop-color="${lighter(colour, 0.6)}"/><stop offset="0.45" stop-color="${colour}"/><stop offset="1" stop-color="${darker(colour, 0.33)}"/></radialGradient>`);
     }
     return shades.get(colour);
   };
-  // (a stick's: across it, the light's side brighter; one gradient a stick, shared by its pieces)
+  // (a stick's: across it, the light's side brighter (sideLit()); one gradient a stick, shared by its pieces. Its
+  // brightest 0.3 of the way across from that side, its edge there lighter by 0.12, where the light is as far round
+  // to the side as SUN's is for a level stick (lateral 0.67); lit from the eye (0), its brightest in its middle and
+  // that edge as dark as the other; from the side (1), 0.2 across)
   const bands = new Map();
-  const bandOf = (piece, [x1, y1], [x2, y2], w) => {
+  const toned = (c, t) => (t >= 0 ? lighter(c, t) : darker(c, -t));
+  const bandOf = (piece, from, to, w) => {
     const key = piece.group ?? piece.id;
     if (!bands.has(key)) {
-      let n = unit([y2 - y1, x1 - x2, 0]);
-      if (n[0] * LIGHT[0] + n[1] * LIGHT[1] < 0) n = n.map(x => -x);  // (towards the light)
-      const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2], c = piece.colour;
+      const [[x1, y1], [x2, y2]] = [from, to], { n, lateral } = sideLit(piece.a, piece.b, from, to);
+      const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2], c = piece.colour, peak = 0.5 - 0.3 * lateral, edge = -0.38 + 0.5 * Math.min(1, lateral / 0.67);
       bands.set(key, `s${bands.size + 1}`);
       defs.push(`<linearGradient id="${bands.get(key)}" gradientUnits="userSpaceOnUse" x1="${fixed(mx + n[0] * w / 2)}" y1="${fixed(my + n[1] * w / 2)}" x2="${fixed(mx - n[0] * w / 2)}" y2="${fixed(my - n[1] * w / 2)}">`
-        + `<stop offset="0" stop-color="${lighter(c, 0.12)}"/><stop offset="0.3" stop-color="${lighter(c, 0.55)}"/><stop offset="0.62" stop-color="${c}"/><stop offset="1" stop-color="${darker(c, 0.38)}"/></linearGradient>`);
+        + `<stop offset="0" stop-color="${toned(c, edge)}"/><stop offset="${fixed(peak)}" stop-color="${lighter(c, 0.55)}"/><stop offset="${fixed(peak + 0.32 * (1 - peak) / 0.7)}" stop-color="${c}"/><stop offset="1" stop-color="${darker(c, 0.38)}"/></linearGradient>`);
     }
     return bands.get(key);
   };
   // (a flat end's tone, a stick's or a cone's base, or a polyhedron's face: toneOf()'s)
   const faced = (colour, normal) => {
-    const tone = toneOf(normal, view);
+    const tone = toneAt(normal);
     return tone >= 0 ? lighter(colour, tone) : darker(colour, -tone);
   };
   // (a dashed line's length: how far into the dashes it starts, the whole line's carried on)
@@ -1203,7 +1227,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
         placedShades.set(piece.id, `g${placedShades.size + 1}`);
         linked = true;
         defs.push(`<radialGradient id="${placedShades.get(piece.id)}" xlink:href="#${shadeOf(piece.colour)}" gradientUnits="userSpaceOnUse"`
-          + (circular ? ` cx="${fixed(X - 0.28 * RX)}" cy="${fixed(Y - 0.36 * RX)}" r="${fixed(1.4 * RX)}"/>`
+          + (circular ? ` cx="${fixed(X + spot[0] * RX)}" cy="${fixed(Y + spot[1] * RX)}" r="${fixed(1.4 * RX)}"/>`
             : ` gradientTransform="rotate(${fixed(angle)} ${fixed(X)} ${fixed(Y)}) translate(${fixed(X - RX)} ${fixed(Y - RY)}) scale(${fixed(2 * RX)} ${fixed(2 * RY)})"/>`));
       }
       body.push(together(piece, under, `<path d="${d}" fill="url(#${placedShades.get(piece.id)})"/>`, over));
@@ -1253,8 +1277,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       // (shaded as a cone is, round from its light side to its dark: the fan, placed from the tip between its two
       // sides and far enough out to cover it; the outline cuts it. The tip seen within the base: the sides taken
       // either side of its axis, as wide as the base)
-      let n = unit([tip[1] - base[1], base[0] - tip[0], 0]);
-      if (n[0] * LIGHT[0] + n[1] * LIGHT[1] < 0) n = n.map(x => -x);
+      const { n } = sideLit(piece.a, piece.b, base, tip);  // (its lit side: the light's part square to its axis)
       const back = [base[0] - (tip[0] - base[0]) * 0.5, base[1] - (tip[1] - base[1]) * 0.5];  // (past the base: its ellipse's far side)
       const ends = outline.sides.length === 2 ? outline.sides : [1, -1].map(way => [back[0] + way * n[0] * w * 1.9, back[1] + way * n[1] * w * 1.9]);
       const lit = ends.map(end => (end[0] - base[0]) * n[0] + (end[1] - base[1]) * n[1]);

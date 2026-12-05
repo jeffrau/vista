@@ -114,14 +114,15 @@ test('an outline as arcs: a cut atom\'s rim and its cut; a stick\'s ends and its
 
 // An atom in pieces (the user's: "build it. If it doesn't change the output, then keep it, but make sure to test it"):
 // each piece a path of its own, filled from the atom's shading set down where the atom is. The whole atom's is in its
-// shape's own box (cx 0.36, cy 0.32, r 0.7 of it); the piece's is that, in the picture's own measure.
+// shape's own box (cx .36, cy .32, r 0.7 of it, for the light SUN); the piece's is that, in the picture's own measure.
 test('an atom in pieces: each a path filled from the atom\'s own gradient, placed as the whole atom\'s is; an ellipsoid\'s by a transform', () => {
   const sheet = face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]);
   // A sphere of 20 px at (100, 100), cut in two: one gradient for the atom, its colours its colour's (by reference),
-  // its middle 0.28 r left of the atom's and 0.36 r above, its reach 1.4 r; both halves filled from it; no circle.
+  // its middle 0.6 r towards the light's place on the picture (SUN's: 0.27 r left of the atom's and 0.36 r above), its
+  // reach 1.4 r; both halves filled from it; no circle.
   const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2), sheet] });
-  assert.match(svg, /<radialGradient id="b1" cx="0\.36" cy="0\.32" r="0\.7"><stop /);
-  assert.match(svg, /<radialGradient id="g1" xlink:href="#b1" gradientUnits="userSpaceOnUse" cx="94\.4" cy="92\.8" r="28"\/>/);
+  assert.match(svg, /<radialGradient id="b1" cx="\.36" cy="\.32" r="0\.7"><stop /);
+  assert.match(svg, /<radialGradient id="g1" xlink:href="#b1" gradientUnits="userSpaceOnUse" cx="94\.59" cy="92\.79" r="28"\/>/);
   assert.equal((svg.match(/fill="url\(#g1\)"/g) ?? []).length, 2);
   assert.equal((svg.match(/<radialGradient /g) ?? []).length, 2);
   assert.ok(!svg.includes('<circle') && !svg.includes('clip-path') && svg.includes('xmlns:xlink='));
@@ -292,15 +293,15 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.match(flat, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/>/);
   assert.match(flat, /<path d="[^"]*" fill="#808080"\/>/);
   assert.match(flat, /<path d="[^"]*" fill="#4a4650"\/>/);
-  // Highlight: a white dot 0.45 of the way to the rim towards the light (the upper left, (−0.6, −0.8) on the
-  // picture), 0.16 of the radius across, over its atom. With Gradient too (the user's: "the gradient shading could
-  // have the highlight box too. Why not?"), where the shading is brightest (0.28 and 0.36 of the radius left and up).
+  // Highlight: a white dot where the way half between the light's and the eye's meets the atom (Blinn's), for SUN 0.41
+  // of the way to the rim towards the upper left ((−0.247, −0.330) of the radius), 0.16 of the radius across, over its
+  // atom. With Gradient too (the user's: "the gradient shading could have the highlight box too. Why not?").
   const lit = vectorImage({ width: 200, height: 200, view, pieces, shading: 'flat', highlight: true }).svg;
-  assert.match(lit, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/><circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff"\/>/);
+  assert.match(lit, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/><circle cx="97\.53" cy="96\.7" r="1\.6" fill="#fff"\/>/);
   assert.equal((lit.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
   const shaded = vectorImage({ width: 200, height: 200, view, pieces, highlight: true }).svg;
-  assert.match(shaded, /<circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/><circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff"\/>/);
-  assert.match(shaded, /<radialGradient id="b1" cx="0\.36" cy="0\.32" r="0\.7">/);  // (its box from −r to r: −0.28 r, −0.36 r)
+  assert.match(shaded, /<circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/><circle cx="97\.53" cy="96\.7" r="1\.6" fill="#fff"\/>/);
+  assert.match(shaded, /<radialGradient id="b1" cx="\.36" cy="\.32" r="0\.7">/);  // (its box from −r to r: −0.27 r, −0.36 r)
   assert.equal((shaded.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
   assert.equal((vectorImage({ width: 200, height: 200, view, pieces }).svg.match(/<circle [^>]*fill="#fff"/g) ?? []).length, 0);
   // An atom in two: the dot once, with the half whose surface it is on, whole within it; a plane through it: cut by
@@ -314,7 +315,7 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   const through = face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [0, 1, 2].map(i => 3 * s * u1[i] + 3 * t * u2[i])));
   const across = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), through], shading: 'flat', highlight: true }).svg;
   assert.equal((across.match(/fill="#fff"/g) ?? []).length, 1);
-  assert.match(across, /<circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff" clip-path="url\(#c1\)"\/>/);
+  assert.match(across, /<circle cx="97\.53" cy="96\.7" r="1\.6" fill="#fff" clip-path="url\(#c1\)"\/>/);
   // Outlines (the view's, px; round what has them there): the style once; a whole atom's a line 1.5 px wide on the
   // circle 0.75 px further out, under it, the circle filled too (the atom's edge over ink, not over the background:
   // Firefox smooths each shape's edge alone, and two drawn edge to edge let it through, the user's "little slight
@@ -382,6 +383,30 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   const short = Math.asin(8.5 / 9.5), ends = [100 + 9.625 * Math.sin(short), 100 - 9.625 * Math.cos(short)];
   assert.equal(thin.length, 1);
   assert.ok(near(thin[0][0], ends[0], 0.02) && near(thin[0][1], ends[1], 0.02) && near(thin[0][2], ends[0], 0.02) && near(thin[0][3], 200 - ends[1], 0.02), `${thin[0]}; ${ends}`);
+});
+
+// The view's light (the user's, 5 December: "we have a light direction. Can we use it for the SVG?"): from the
+// right and before the picture, (1, 0, 1). An atom's bright spot 0.6 of its way, 0.42 r to the right (cx .71 of its
+// box); its glint where the way half between the light's and the eye's meets it, 0.38 r to the right; a stick across
+// the picture lit from the eye (its brightest in its middle, both edges dark), one up it from the right (its brightest
+// 0.29 of the way across from its right, that edge lighter by 0.12); a face turned to the right lighter by 0.35 (it
+// faces the light), one turned to the left darker by 0.3 (edge on to it). For SUN, the upper left: those faces
+// darker by 0.2 and lighter by 0.21.
+test('the view\'s light: an atom\'s spot and glint, a stick\'s lit side and a face\'s tone all by it', () => {
+  const rods = [{ kind: 'rod', a: [0, 0, 0], b: [3, 0, 0], radius: 0.2, colour: '#808080' }, { kind: 'rod', a: [0, 0, 0], b: [0, -3, 0], radius: 0.2, colour: '#808080' }];
+  const svg = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), ...rods], highlight: true, light: [1, 0, 1] }).svg;
+  assert.match(svg, /<radialGradient id="b1" cx="\.71" cy="\.5" r="0\.7">/);
+  assert.match(svg, /<circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/><circle cx="103\.83" cy="100" r="1\.6" fill="#fff"\/>/);
+  assert.match(svg, /<linearGradient id="s1" [^>]*><stop offset="0" stop-color="#4f4f4f"\/><stop offset="\.5" stop-color="#c6c6c6"\/>/);
+  assert.match(svg, /<linearGradient id="s2" gradientUnits="userSpaceOnUse" x1="102" y1="119\.9" x2="98" y2="119\.9"><stop offset="0" stop-color="#8f8f8f"\/><stop offset="\.29" /);
+  const faces = [face([[-1, -1, 1], [1, -1, -1], [1, 1, -1], [-1, 1, 1]], { colour: '#808080', opacity: 1, lit: true }),
+    face([[3, -1, -1], [5, -1, 1], [5, 1, 1], [3, 1, -1]], { colour: '#808080', opacity: 1, lit: true })];
+  const tones = light => vectorImage({ width: 200, height: 200, view, pieces: faces, light }).svg.match(/fill="#[0-9a-f]+"/g);
+  assert.deepEqual(tones([1, 0, 1]), ['fill="#acacac"', 'fill="#5a5a5a"']);
+  assert.deepEqual(tones(undefined), ['fill="#666666"', 'fill="#9b9b9b"']);
+  // (from the eye itself: the spot and the glint in the middle)
+  const straight = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1)], highlight: true, light: [0, 0, 1] }).svg;
+  assert.match(straight, /cx="\.5" cy="\.5" r="0\.7">[^]*<circle cx="100" cy="100" r="1\.6" fill="#fff"\/>/);
 });
 
 test('a vector image a column wide: its lines, words, axes and marks heavier, its atoms as they are; the file 8.6 cm', () => {

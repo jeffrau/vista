@@ -383,6 +383,41 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.ok(near(thin[0][0], ends[0], 0.02) && near(thin[0][1], ends[1], 0.02) && near(thin[0][2], ends[0], 0.02) && near(thin[0][3], 200 - ends[1], 0.02), `${thin[0]}; ${ends}`);
 });
 
+test('a vector image a column wide: its lines, words, axes and marks heavier, its atoms as they are; the file 8.6 cm', () => {
+  // (the Save card's Size, the Drawing's (the user's, 5 December: "the sizing options the same way we have for the
+  // drawing... It's mainly just for the annotations and things"): a picture 1000 px wide, 243.78 pt: a pixel 0.2438 pt,
+  // k = 0.5 / 0.2438 = 2.051)
+  const view = orthographic({ centre: [0, 0, 0], origin: [500, 250], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 20 });
+  const pieces = [{ kind: 'ball', centre: [0, 0, 0], radius: 1, colour: '#9c7ac7' }, { kind: 'line', a: [-10, 5, 0], b: [10, 5, 0], colour: '#111111', width: 1, dash: [4, 2] },
+    { kind: 'line', flat: [[52, 448], [82, 448]], colour: '#111111', width: 1, head: { long: 0.28, wide: 2.1 } },
+    { kind: 'line', flat: [[400, 100], [600, 100]], colour: '#111111', width: 1, dash: [3, 3], offset: 1, mark: true },
+    { kind: 'ring', flat: [[500, 250]], radius: 25, width: 3, colour: '#111111', mark: true }];
+  const texts = [{ x: 94, y: 453, text: 'a', size: 16, italic: true, corner: true }, { x: 300, y: 200, text: '2.5 Å', size: 16, halo: true, angle: 30 }];
+  const screen = vectorImage({ width: 1000, height: 500, view, pieces, texts }).svg, column = vectorImage({ width: 1000, height: 500, view, pieces, texts, size: 'column' }).svg;
+  const k = 0.5 / (8.6 / 2.54 * 72 / 1000);
+  assert.ok(near(k, 2.051, 0.001));
+  assert.match(screen, /viewBox="0 0 1000 500" width="1000" height="500"/);
+  assert.match(column, /viewBox="0 0 1000 500" width="8.6cm" height="4.3cm"/);
+  // (the atom as it was)
+  assert.match(column, /<circle cx="500" cy="250" r="20" fill="url\(#b1\)"\/>/);
+  // (the cell's line 2.05 px wide, its dashes 8.2 and 4.1; on the screen 1 and 4 2)
+  assert.match(screen, /<path d="M300 150L700 150" stroke="#111111" stroke-dasharray="4 2"\/>/);
+  assert.match(column, /<path d="M300 150L700 150" stroke="#111111" stroke-width="2\.05" stroke-dasharray="8\.2 4\.1"\/>/);
+  // (the axis from the lower left corner k times as long: (52, 448) to (106.65, 393.35), on to (168.18, 393.35), its head from 150.96)
+  assert.match(column, /<path d="M106\.65 393\.35L150\.96 393\.35" stroke="#111111" stroke-width="2\.05"\/><path d="M168\.18 393\.35L150\.96 397\.65L150\.96 389\.04z" fill="#111111"\/>/);
+  // (the mark where it was, its dashes and their phase k times as long; the ring round the atom as large and as wide,
+  // 3 px, its width going with the atom's size; 0.5 px wide, as wide as 0.5 pt, k px)
+  assert.match(column, /<path d="M400 100L600 100" stroke="#111111" stroke-width="2\.05" stroke-dasharray="6\.15 6\.15" stroke-dashoffset="2\.05"\/>/);
+  assert.match(column, /<circle cx="500" cy="250" r="25" fill="none" stroke="#111111" stroke-width="3"\/>/);
+  const thin = vectorImage({ width: 1000, height: 500, view, pieces: [{ kind: 'ring', flat: [[500, 250]], radius: 25, width: 0.5, colour: '#111111' }], size: 'column' }).svg;
+  assert.match(thin, /<circle cx="500" cy="250" r="25" fill="none" stroke="#111111" stroke-width="2\.05"\/>/);
+  // (the axis's letter from the corner, k times as large; the distance k times as large about its middle, (300,
+  // 194.56), its halo too)
+  assert.match(column, /<text x="192\.8" y="403\.6" font-size="32\.82" fill="#111111" text-anchor="middle" font-style="italic">a<\/text>/);
+  assert.match(column, /<text x="300" y="205\.72" font-size="32\.82" fill="#111111" text-anchor="middle" transform="rotate\(30 300 194\.56\)" stroke="#ffffff" stroke-width="6\.15"/);
+  assert.match(screen, /<text x="300" y="200" font-size="16" fill="#111111" text-anchor="middle" transform="rotate\(30 300 194\.56\)" stroke="#ffffff" stroke-width="3"/);
+});
+
 // In perspective (the user's, 5 December: "The SVG should follow the view. That's the whole point."): the eye 10 Å
 // up the z axis, looking down it, the picture 100 px before it, its middle at (100, 100).
 const lens = (camera = [0, 0, 10], more = {}) => perspective({ camera, origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], focal: 100, centre: [camera[0], camera[1], 0], ...more });

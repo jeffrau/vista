@@ -123,7 +123,8 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 // is hatching versus stipple"): its shading the same choice, Flat its atoms each filled evenly, and its fill, Hatching
 // (lines) or Stipple (dots), the atoms' and the polyhedra's. And its size (the user's, 5 December, of a weight for
 // print: "Do #1"): Screen, or a journal's Page or Column, its marks heavier to print at that width
-// (src/viewer/drawing.js, printWeight()). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
+// (src/viewer/vector.js, printWeight()); a Vector's too, the same choice (the user's, 5 December: "the sizing options
+// the same way we have for the drawing... It's mainly just for the annotations and things"). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
 // should be gradient stipple column"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
 // card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's). `formats`, those
 // offered (the Brillouin zone's, Raster alone: the row then not shown).
@@ -146,7 +147,7 @@ export function savePopover(button, onSave, { signal, preview = null, formats = 
   const card = choiceCard(button, {
     label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
     rows: [...(offered.length > 1 ? [['Format', offered, 'format']] : []), ['Resolution', SCALES, 'scale', raster], ['Background', BACKGROUNDS, 'background', picked => !drawn(picked)],
-      ['Shading', SHADINGS, 'shading', picked => !raster(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', drawn]],
+      ['Shading', SHADINGS, 'shading', picked => !raster(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', picked => !raster(picked)]],
     checks: ['Show', [['highlight', 'Highlight']], vector],
     actions: [...(preview ? [['Preview', () => preview({ ...choices }), drawn]] : []),
       ...offered.flatMap(([format]) => FILES[format].map(([file, name]) => [`Save as ${name}`, () => onSave({ ...choices, file }), is(format)]))],

@@ -938,12 +938,17 @@ export function printWeight(width, size) {
 // would be lost in its shaft); highlight: a white glint on each atom, up to the light (with Gradient, where its shading
 // is brightest); outline: the view's Outlines (Display's), px, a dark line so wide outside each atom and stick that has
 // one there (outlined); in perspective so wide where the view's centre is, and each piece's as far off as it is.
-export function vectorImage({ width, height, view, pieces, texts = [], background = null, title = '', limit, shading = 'gradient', highlight = false, outline: inked = 0 }) {
+// size: the Save card's Size (printWeight()), 'screen', 'page' or 'column': its lines, words, axes and the selection's
+// marks k times as heavy, the file so many cm wide.
+export function vectorImage({ width, height, view, pieces, texts = [], background = null, title = '', limit, shading = 'gradient', highlight = false, outline: inked = 0, size = 'screen' }) {
+  const { k, cm } = printWeight(width, size);
   const flat = pieces.filter(piece => piece.flat);  // (lines given on the picture itself, px: over everything)
+  // (printed, the scene's lines k times as wide, their dashes k times as long)
+  const heavier = piece => (k > 1 && piece.kind === 'line' ? { ...piece, width: (piece.width ?? 1) * k, ...(piece.dash ? { dash: piece.dash.map(x => x * k) } : {}) } : piece);
   // (in perspective, what is wholly before the eye's near plane, as the screen draws it: a line cut there, anything
   // else that reaches it left out)
   const ahead = aheadOf(view);
-  const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat).flatMap(ahead)), view, { limit });
+  const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat).map(heavier).flatMap(ahead)), view, { limit });
   const defs = [], body = [], plain = shading === 'flat', glinted = highlight, ringed = inked > 0.005;
   const shone = new Set();  // (the atoms whose glint is drawn, by number: one piece of an atom has it)
   let serial = 0, fanned = false, linked = false;  // (linked: something in the file refers to another by xlink:href)
@@ -1179,17 +1184,27 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       body.push(`<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${piece.colour}"${(piece.width ?? 1) === 1 ? '' : ` stroke-width="${fixed(piece.width)}"`}${dash ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${into(piece, dash, scale)}` : ''}${seen(piece)}/>`);
     }
   }
+  // (printed, the axes in the corner k times as large from the picture's corner (the lower left), and so their
+  // letters (`corner`); every other word k times as large about where it was, its middle (0.34 of its size above its
+  // baseline) where it was)
+  const cornered = ([x, y]) => [k * x, height - k * (height - y)];
   // (a word turned, `angle` degrees about its middle: a distance's, along its line)
-  const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false, angle = 0 }) =>
-    `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
-    + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y - 0.34 * size)})"` : ''}`
-    + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
+  const words = texts.map(({ x, y, text, size: font = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false, angle = 0, corner = false }) => {
+    const [mx, my] = corner ? cornered([x, y - 0.34 * font]) : [x, y - 0.34 * font], base = my + 0.34 * font * k;
+    return `<text x="${fixed(mx)}" y="${fixed(base)}" font-size="${fixed(font * k)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
+      + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(mx)} ${fixed(my)})"` : ''}`
+      + `${halo ? ` stroke="#ffffff" stroke-width="${fixed(3 * k)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`;
+  });
   // (lines on the picture; an arrow's, a head at its end as the screen's axes have (the user's, 5 December: "the basis
   // vectors in SVG aren't arrows; they're just lines"): 0.28 of the line long as it is turned, head.wide px either side)
   // (and the selection's marks: a ring, a circle about an atom; a dashed line, its dashes from `offset` on)
-  const over = flat.map(({ kind, flat: [from, to], colour, width: wide = 1, head = null, radius = 0, dash = null, offset = 0, opacity = 1 }) => {
+  // (printed, k times as heavy: an arrow k times as large, from the corner; a mark where it was; a ring as wide as on
+  // the screen, as its atom is as large (its width goes with the atom's size), but never under 0.5 pt, k px)
+  const over = flat.map(({ kind, flat: [from_, to_], colour, width: thin = 1, head: given = null, radius = 0, dash: dashed = null, offset: phase = 0, opacity = 1 }) => {
+    const [from, to] = given ? [from_, to_].map(cornered) : [from_, to_], wide = thin * k, head = given && { ...given, wide: given.wide * k };
+    const dash = dashed && dashed.map(x => x * k), offset = phase * k;
     const seen_ = opacity < 0.999 ? ` opacity="${fixed(opacity)}"` : '';
-    if (kind === 'ring') return radius > 0.05 ? `<circle cx="${fixed(from[0])}" cy="${fixed(from[1])}" r="${fixed(radius)}" fill="none" stroke="${colour}" stroke-width="${fixed(wide)}"${seen_}/>` : '';
+    if (kind === 'ring') return radius > 0.05 ? `<circle cx="${fixed(from[0])}" cy="${fixed(from[1])}" r="${fixed(radius)}" fill="none" stroke="${colour}" stroke-width="${fixed(Math.max(thin, k))}"${seen_}/>` : '';
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]], L = Math.hypot(dx, dy);
     if (dash && L < 0.05) return '';
     const dashes = dash && dash[0] > 0.01 ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset)}"` : ''}` : '';
@@ -1198,7 +1213,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`
       + `<path d="M${fixed(to[0])} ${fixed(to[1])}L${fixed(base[0] + nx)} ${fixed(base[1] + ny)}L${fixed(base[0] - nx)} ${fixed(base[1] - ny)}z" fill="${colour}"/>`;
   }).filter(Boolean);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${linked ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${linked ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${cm ? `${cm}cm` : fixed(width)}" height="${cm ? `${fixed(cm * height / width)}cm` : fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">
 ${body.join('\n')}

@@ -1451,7 +1451,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(await browser.evaluate(rows), ['Format: Raster* Vector Drawing', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
   assert.deepEqual(await browser.evaluate(actions), ['Save as PNG', 'Save as TIFF']);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Vector').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: Raster Vector* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Size: Screen Page Column*', 'Show: ']);
   assert.deepEqual(await browser.evaluate(actions), ['Save as PDF', 'Save as SVG']);
   // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
   // either.
@@ -1467,8 +1467,16 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   await pause(300);
   assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear.svg', 'blob:']]);
   assert.equal(await browser.evaluate(card), null);
-  // (and as a PDF: one page, the stage's size at 0.75 pt to the px, the axes' letters words in Times)
+  // (a column wide, as the Drawing's Size (the user's, 5 December: "It's mainly just for the annotations and
+  // things"): 8.6 cm, the axes' letters k times as large, k a pixel of the screen's at 0.5 pt)
+  const columned = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    return JSON.stringify({ width: root.getAttribute('width'), sizes: [...root.querySelectorAll('#text text')].map(t => Number(t.getAttribute('font-size'))), stage: document.querySelector('${view} .viewer-stage').clientWidth }); })`));
+  const k = Math.max(1, 0.5 / (8.6 / 2.54 * 72 / columned.stage));
+  assert.equal(columned.width, '8.6cm');
+  assert.ok(k > 1.2 && columned.sizes.length === 3 && columned.sizes.every(size => Math.abs(size - 16 * k) < 0.01), `${columned.sizes} ${k}`);
+  // (and as a PDF at Screen: one page, the stage's size at 0.75 pt to the px, the axes' letters words in Times)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Screen').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save as PDF').click()`);
   await browser.waitFor('window.saved.length === 2');
   const paper = JSON.parse(await browser.evaluate(`window.blobs[1].arrayBuffer().then(b => { const text = new TextDecoder('latin1').decode(b), stage = document.querySelector('${view} .viewer-stage');

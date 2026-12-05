@@ -4069,7 +4069,7 @@ export async function createViewer(container, data, options = {}) {
     }
     if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)), shading, fill, size });
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
-      shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
+      shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0, size });
   }
   // (the Save card's: a Raster as a PNG or a TIFF, a Vector or a Drawing as a PDF or an SVG; its background As Shown,
   // the view's, or none)
@@ -4081,7 +4081,7 @@ export async function createViewer(container, data, options = {}) {
       else canvas.toBlob(blob => download(blob, `${name}.png`), 'image/png');
       return;
     }
-    const { svg } = format === 'drawing' ? vector('#ffffff', { drawing: true, shading, fill, size }) : vector(shown_, { shading, highlight });
+    const { svg } = format === 'drawing' ? vector('#ffffff', { drawing: true, shading, fill, size }) : vector(shown_, { shading, highlight, size });
     const stem = format === 'drawing' ? `${name}-drawing` : name;
     if (file === 'pdf') download(new Blob([await pdfOf(svg)], { type: 'application/pdf' }), `${stem}.pdf`);
     else download(new Blob([svg], { type: 'image/svg+xml' }), `${stem}.svg`);

@@ -13,11 +13,12 @@
 //   solid head.
 // - a line or a bond before another: a white margin along it, so that the one behind is broken where it passes.
 // - the cells' edges: solid, but dashed where the box hides them.
-// - a polyhedron's face: ruled where it is turned from the light, the more closely the more it is; else white;
-//   opaque where the screen's are, else only the faces towards the eye ruled. A plane: finely ruled, seen through.
+// - a polyhedron's face: ruled, its lines the heavier the darker it is, from none where the light falls full on;
+//   opaque where the screen's are, else only the faces towards the eye ruled; lit by the screen's own light. A plane:
+//   finely ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
-import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, toneOf, aheadOf, LIGHT, SUN } from './vector.js';
+import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, LIGHT, SUN } from './vector.js';
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
 const sub = (a, b) => add(a, b, -1);
@@ -213,6 +214,30 @@ function marks(style, R, id, seed) {
   return [];
 }
 
+// A polyhedron's face: how much of it the ink covers, by how dark the screen's light makes it (the user's, 5 December:
+// "the hatching on the polyhedra goes from 0 to 60 too quickly. The variations in intensity for the different
+// polyhedra is fairly subtle in the renderer"; and a face the screen drew pale was ruled close: the drawing had lit
+// faces with the SVG's own light, from the upper left, the screen's Studio light being from straight above the eye).
+// The screen's light on it, as three.js gives it, without its reflections: the sun, (1 − ambient) of it, by the cosine
+// to it; the light from all round, from the ground's share to the sky's by its normal's height in the sky's frame. That
+// on its colour (its luminance, in linear light), as the screen shows it (to the power 1 / 2.2), on white as much as
+// it is opaque; the ink 0.55 of how far that is from white: lines on one grid, FACE_GAP f px apart, from none (where
+// they would be under 0.12 px) to 0.36 of the gap for a white face where it is darkest, 0.55 for a black one, evenly.
+// `light`: the sun's way and the sky's up (in the crystal's frame, as the view's), Ambient, the ground's share.
+const FACE_GAP = 2.8, FACE_INK = 0.55;
+const linear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const luminance = hex => { const v = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return Number.isNaN(v) ? 1 : 0.2126 * linear((v >> 16 & 255) / 255) + 0.7152 * linear((v >> 8 & 255) / 255) + 0.0722 * linear((v & 255) / 255); };
+export function faceInk(normal, { sun, sky, ambient, ground }, { colour = '#ffffff', opacity = 1 } = {}) {
+  const shade = (1 - ambient) * Math.max(0, dot(normal, sun)) + ambient * (ground + (1 - ground) * (0.5 + 0.5 * dot(normal, sky)));
+  return FACE_INK * Math.min(1, Math.max(0, opacity)) * (1 - Math.min(1, Math.max(0, luminance(colour) * shade)) ** (1 / 2.2));
+}
+// (the screen's default light: Studio, from (0, 0.6, 1) in the view's frame; the sky above; Ambient 0.4; the ground
+// 0x8a8a8a of the sky, in linear light 0.254)
+const studio = view => {
+  const d = [0, 0.6, 1].map(x => x / Math.hypot(0.6, 1)), sun = [0, 1, 2].map(i => d[0] * view.right[i] + d[1] * view.up[i] + d[2] * view.eye[i]);
+  return { sun, sky: view.up, ambient: 0.4, ground: 0.254 };
+};
+
 // The cells' box, from their edges: its six faces (normal, offset; outwards), where the edges run three ways; none else.
 function boxOf(lines) {
   const ways = [];
@@ -236,7 +261,7 @@ function boxOf(lines) {
 // (its number in names); a stick its role, 'bond', 'hbond' or 'arrow' (an arrow's, its atom's species too); a head's
 // 'arrow'; a line's 'cell' (the cells' edges) or 'edge' (a polyhedron's); a face's 'polyhedron' or 'plane'. names:
 // the species' names, for the key.
-export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit }) {
+export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit, light = studio(view) }) {
   const flat = pieces.filter(piece => piece.flat);
   const given = pieces.filter(piece => !piece.flat).flatMap(aheadOf(view));
   const { order } = ordered(prepared(given), view, { limit });
@@ -345,12 +370,16 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
       body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'rod') {
-      // (an arrow's shaft: a line, with a white margin where it passes over something)
+      // (an arrow's shaft: a band 0.75 as wide as its picture, as its head is (the user's, 5 December: "the tails of the
+      // arrows are probably too narrow"; a line 1.3 f px wide had been a quarter of the screen's), 1.3 f px at the
+      // least; with a white margin where it passes over something)
       const span = kept(piece);
       if (!span) continue;
-      const [p, q] = span.map(view.at), wide = 1.3 * f;
-      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3) continue;
-      body.push(`${halo(p, q, wide)}<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(wide)}"/>`);
+      const [p, q] = span.map(view.at), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (L < 0.3) continue;
+      const [wa, wb] = span.map(point => Math.max(1.3 * f, 1.5 * piece.radius * view.scaleAt(point))), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
+      const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
+      body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
       // (an arrow's head: a slim flat triangle, from its base to its tip, as a drafted arrow's is; seen nearly end on,
       // the head's own outline. A white margin round it)
@@ -374,11 +403,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
         const opaque = (piece.opacity ?? 1) > 0.999;
         if (!opaque && !towards) continue;
         if (!towards) normal = normal.map(v => -v);
-        // (only a face turned from the light, its tone below the middle (toneOf()'s −0.3 to 0): the more it is, the
-        // closer its lines)
-        const dark = -toneOf(normal, view) / 0.3, gap = dark <= 0 ? 0 : f * (dark < 1 / 3 ? 4.5 : dark < 2 / 3 ? 3.2 : 2.3);
-        const lines = gap ? ruled(points, 0, gap) : '';
-        body.push(`${opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : ''}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(0.45 * f)}"/>` : ''}`);
+        // (ruled across, every face on the one grid, its lines as heavy as the screen draws it dark: see faceInk())
+        const wide = faceInk(normal, light, piece) * FACE_GAP * f, lines = wide >= 0.12 ? ruled(points, 0, FACE_GAP * f) : '';
+        body.push(`${opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : ''}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(wide)}"/>` : ''}`);
       } else {
         const lines = ruled(points, 60, 2.4 * f);
         if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(0.35 * f)}"/>`);

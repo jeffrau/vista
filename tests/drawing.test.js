@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { orthographic } from '../src/viewer/vector.js';
-import { covered, drawingImage, hatching, stipple, TONES } from '../src/viewer/drawing.js';
+import { covered, drawingImage, faceInk, hatching, stipple, TONES } from '../src/viewer/drawing.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -93,7 +93,7 @@ test('spheres hatched in circles, darker or lighter: arcs about the middle, gap 
   assert.ok(inks.open < inks.light && near(inks.light, 0.06, 0.011) && near(inks.mid, 0.13, 0.011) && near(inks.dark, 0.27, 0.011) && near(inks.black, 0.83, 0.011), JSON.stringify(inks));
 });
 
-test('the drawing: each species its tone, those with moments the darkest, named in a key; a bond wider at its nearer end; an arrow a line and a slim head; ink on white alone', () => {
+test('the drawing: each species its tone, those with moments the darkest, named in a key; a bond wider at its nearer end; an arrow a band and a slim head; ink on white alone', () => {
   // Two Mn atoms with moments (species 0), one F (species 1) between them, a bond from the nearer Mn (2 Å towards the
   // eye) to F (2 Å away).
   const ball = (centre, radius, species) => ({ kind: 'ball', centre, radius, colour: '#9c7ac7', species });
@@ -114,15 +114,16 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   assert.equal([...svg.matchAll(/<use xlink:href="#m0" x="(60|140)" y="100"\/>/g)].length, 2);
   assert.equal([...svg.matchAll(/<use xlink:href="#m1" x="100" y="100"\/>/g)].length, 1);
   // (the bond: a band from where it leaves the Mn to where it meets the F, wider at the Mn's end, nearer the eye)
-  const band = /<path d="M([-\d. L]+)z" fill="#111111"\/>/.exec(svg)[1].split('L').map(p => p.split(' ').map(Number));
+  const band = [...svg.matchAll(/<path d="M([-\d. L]+)z" fill="#111111"\/>/g)].map(found => found[1].split('L').map(p => p.split(' ').map(Number))).find(points => points[0][0] < 100);
   const [atMn, atF] = [Math.hypot(band[0][0] - band[3][0], band[0][1] - band[3][1]), Math.hypot(band[1][0] - band[2][0], band[1][1] - band[2][1])];
   assert.ok(atMn > 2 * atF && atF > 0.5 * f, `${atMn} at the Mn, ${atF} at the F`);
   // (under it a white margin, short of its ends)
   assert.match(svg, /<path d="M[-\d. ]+L[-\d. ]+" stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M[-\d. L]+z" fill="#111111"\/>/);
-  // (the arrow: its shaft a line, hidden where it goes through its atom, each piece on a white margin; its head a slim
-  // triangle 0.75 of its radius across each way, with a white margin)
-  assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140 120L140 109\.98" stroke="#111111" stroke-width="[\d.]+"\/>/);
-  assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140 90\.02L140 85" stroke="#111111" stroke-width="[\d.]+"\/>/);
+  // (the arrow: its shaft a band 0.75 as wide as it is (0.06 Å round, 10 px to the Å: 0.9 px), hidden where it goes
+  // through its atom, each piece on a white margin; its head a slim triangle 0.75 of its radius across each way, with
+  // a white margin)
+  assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 120L140\.45 109\.98L139\.55 109\.98L139\.55 120z" fill="#111111"\/>/);
+  assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 90\.02L140\.45 85L139\.55 85L139\.55 90\.02z" fill="#111111"\/>/);
   assert.match(svg, /<path d="M140 75L(?:138\.5 85L141\.5|141\.5 85L138\.5) 85z" fill="#111111" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round" paint-order="stroke"\/>/);
   // (the key: a small atom of each, its tone, its name in italic, the darkest first)
   const key = /<g id="key">([\s\S]*?)<\/g>/.exec(svg)[1];
@@ -130,7 +131,7 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   assert.deepEqual([...key.matchAll(/<use xlink:href="#(k\d)"/g)].map(found => found[1]), ['k0', 'k1']);
 });
 
-test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled where it is turned from the light, the closer the more; a plane finely ruled', () => {
+test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled as heavily as the screen\'s light leaves it dark, evenly; a plane finely ruled', () => {
   // A box 4 Å across seen from above, the right and in front: the three edges at its far lower left corner hidden.
   const eye = [0.3, 0.4, 1].map(x => x / Math.hypot(0.3, 0.4, 1)), right = [eye[2], 0, -eye[0]].map(x => x / Math.hypot(eye[2], eye[0]));
   const up = [eye[1] * right[2] - eye[2] * right[1], eye[2] * right[0] - eye[0] * right[2], eye[0] * right[1] - eye[1] * right[0]];
@@ -142,20 +143,39 @@ test('the drawing: the cells\' edges dashed where the box hides them; a polyhedr
   const lines = [...svg.matchAll(/<path d="M[-\d. ]+L[-\d. ]+" stroke="#111111"[^>]*\/>/g)].map(found => found[0]);
   assert.equal(lines.length, 12);
   assert.equal(lines.filter(line => line.includes('stroke-dasharray')).length, 3);
-  // A face towards the light (the light's way, up and left and before the picture): white; one turned from it, ruled
-  // across, 2.3 px apart (the darkest); a plane, at 60°, 2.4 px apart, seen through.
-  const towards = [-0.45, 0.6, 0.66], away = [0.6, -0.48, 0.64];
+  // A polyhedron's face, lit as the screen's Studio light lights it (from (0, 0.6, 1) in the view's frame; Ambient 0.4,
+  // the sky above, the ground 0.254 of it): ruled across, 2.8 px apart (f 1, no atoms), its lines as heavy as the
+  // screen draws it dark. White, facing the sun: none; turned from it: (1 − shade^(1 / 2.2)) 0.55 of the gap, times its
+  // opacity; a darker colour's, heavier.
   const facing = normal => {  // (a triangle square to `normal` through (0, 0, 0), its corners anticlockwise round it)
     const u = [normal[1], -normal[0], 0].map(x => x / Math.hypot(normal[0], normal[1])), w = [normal[1] * u[2] - normal[2] * u[1], normal[2] * u[0] - normal[0] * u[2], normal[0] * u[1] - normal[1] * u[0]];
     return [[0, 0], [3, 0], [0, 3]].map(([s, t]) => [0, 1, 2].map(i => s * u[i] + t * w[i]));
   };
-  const lit = drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: facing(towards), colour: '#9c7ac7', opacity: 1, role: 'polyhedron' }] }).svg;
-  assert.ok(!/stroke="#111111" stroke-width="\.45"/.test(lit));
+  const face = (normal, opacity = 1, colour = '#ffffff') => drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: facing(normal), colour, opacity, role: 'polyhedron' }] }).svg;
+  const ruling = svg => { const found = /<path d="([^"]+)" stroke="#111111" stroke-width="([\d.]+)"\/>/.exec(svg); return found ? { ys: [...found[1].matchAll(/M[-\d.]+ ([-\d.]+)L/g)].map(m => Number(m[1])), width: Number(found[2]) } : null; };
+  const sun = [0, 0.6, 1].map(x => x / Math.hypot(0.6, 1));
+  const lit = face(sun);
+  assert.equal(ruling(lit), null);
   assert.match(lit, /<path d="M[-\d. L]+z" fill="#ffffff"\/>/);  // (opaque: white)
-  const dark = drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: facing(away), colour: '#9c7ac7', opacity: 0.3, role: 'polyhedron' }] }).svg;
-  const ys = [...(/<path d="([^"]+)" stroke="#111111" stroke-width="\.45"\/>/.exec(dark)?.[1] ?? '').matchAll(/M[-\d.]+ ([-\d.]+)L/g)].map(found => Number(found[1]));
-  assert.ok(ys.length >= 5 && ys.every((y, n) => n === 0 || near(y - ys[n - 1], 2.3, 0.02)), JSON.stringify(ys));
+  const away = [0.6, -0.48, 0.64], cosine = away[1] * sun[1] + away[2] * sun[2], shade = 0.6 * cosine + 0.4 * (0.254 + 0.746 * (0.5 + 0.5 * away[1]));
+  const dark = face(away, 0.8), { ys, width } = ruling(dark);
+  assert.ok(ys.length >= 5 && ys.every((y, n) => n === 0 || near(y - ys[n - 1], 2.8, 0.02)), JSON.stringify(ys));
+  assert.ok(near(width, 0.8 * 0.55 * (1 - shade ** (1 / 2.2)) * 2.8, 0.006), `${width} wide, for ${0.8 * 0.55 * (1 - shade ** (1 / 2.2)) * 2.8}`);
+  // (a grey face, its luminance 0.2159 (#808080): (1 − (0.2159 shade)^(1 / 2.2)) 0.55 of the gap; lit by the sun full on,
+  // ruled too)
+  assert.ok(near(ruling(face(away, 1, '#808080')).width, 0.55 * (1 - (0.2159 * shade) ** (1 / 2.2)) * 2.8, 0.006));
+  assert.ok(ruling(face(sun, 1, '#808080')).width > 0.3);
   assert.ok(!/fill="#ffffff"\/>/.test(dark.split('<g id="drawing">')[1]));  // (seen through: no white)
+  // (turned from the sun little by little, its lines heavier little by little: no jump from none to many)
+  const widths = Array.from({ length: 41 }, (_, n) => {
+    const t = n / 40 * 0.55 * Math.PI, normal = [0, sun[1] * Math.cos(t) - sun[2] * Math.sin(t), sun[2] * Math.cos(t) + sun[1] * Math.sin(t)];
+    return ruling(face(normal))?.width ?? 0;
+  });
+  assert.ok(widths.every((w, n) => n === 0 || (w >= widths[n - 1] - 0.005 && w - widths[n - 1] < 0.15)), JSON.stringify(widths));
+  assert.ok(widths[0] === 0 && widths.at(-1) > 0.4, JSON.stringify(widths));
+  assert.equal(faceInk([0, 0, 1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0, ground: 0 }), 0);  // (the sun full on, no sky: white)
+  assert.equal(faceInk([0, 0, 1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0, ground: 0 }, { colour: '#000000' }), 0.55);  // (black: 0.55)
+  assert.ok(near(faceInk([0, 0, -1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0.4, ground: 0.254 }), 0.55 * (1 - (0.4 * (0.254 + 0.746 * 0.5)) ** (1 / 2.2)), 1e-9));
   const plane = drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: [[-3, -3, 0], [3, -3, 0], [3, 3, 0]], colour: '#8c8c8c', opacity: 0.1, role: 'plane' }] }).svg;
   assert.match(plane, /stroke="#111111" stroke-width="\.35"/);
 });

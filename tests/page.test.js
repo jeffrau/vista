@@ -1434,13 +1434,13 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.equal(made.text, 'abc');
   assert.equal(made.background, '#ffffff');
   assert.equal(made.title, '01_MnF2_collinear');  // (the file's name, as the saved file's)
-  // The Save card: Format, PNG or SVG; Resolution a PNG's alone; Save writes the file of that kind.
+  // The Save card: Format, PNG, SVG or Drawing; Resolution a PNG's alone; Save writes the file of that kind.
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   const card = "document.querySelector('.save-card')";
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG Drawing', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'SVG').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG* Drawing', 'Background: As Shown* None', 'Shading: Gradient* Flat', 'Show: ']);
   // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; Highlight (a white dot on each atom), with
   // either.
   const highlight = `${card}.querySelector('.save-checks')`;
@@ -1474,6 +1474,39 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   // (and Gradient and PNG again, for the tests after)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Gradient').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  assert.deepEqual(errors(browser.logs), []);
+});
+
+test('a drawing: the Save card\'s Drawing; ink on white, the Mn hatched in circles and the F open, named in a key, the cell\'s hidden edges dashed', { skip }, async () => {
+  await show(browser, '01_MnF2_collinear.mcif');
+  const view = '.viewer:not(.bz, .tv)';
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  const card = "document.querySelector('.save-card')";
+  const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Drawing').click()`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*']);  // (none of the other choices)
+  await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
+    URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  await pause(300);
+  assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear-drawing.svg', 'blob:']]);
+  const drawn = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    return JSON.stringify({ root: root.nodeName, error: root.querySelectorAll('parsererror').length, size: [root.getAttribute('width'), root.getAttribute('height')],
+      inks: [...new Set([...root.querySelectorAll('[fill], [stroke]')].flatMap(e => [e.getAttribute('fill'), e.getAttribute('stroke')]).filter(c => c && c !== 'none'))].sort(),
+      key: [...root.querySelectorAll('#key text')].map(t => t.textContent), hatched: root.querySelectorAll('#drawing use').length,
+      dashed: root.querySelectorAll('#drawing path[stroke-dasharray]').length, text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join('') }); })`));
+  assert.equal(drawn.root, 'svg');
+  assert.equal(drawn.error, 0);
+  assert.deepEqual(drawn.size.map(Number), await browser.evaluate(`[document.querySelector('${view} .viewer-stage').clientWidth, document.querySelector('${view} .viewer-stage').clientHeight]`));
+  assert.deepEqual(drawn.inks, ['#111111', '#ffffff']);  // (ink and paper alone)
+  assert.deepEqual(drawn.key, ['Mn', 'F']);  // (the atoms with moments first)
+  assert.ok(drawn.hatched >= 9, `${drawn.hatched} atoms hatched`);  // (the cell's nine Mn, at the least)
+  assert.ok(drawn.dashed >= 1, `${drawn.dashed} hidden edges`);
+  assert.equal(drawn.text, 'abc');
+  // (and PNG again, for the tests after)
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   assert.deepEqual(errors(browser.logs), []);

@@ -282,7 +282,7 @@ const beyond = ({ c, p, q }, s, by) => {
 };
 // An ellipse on the picture from two of its half-widths that go together (p, q: its points c + p cos t + q sin t):
 // its own half-widths rx ≥ ry and how far its long one is turned from the picture's x, degrees.
-function ellipseOf(p, q) {
+export function ellipseOf(p, q) {
   const [a, b, d] = [p[0] * p[0] + q[0] * q[0], p[0] * p[1] + q[0] * q[1], p[1] * p[1] + q[1] * q[1]], mean = (a + d) / 2, spread = Math.hypot((a - d) / 2, b);
   return { rx: Math.sqrt(mean + spread), ry: Math.sqrt(Math.max(0, mean - spread)), angle: Math.abs(b) < 1e-9 ? (a >= d ? 0 : 90) : Math.atan2(mean + spread - a, b) * 180 / Math.PI };
 }
@@ -405,7 +405,7 @@ function clipped(p, d, outline) {
 const inside = (point, outline) => clipped(point, [0, 0], outline) !== null;
 // A flat polygon's normal (Newell's: from all its sides, whatever three of its corners are in a line), its sense its
 // corners' order's.
-const newell = points => unit(points.reduce((n, p, k) => {
+export const newell = points => unit(points.reduce((n, p, k) => {
   const q = points[(k + 1) % points.length];
   return [n[0] + (p[1] - q[1]) * (p[2] + q[2]), n[1] + (p[2] - q[2]) * (p[0] + q[0]), n[2] + (p[0] - q[0]) * (p[1] + q[1])];
 }, [0, 0, 0]));
@@ -676,7 +676,7 @@ export function ordered(given, view, { limit = 20000 } = {}) {
 // A cone's outline on the picture: its base's ellipse and its tip; the two points of the base where the eye sees
 // the cone's side end, exactly (the outline's two lines to the tip start there). outline.curves: the base's;
 // outline.sides: those two points (none where the tip is seen within the base); outline.angles: theirs round the base.
-function coneOutline(piece, view) {
+export function coneOutline(piece, view) {
   const axis = sub(piece.b, piece.a), high = len(axis), u = axis.map(x => x / high), [p, q] = across(u);
   const scale = view.scaleAt(piece.a, piece.radius), count = Math.max(12, round(piece.radius * scale)), step = 2 * Math.PI / count;
   const at = t => { const point = add(add(piece.a, p, piece.radius * Math.cos(t)), q, piece.radius * Math.sin(t)); point.on = [[0, t]]; return point; };
@@ -758,7 +758,11 @@ const toward = (hex, to, t) => hexOf(rgb(hex).map((v, i) => v + (to[i] - v) * t)
 const lighter = (hex, t) => toward(hex, [255, 255, 255], t), darker = (hex, t) => toward(hex, [0, 0, 0], t);
 const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // (two places, no zero before the point: .5)
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const LIGHT = [-0.6, -0.8];  // where the light comes from, on the picture (the upper left)
+export const LIGHT = [-0.6, -0.8];  // where the light comes from, on the picture (the upper left)
+// A flat surface's tone, by how far it faces the light, which is at the upper left (where the atoms' highlights are)
+// and before the picture: full on, lighter by a third (0.35); edge on to it, darker by as much (−0.3).
+export const SUN = [-0.45, 0.6, 0.66];  // (to the right, up, towards the eye)
+export const toneOf = (normal, view) => -0.3 + 0.65 * Math.max(0, dot(normal, view.right) * SUN[0] + dot(normal, view.up) * SUN[1] + dot(normal, view.eye) * SUN[2]);
 
 // An arrow's head is shaded round it, from its light side to its dark one: the shade the same along every line from
 // its tip, as a cone's is. SVG has no gradient that turns about a point (its two run across, in bands, or outwards,
@@ -788,6 +792,122 @@ function fan(id) {
   return `<g id="${id}"><g fill="#fff">${white.join('')}</g><g fill="#000">${black.join('')}</g></g>`;
 }
 
+// An outline: its first point, then each step from the one before it, as SVG lets a path be written; a stretch
+// along an ellipse as arcs of it or as the outline's own points (traced()), whichever is the shorter to write: a
+// few points of a small curve are; the points themselves rounded first, so that nothing drifts. keep: the steps to
+// write, where only some are (an outline round its rim alone): each stretch of them from where it starts, begun
+// after one left out so that none is broken where the outline began; all of them, the outline closed as ever.
+export function written(outline, curves = outline.curves, keep = null) {
+  const { from, steps } = traced(outline, curves), rounded = p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))];
+  const next = (x, first) => { const text = fixed(x); return first || text.startsWith('-') ? text : ` ${text}`; };
+  const open = Boolean(keep) && !steps.every(keep);
+  if (open && !steps.some(keep)) return '';
+  const first = open ? (steps.findIndex(step => !keep(step)) + 1) % steps.length : 0;
+  let here = rounded(first ? steps[first - 1].to : from), text = open ? '' : `M${fixed(here[0])} ${fixed(here[1])}`, lines = false, pen = !open;
+  // (straight through the points from `here`; the outline's last, straight back to its first, is z's)
+  const straight = (points, last) => {
+    let [at, on, out] = [here, lines, ''];
+    points.forEach((point, n) => {
+      const to = rounded(point);
+      if (!(last && n === points.length - 1) && (to[0] !== at[0] || to[1] !== at[1])) { out += `${on ? '' : 'l'}${next(to[0] - at[0], !on)}${next(to[1] - at[1], false)}`; on = true; }
+      at = to;
+    });
+    return out;
+  };
+  const curved = arcs => {
+    let [at, out] = [here, ''];
+    for (const arc of arcs) {
+      const to = rounded(arc.to), [dx, dy] = [to[0] - at[0], to[1] - at[1]];
+      if (dx || dy) out += `a${fixed(arc.rx)} ${fixed(arc.ry)} ${fixed(arc.angle)} 0 ${arc.sweep} ${fixed(dx)}${next(dy, false)}`;
+      at = to;
+    }
+    return out;
+  };
+  for (let k = 0; k < steps.length; k++) {
+    const n = (first + k) % steps.length, step = steps[n];
+    if (open && !keep(step)) { pen = false; here = rounded(step.to); continue; }
+    if (!pen) { text += `M${fixed(here[0])} ${fixed(here[1])}`; pen = true; lines = false; }
+    const last = !open && n === steps.length - 1, asPoints = straight(step.through ?? [step.to], last), asArcs = step.arcs ? curved(step.arcs) : null;
+    const arcs = asArcs !== null && asArcs.length < asPoints.length;
+    text += arcs ? asArcs : asPoints;
+    lines = arcs ? false : lines || asPoints !== '';
+    here = rounded(step.to);
+  }
+  return open ? text : `${text}z`;
+}
+
+// An atom's band, round the stretches of its rim [t1, t2] (its rim on the picture: c + p cos s + q sin s, s its phase
+// of t): each an arc of the ellipse `half` further out.
+export function banded(curve, stretches, half) {
+  const { p, q } = curve;
+  const shape = ellipseOf(p, q), clockwise = p[0] * q[1] - p[1] * q[0] > 0;
+  const out = s => beyond(curve, s, half);
+  const [rx, ry, angle] = [fixed(shape.rx + half), fixed(shape.ry + half), fixed(shape.rx - shape.ry < 0.01 ? 0 : shape.angle)];
+  return stretches.map(([t1, t2]) => {
+    const [s1, s2] = [phaseOf(curve, t1), phaseOf(curve, t2)], [a, b] = [out(s1), out(s2)];
+    return `M${fixed(a[0])} ${fixed(a[1])}A${rx} ${ry} ${angle} ${s2 - s1 > Math.PI ? 1 : 0} ${clockwise ? 1 : 0} ${fixed(b[0])} ${fixed(b[1])}`;
+  }).join('');
+}
+// A piece of an atom (cut: its pictured()): the stretches of its rim that are its own, not where a face cut it, as
+// t of its picture's curve 0: the rim between the corners where a cut meets it, each stretch its own where its middle
+// is, stretches that follow on one, begun after one that is not its own; null, all of it; none, none of it. The rim
+// taken as ballEdges takes it, in the space where the atom is the unit ball.
+export function rimStretches(piece, cut, view) {
+  const TAU = 2 * Math.PI, { s1, s2, middle: rimMiddle, radius: rimRadius } = rimOf(piece, view);
+  const mine = t => kept(add(piece.centre, apply(piece.matrix, add(add(rimMiddle, s1, rimRadius * Math.cos(t)), s2, rimRadius * Math.sin(t)))), piece.planes);
+  const corners = [...new Set(cut.points.flatMap(point => (point.on?.length > 1 ? point.on.filter(([curve]) => curve === 0).map(([, t]) => Number((((t % TAU) + TAU) % TAU).toFixed(9))) : [])))].sort((a, b) => a - b);
+  const spans = corners.map((t1, n) => [t1, n + 1 < corners.length ? corners[n + 1] : corners[0] + TAU]).filter(([t1, t2]) => t2 - t1 > 1e-6);
+  const own = spans.map(([t1, t2]) => mine((t1 + t2) / 2));
+  if (!spans.length ? mine(0) : own.every(Boolean)) return null;
+  if (!own.some(Boolean)) return [];
+  const first = own.indexOf(false), stretches = [];
+  for (let k = 1; k <= spans.length; k++) {
+    const n = (first + k) % spans.length;
+    if (!own[n]) continue;
+    const [t1, t2] = spans[n], last = stretches.at(-1);
+    if (last && own[(n + spans.length - 1) % spans.length] && k > 1) last[1] += t2 - t1; else stretches.push([t1, t2]);
+  }
+  return stretches;
+}
+// An atom's picture: an ellipse, the unit ball's image; a sphere's a circle. In perspective, its rim's picture, an
+// ellipse too, longer across than towards the picture's middle the further out it is. Orthographic, B: the picture's
+// rows of its matrix, px, and p, q, r their products (B₀·B₀, B₀·B₁, B₁·B₁).
+export function ballPicture(piece, view) {
+  let x, y, rx, ry, angle, B, p, q, r;
+  if (view.camera) {
+    const rim = view.curves([rimOf(piece, view).curve])[0];
+    [x, y] = rim.c;
+    ({ rx, ry, angle } = ellipseOf(rim.p, rim.q));
+    // (an atom off the middle is a little long, towards the middle and away, at any angle; its shading is the
+    // sphere's in its own box turned as it is, its bright spot at the box's upper left: the same ellipse written
+    // turned a quarter or half turn less, so that its box is within 45° of upright and the spot towards the light)
+    if (angle > 135) angle -= 180;
+    else if (angle > 45) [angle, rx, ry] = [angle - 90, ry, rx];
+  } else {
+    const columns = transposed(piece.matrix);
+    B = [columns.map(c => view.scale * dot(c, view.right)), columns.map(c => -view.scale * dot(c, view.up))];
+    [p, q, r] = [dot(B[0], B[0]), dot(B[0], B[1]), dot(B[1], B[1])];
+    const mean = (p + r) / 2, spread = Math.hypot((p - r) / 2, q);
+    [rx, ry] = [Math.sqrt(mean + spread), Math.sqrt(Math.max(0, mean - spread))];
+    angle = Math.abs(q) < 1e-9 ? (p >= r ? 0 : 90) : Math.atan2(mean + spread - p, q) * 180 / Math.PI;  // (its long axis, from the picture's x)
+    [x, y] = view.at(piece.centre);
+  }
+  return { x, y, rx, ry, angle, B, p, q, r };
+}
+
+// What of a piece is before the eye's near plane, in perspective, as the screen draws it: a line cut there, anything
+// else that reaches it left out (a list of none or one).
+export const aheadOf = view => (!view.camera ? piece => [piece] : piece => {
+  const reach = piece.kind === 'ball' ? piece.radius ?? Math.max(...transposed(piece.matrix).map(len)) : piece.radius ?? 0;
+  if (piece.kind === 'ball') return view.ahead(piece.centre, reach) ? [piece] : [];
+  if (piece.kind === 'face') return piece.points.every(point => view.ahead(point)) ? [piece] : [];
+  const [a, b] = [view.ahead(piece.a, reach), view.ahead(piece.b, reach)];
+  if (a && b) return [piece];
+  if (piece.kind !== 'line' || (!a && !b)) return [];
+  const t = view.meet(piece.a, piece.b), at = add(piece.a, sub(piece.b, piece.a), t);
+  return [a ? { ...piece, b: at } : { ...piece, a: at, start: (piece.start ?? 0) + len(sub(at, piece.a)) }];
+});
+
 // The SVG. width, height: px; view: orthographic()'s or perspective()'s; pieces: the scene's, as prepared() takes them:
 //   { kind: 'ball', centre, radius | matrix (rows; the unit ball's image), colour, opacity }
 //   { kind: 'rod', a, b, radius, colour, opacity }           a cylinder
@@ -804,63 +924,12 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const flat = pieces.filter(piece => piece.flat);  // (lines given on the picture itself, px: over everything)
   // (in perspective, what is wholly before the eye's near plane, as the screen draws it: a line cut there, anything
   // else that reaches it left out)
-  const ahead = !view.camera ? piece => [piece] : piece => {
-    const reach = piece.kind === 'ball' ? piece.radius ?? Math.max(...transposed(piece.matrix).map(len)) : piece.radius ?? 0;
-    if (piece.kind === 'ball') return view.ahead(piece.centre, reach) ? [piece] : [];
-    if (piece.kind === 'face') return piece.points.every(point => view.ahead(point)) ? [piece] : [];
-    const [a, b] = [view.ahead(piece.a, reach), view.ahead(piece.b, reach)];
-    if (a && b) return [piece];
-    if (piece.kind !== 'line' || (!a && !b)) return [];
-    const t = view.meet(piece.a, piece.b), at = add(piece.a, sub(piece.b, piece.a), t);
-    return [a ? { ...piece, b: at } : { ...piece, a: at, start: (piece.start ?? 0) + len(sub(at, piece.a)) }];
-  };
+  const ahead = aheadOf(view);
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat).flatMap(ahead)), view, { limit });
   const defs = [], body = [], plain = shading === 'flat', glinted = highlight, ringed = inked > 0.005;
   const shone = new Set();  // (the atoms whose glint is drawn, by number: one piece of an atom has it)
   let serial = 0, fanned = false, linked = false;  // (linked: something in the file refers to another by xlink:href)
-  // (an outline: its first point, then each step from the one before it, as SVG lets a path be written; a stretch
-  // along an ellipse as arcs of it or as the outline's own points (traced()), whichever is the shorter to write: a
-  // few points of a small curve are; the points themselves rounded first, so that nothing drifts. keep: the steps to
-  // write, where only some are (an outline round its rim alone): each stretch of them from where it starts, begun
-  // after one left out so that none is broken where the outline began; all of them, the outline closed as ever)
-  const path = (outline, curves = outline.curves, keep = null) => {
-    const { from, steps } = traced(outline, curves), rounded = p => [Number(p[0].toFixed(2)), Number(p[1].toFixed(2))];
-    const next = (x, first) => { const text = fixed(x); return first || text.startsWith('-') ? text : ` ${text}`; };
-    const open = Boolean(keep) && !steps.every(keep);
-    if (open && !steps.some(keep)) return '';
-    const first = open ? (steps.findIndex(step => !keep(step)) + 1) % steps.length : 0;
-    let here = rounded(first ? steps[first - 1].to : from), text = open ? '' : `M${fixed(here[0])} ${fixed(here[1])}`, lines = false, pen = !open;
-    // (straight through the points from `here`; the outline's last, straight back to its first, is z's)
-    const straight = (points, last) => {
-      let [at, on, out] = [here, lines, ''];
-      points.forEach((point, n) => {
-        const to = rounded(point);
-        if (!(last && n === points.length - 1) && (to[0] !== at[0] || to[1] !== at[1])) { out += `${on ? '' : 'l'}${next(to[0] - at[0], !on)}${next(to[1] - at[1], false)}`; on = true; }
-        at = to;
-      });
-      return out;
-    };
-    const curved = arcs => {
-      let [at, out] = [here, ''];
-      for (const arc of arcs) {
-        const to = rounded(arc.to), [dx, dy] = [to[0] - at[0], to[1] - at[1]];
-        if (dx || dy) out += `a${fixed(arc.rx)} ${fixed(arc.ry)} ${fixed(arc.angle)} 0 ${arc.sweep} ${fixed(dx)}${next(dy, false)}`;
-        at = to;
-      }
-      return out;
-    };
-    for (let k = 0; k < steps.length; k++) {
-      const n = (first + k) % steps.length, step = steps[n];
-      if (open && !keep(step)) { pen = false; here = rounded(step.to); continue; }
-      if (!pen) { text += `M${fixed(here[0])} ${fixed(here[1])}`; pen = true; lines = false; }
-      const last = !open && n === steps.length - 1, asPoints = straight(step.through ?? [step.to], last), asArcs = step.arcs ? curved(step.arcs) : null;
-      const arcs = asArcs !== null && asArcs.length < asPoints.length;
-      text += arcs ? asArcs : asPoints;
-      lines = arcs ? false : lines || asPoints !== '';
-      here = rounded(step.to);
-    }
-    return open ? text : `${text}z`;
-  };
+  const path = written;
   // (the outlines, as dark as the screen's, in the file once: an atom's a band as wide as asked just outside its rim,
   // a line along an ellipse half that much bigger, the whole ellipse filled too (a) or round stretches of it (r); a
   // stick's (o) a line twice as wide under it, the half outside showing. Under an atom's edge, ink: drawn edge to
@@ -881,16 +950,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   };
   // (an atom's band, round the stretches of its rim [t1, t2] that are its own (its rim on the picture: c + p cos s +
   // q sin s, s its phase of t): each an arc of the ellipse half the band's width further out, or `half` further)
-  const band = (curve, stretches, half = inked / 2) => {
-    const { p, q } = curve;
-    const shape = ellipseOf(p, q), clockwise = p[0] * q[1] - p[1] * q[0] > 0;
-    const out = s => beyond(curve, s, half);
-    const [rx, ry, angle] = [fixed(shape.rx + half), fixed(shape.ry + half), fixed(shape.rx - shape.ry < 0.01 ? 0 : shape.angle)];
-    return stretches.map(([t1, t2]) => {
-      const [s1, s2] = [phaseOf(curve, t1), phaseOf(curve, t2)], [a, b] = [out(s1), out(s2)];
-      return `M${fixed(a[0])} ${fixed(a[1])}A${rx} ${ry} ${angle} ${s2 - s1 > Math.PI ? 1 : 0} ${clockwise ? 1 : 0} ${fixed(b[0])} ${fixed(b[1])}`;
-    }).join('');
-  };
+  const band = (curve, stretches, half = inked / 2) => banded(curve, stretches, half);
   // (a flat end that faces the eye, a head's base or a stick's open end: where it meets the side, a band just outside
   // its rim as wide as an outline, so that the end is outlined all the way round (the user's, 5 December: "the circle,
   // that's the bottom of the head, that should have an outline"; "Same thing with the circle for the tail"), lining up
@@ -942,12 +1002,9 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     }
     return bands.get(key);
   };
-  // (a flat end's tone, a stick's or a cone's base, or a polyhedron's face: by how far it faces the light, which is at
-  // the upper left (where the atoms' highlights are) and before the picture: full on, lighter by a third; edge on to
-  // it, darker by as much)
-  const SUN = [-0.45, 0.6, 0.66];  // (to the right, up, towards the eye)
+  // (a flat end's tone, a stick's or a cone's base, or a polyhedron's face: toneOf()'s)
   const faced = (colour, normal) => {
-    const tone = -0.3 + 0.65 * Math.max(0, dot(normal, view.right) * SUN[0] + dot(normal, view.up) * SUN[1] + dot(normal, view.eye) * SUN[2]);
+    const tone = toneOf(normal, view);
     return tone >= 0 ? lighter(colour, tone) : darker(colour, -tone);
   };
   // (a dashed line's length: how far into the dashes it starts, the whole line's carried on)
@@ -957,27 +1014,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   };
   for (const piece of order) {
     if (piece.kind === 'ball') {
-      // (its picture: an ellipse, the unit ball's image; a sphere's a circle. In perspective, its rim's picture, an
-      // ellipse too, longer across than towards the picture's middle the further out it is)
-      let x, y, rx, ry, angle, B, p, q, r;
-      if (view.camera) {
-        const rim = view.curves([rimOf(piece, view).curve])[0];
-        [x, y] = rim.c;
-        ({ rx, ry, angle } = ellipseOf(rim.p, rim.q));
-        // (an atom off the middle is a little long, towards the middle and away, at any angle; its shading is the
-        // sphere's in its own box turned as it is, its bright spot at the box's upper left: the same ellipse written
-        // turned a quarter or half turn less, so that its box is within 45° of upright and the spot towards the light)
-        if (angle > 135) angle -= 180;
-        else if (angle > 45) [angle, rx, ry] = [angle - 90, ry, rx];
-      } else {
-        const columns = transposed(piece.matrix);
-        B = [columns.map(c => view.scale * dot(c, view.right)), columns.map(c => -view.scale * dot(c, view.up))];
-        [p, q, r] = [dot(B[0], B[0]), dot(B[0], B[1]), dot(B[1], B[1])];
-        const mean = (p + r) / 2, spread = Math.hypot((p - r) / 2, q);
-        [rx, ry] = [Math.sqrt(mean + spread), Math.sqrt(Math.max(0, mean - spread))];
-        angle = Math.abs(q) < 1e-9 ? (p >= r ? 0 : 90) : Math.atan2(mean + spread - p, q) * 180 / Math.PI;  // (its long axis, from the picture's x)
-        [x, y] = view.at(piece.centre);
-      }
+      const { x, y, rx, ry, angle, B, p, q, r } = ballPicture(piece, view);
       const circular = Math.abs(rx - ry) < 0.01;
       const shape = circular ? `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(rx)}"` : `<ellipse cx="${fixed(x)}" cy="${fixed(y)}" rx="${fixed(rx)}" ry="${fixed(ry)}" transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y)})"`;
       const glint = glinted ? glintOf(x, y, rx, ry, angle) : null, inked_ = ringed && piece.outlined, ink = inkOf(piece.centre);
@@ -995,21 +1032,9 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       // corners where a cut meets it, each stretch its own where its middle is. The rim taken as ballEdges takes it, in
       // the space where the atom is the unit ball, so that its t is the picture's curve's, the first)
       if (inked_) {
-        const TAU = 2 * Math.PI, { s1, s2, middle: rimMiddle, radius: rimRadius } = rimOf(piece, view);
-        const mine = t => kept(add(piece.centre, apply(piece.matrix, add(add(rimMiddle, s1, rimRadius * Math.cos(t)), s2, rimRadius * Math.sin(t)))), piece.planes);
-        const corners = [...new Set(cut.points.flatMap(point => (point.on?.length > 1 ? point.on.filter(([curve]) => curve === 0).map(([, t]) => Number((((t % TAU) + TAU) % TAU).toFixed(9))) : [])))].sort((a, b) => a - b);
-        const spans = corners.map((t1, n) => [t1, n + 1 < corners.length ? corners[n + 1] : corners[0] + TAU]).filter(([t1, t2]) => t2 - t1 > 1e-6);
-        const own = spans.map(([t1, t2]) => mine((t1 + t2) / 2));
-        if (!spans.length ? mine(0) : own.every(Boolean)) under.push(ring);
-        else if (own.some(Boolean)) {
-          // (stretches that follow on, one; begun after one that is not its own)
-          const first = own.indexOf(false), stretches = [];
-          for (let k = 1; k <= spans.length; k++) {
-            const n = (first + k) % spans.length;
-            if (!own[n]) continue;
-            const [t1, t2] = spans[n], last = stretches.at(-1);
-            if (last && own[(n + spans.length - 1) % spans.length] && k > 1) last[1] += t2 - t1; else stretches.push([t1, t2]);
-          }
+        const stretches = rimStretches(piece, cut, view);
+        if (stretches === null) under.push(ring);
+        else if (stretches.length) {
           // (and under it, from SEAM px within the rim to its middle: each stretch but for its ends by a corner, where
           // that would not be within the piece, from where a point half a pixel further in is within its outline)
           const runs = stretches.flatMap(stretch => within(cut, stretch));

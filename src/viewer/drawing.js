@@ -1,0 +1,404 @@
+// The Save card's Drawing (the user's, 5 December: "an old-timey kind of drafted crystal drawing… There's some really
+// beautiful drawings out there in the literature"; "a mode that sits alongside SVG. It'll produce an SVG… a variant of
+// it. It'll ignore many of the settings completely"): the view drawn as the plates of the older literature draw a
+// structure, in ink on white. The SVG's own geometry (src/viewer/vector.js: the order things are painted in, each
+// atom's and stick's outline, where a face or an atom cuts them), drawn otherwise:
+// - an atom: a white disc, its outline the heavier the nearer it is (the user's drawings: fluorite and rutile); its
+//   species told by its fill, which a key beside the drawing names: hatched in circles (arcs about its middle where
+//   its picture is dark, the wider the darker, none where the light falls), open, ruled, shadowed (a black crescent
+//   on its dark side), solid, cross-ruled. The species with moments first, then the larger. (Stippled, dots where it
+//   is dark, was the first: kept, not used.)
+// - a bond: one line, wider at its nearer end; a hydrogen bond, dashed; an arrow (a moment): a line and a slim
+//   solid head.
+// - a line or a bond before another: a white margin along it, so that the one behind is broken where it passes.
+// - the cells' edges: solid, but dashed where the box hides them.
+// - a polyhedron's face: ruled where it is turned from the light, the more closely the more it is; else white;
+//   opaque where the screen's are, else only the faces towards the eye ruled. A plane: finely ruled, seen through.
+// - the axes: arrows, their letters italic.
+// Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
+import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, toneOf, aheadOf, LIGHT, SUN } from './vector.js';
+
+const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
+const sub = (a, b) => add(a, b, -1);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const unit = a => { const l = len(a); return [a[0] / l, a[1] / l, a[2] / l]; };
+const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // (two places, no zero before the point)
+const tenth = n => String(Number(n.toFixed(1))).replace(/^(-?)0\./, '$1.');
+const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const INK = '#111111', PAPER = '#ffffff';
+export const STYLES = ['arced', 'open', 'ruled', 'shadowed', 'solid', 'crossed'];
+
+// A sequence of numbers in [0, 1) from a seed, the same each time (mulberry32): a drawing saved twice is one file.
+function random(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// A stippled sphere's ink: at (x, y) from the middle of its picture (px, y down), R its radius, how much of the paper
+// the dots cover there: none where the light falls (lit 0.92 or more, the sphere lit as the SVG's flat ends are),
+// half on its dark side, the shade between taken a little darker than the light alone would make it.
+const DOT = 0.5;  // (a dot's radius, px)
+export const covered = (x, y, R) => {
+  const u = x / R, v = -y / R, w = 1 - u * u - v * v;
+  const lit = w > 0 ? Math.max(0, u * SUN[0] + v * SUN[1] + Math.sqrt(w) * SUN[2]) : 0;
+  return 0.5 * Math.max(0, (0.92 - lit) / 0.92) ** 1.6;
+};
+
+// The dots of a stippled sphere of radius R (px), within R − 0.75 of its middle so that its outline is clear of them:
+// as many as cover the paper as covered() asks, placed where it is dark as often as it is dark, then spread evenly
+// by Lloyd's relaxation, each dot moved to the middle of the paper nearer it than any other, weighted by how dark
+// that is (as Secord's stippling does), 24 times. The paper as a grid of squares about a sixtieth of the sphere
+// across (0.35 px at least); a square's nearest dot looked for in buckets 2.5 px across, ring by ring out. Written
+// as one path of dots, each a line of no length with round ends (M x y h0), row by row, each from the last.
+export function stipple(R, seed) {
+  const edge = R - 0.75;
+  if (edge < 1) return '';
+  const next = random(seed), step = Math.max(0.35, edge / 60), xs = [], ys = [], ws = [];
+  let total = 0, most = 0;
+  for (let y = -edge + step / 2; y < edge; y += step) {
+    for (let x = -edge + step / 2; x < edge; x += step) {
+      if (x * x + y * y > edge * edge) continue;
+      const c = covered(x, y, R);
+      if (c <= 0) continue;
+      xs.push(x); ys.push(y); ws.push(c);
+      total += c; most = Math.max(most, c);
+    }
+  }
+  const count = Math.round(total * step * step / (Math.PI * DOT * DOT));
+  if (!count) return '';
+  const px = new Float64Array(count), py = new Float64Array(count);
+  for (let n = 0; n < count;) {
+    const x = (2 * next() - 1) * edge, y = (2 * next() - 1) * edge;
+    if (x * x + y * y > edge * edge || next() * most > covered(x, y, R)) continue;
+    px[n] = x; py[n] = y; n++;
+  }
+  const SIZE = 2.5, cols = Math.ceil(2 * edge / SIZE) + 1, bucketOf = v => Math.min(cols - 1, Math.max(0, Math.floor((v + edge) / SIZE)));
+  const head = new Int32Array(cols * cols), link = new Int32Array(count), sx = new Float64Array(count), sy = new Float64Array(count), sw = new Float64Array(count);
+  for (let round = 0; round < 24; round++) {
+    head.fill(-1);
+    for (let n = 0; n < count; n++) { const b = bucketOf(py[n]) * cols + bucketOf(px[n]); link[n] = head[b]; head[b] = n; }
+    sx.fill(0); sy.fill(0); sw.fill(0);
+    for (let k = 0; k < xs.length; k++) {
+      const x = xs[k], y = ys[k], bx = bucketOf(x), by = bucketOf(y);
+      let best = -1, near = Infinity;
+      for (let ring = 0; ring < cols; ring++) {
+        for (let j = Math.max(0, by - ring); j <= Math.min(cols - 1, by + ring); j++) {
+          for (let i = Math.max(0, bx - ring); i <= Math.min(cols - 1, bx + ring); i++) {
+            if (Math.max(Math.abs(i - bx), Math.abs(j - by)) !== ring) continue;
+            for (let n = head[j * cols + i]; n >= 0; n = link[n]) {
+              const d = (px[n] - x) ** 2 + (py[n] - y) ** 2;
+              if (d < near) { near = d; best = n; }
+            }
+          }
+        }
+        if (best >= 0 && near <= (ring * SIZE) ** 2) break;
+      }
+      if (best < 0) continue;
+      sx[best] += ws[k] * x; sy[best] += ws[k] * y; sw[best] += ws[k];
+    }
+    for (let n = 0; n < count; n++) if (sw[n] > 0) { px[n] = sx[n] / sw[n]; py[n] = sy[n] / sw[n]; }
+  }
+  // (row by row, 3 px high, each the other way from the last: each dot written from the one before, short)
+  const dots = Array.from({ length: count }, (_, n) => [Math.round(px[n] * 10) / 10, Math.round(py[n] * 10) / 10]);
+  dots.sort((p, q) => { const [r, s] = [Math.floor(p[1] / 3), Math.floor(q[1] / 3)]; return r - s || (r % 2 ? q[0] - p[0] : p[0] - q[0]); });
+  let d = `M${tenth(dots[0][0])} ${tenth(dots[0][1])}h0`;
+  for (let n = 1; n < dots.length; n++) {
+    const [dx, dy] = [dots[n][0] - dots[n - 1][0], dots[n][1] - dots[n - 1][1]], y = tenth(dy);
+    d += `m${tenth(dx)}${y.startsWith('-') ? '' : ' '}${y}h0`;
+  }
+  return d;
+}
+
+// A sphere hatched in circles (the user's, 5 December: "Could we do like a circular hatching instead of a stipple for
+// the atoms?"; the stippling above kept, not used): arcs about its middle, `gap` apart from just within its outline
+// in, each drawn where the sphere is darker than half (dark as covered() takes it, 1 − lit / 0.92), as wide there as
+// it is darker than that, to W at the darkest. On a ring about the middle the light is a constant and a cosine of the
+// angle from the dark side (towards −LIGHT): lit = −0.75 s cos φ + 0.66 √(1 − s²), s the ring's radius over R; so
+// the dark stretch runs to ±φ₀ from the dark side, and a line as wide as the dark is beyond the half is the crescent
+// between two circles through its ends, their middles δ / 2 either way along the dark side (width δ (cos φ − cos φ₀)
+// to first order): tapered to nothing at its ends, as an engraver's line is. Filled, with a hairline round it. Each
+// circle written as two arcs, to the dark side and on: one arc of nearly half a circle would be found from its
+// radius poorly (written to 0.01 px, its middle 0.3 px off).
+const HALF = 0.5;  // (how dark a line begins at)
+export function hatching(R) {
+  const gap = Math.max(1.5, R / 7.5), W = 0.45 * gap, dark = [-LIGHT[0], -LIGHT[1]], towards = Math.atan2(dark[1], dark[0]);
+  let d = '';
+  for (let ring = R - 0.55 * gap; ring > 0.5 * gap; ring -= gap) {
+    const s = ring / R, A = 0.75 * s / 0.92, shade = 1 - HALF - 0.66 * Math.sqrt(1 - s * s) / 0.92;
+    const from = Math.max(-1, -shade / A);  // (cos φ₀)
+    if (A <= 0 || from >= 1 || W * A * (1 - from) / (1 - HALF) < 0.12) continue;
+    const spread = Math.acos(from), delta = W * A / (1 - HALF);
+    const P = [ring * Math.cos(towards + spread), ring * Math.sin(towards + spread)], Q = [ring * Math.cos(towards - spread), ring * Math.sin(towards - spread)];
+    // (round the outer circle from P to Q through the dark side, the angle going down; back round the inner, up)
+    const point = p => `${fixed(p[0])} ${fixed(p[1])}`, circle = shift => {
+      const r = Math.hypot(P[0] - shift * dark[0], P[1] - shift * dark[1]);
+      return { r: fixed(r), middle: [(shift + r) * dark[0], (shift + r) * dark[1]] };
+    };
+    const [outer, inner] = [circle(delta / 2), circle(-delta / 2)];
+    d += `M${point(P)}A${outer.r} ${outer.r} 0 0 0 ${point(outer.middle)}A${outer.r} ${outer.r} 0 0 0 ${point(Q)}`
+      + `A${inner.r} ${inner.r} 0 0 1 ${point(inner.middle)}A${inner.r} ${inner.r} 0 0 1 ${point(P)}z`;
+  }
+  return d;
+}
+
+// Chords across a disc of radius R (px), at `angle` (degrees, from the picture's x, down positive), `gap` apart,
+// within R − 0.5 of its middle.
+function ruling(R, angle, gap) {
+  const edge = R - 0.5, a = angle * Math.PI / 180, [c, s] = [Math.cos(a), Math.sin(a)];
+  let d = '';
+  for (let k = -Math.floor(edge / gap); k <= Math.floor(edge / gap); k++) {
+    const off = k * gap, half = Math.sqrt(Math.max(0, edge * edge - off * off));
+    if (half < 0.3) continue;
+    const [mx, my] = [-s * off, c * off];
+    d += `M${fixed(mx - c * half)} ${fixed(my - s * half)}L${fixed(mx + c * half)} ${fixed(my + s * half)}`;
+  }
+  return d;
+}
+
+// A shadowed sphere's crescent: the disc of radius R less the same disc moved towards the light by 0.28 R.
+function crescent(R) {
+  const D = 0.28 * R, o = [LIGHT[0] * D, LIGHT[1] * D], h = Math.sqrt(R * R - D * D / 4), n = [-LIGHT[1], LIGHT[0]];
+  const m = [o[0] / 2, o[1] / 2], P = [m[0] + n[0] * h, m[1] + n[1] * h], Q = [m[0] - n[0] * h, m[1] - n[1] * h];
+  // (round the disc's far side from P to Q, the long way; back round the moved disc's near side, the short way. The
+  // turn that passes the far side: by angles, on the picture, y down)
+  const turn = (from, to, through, centre) => {
+    const angle = p => Math.atan2(p[1] - centre[1], p[0] - centre[0]), TAU = 2 * Math.PI, wrap = t => ((t % TAU) + TAU) % TAU;
+    return wrap(angle(through) - angle(from)) < wrap(angle(to) - angle(from)) ? 1 : 0;
+  };
+  const far = [-LIGHT[0] * R, -LIGHT[1] * R], inner = [o[0] - LIGHT[0] * R, o[1] - LIGHT[1] * R];
+  return `M${fixed(P[0])} ${fixed(P[1])}A${fixed(R)} ${fixed(R)} 0 1 ${turn(P, Q, far, [0, 0])} ${fixed(Q[0])} ${fixed(Q[1])}`
+    + `A${fixed(R)} ${fixed(R)} 0 0 ${turn(Q, P, inner, o)} ${fixed(P[0])} ${fixed(P[1])}z`;
+}
+
+// A species' fill as a shape drawn once (defs) and placed on each of its atoms: its marks for an atom of radius R.
+function marks(style, R, id, seed) {
+  if (style === 'arced') return [`<path id="${id}" d="${hatching(R)}" fill="${INK}" stroke="${INK}" stroke-width=".25" stroke-linejoin="round"/>`];
+  if (style === 'stippled') return [0, 1, 2].map(n => `<path id="${id}${'abc'[n]}" d="${stipple(R, seed + 97 * n)}" stroke="${INK}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>`);
+  if (style === 'ruled') return [`<path id="${id}" d="${ruling(R, -45, Math.max(1.8, R / 9))}" stroke="${INK}" stroke-width=".6" fill="none"/>`];
+  if (style === 'crossed') return [`<path id="${id}" d="${ruling(R, -45, Math.max(1.8, R / 9))}${ruling(R, 45, Math.max(1.8, R / 9))}" stroke="${INK}" stroke-width=".55" fill="none"/>`];
+  if (style === 'shadowed') return [`<path id="${id}" d="${crescent(R)}" fill="${INK}"/>`];
+  if (style === 'solid') return [`<circle id="${id}" cx="${fixed(0.45 * R * LIGHT[0])}" cy="${fixed(0.45 * R * LIGHT[1])}" r="${fixed(0.16 * R)}" fill="${PAPER}"/>`];
+  return [];
+}
+
+// The cells' box, from their edges: its six faces (normal, offset; outwards), where the edges run three ways; none else.
+function boxOf(lines) {
+  const ways = [];
+  for (const line of lines) {
+    const d = sub(line.b, line.a);
+    if (len(d) < 1e-9) continue;
+    const u = unit(d);
+    if (!ways.some(w => Math.abs(dot(w, u)) > 0.999)) ways.push(u);
+  }
+  if (ways.length !== 3) return null;
+  const faces = [];
+  for (let i = 0; i < 3; i++) {
+    const normal = unit(cross(ways[(i + 1) % 3], ways[(i + 2) % 3])), along = lines.flatMap(line => [dot(normal, line.a), dot(normal, line.b)]);
+    const [low, high] = [Math.min(...along), Math.max(...along)];
+    faces.push({ normal, offset: high, tolerance: 1e-4 * (high - low + 1) }, { normal: normal.map(x => -x), offset: -low, tolerance: 1e-4 * (high - low + 1) });
+  }
+  return faces;
+}
+
+// The drawing. As vectorImage() takes it (src/viewer/vector.js), each piece with what it is: an atom its species
+// (its number in names); a stick its role, 'bond', 'hbond' or 'arrow' (an arrow's, its atom's species too); a head's
+// 'arrow'; a line's 'cell' (the cells' edges) or 'edge' (a polyhedron's); a face's 'polyhedron' or 'plane'. names:
+// the species' names, for the key.
+export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit }) {
+  const flat = pieces.filter(piece => piece.flat);
+  const given = pieces.filter(piece => !piece.flat).flatMap(aheadOf(view));
+  const { order } = ordered(prepared(given), view, { limit });
+  const defs = [], body = [];
+  let serial = 0;
+  // (the species drawn: those with moments first, then the larger, then as the file has them; each its style)
+  const balls = order.filter(piece => piece.kind === 'ball'), pictures = new Map(balls.map(ball => [ball.id, ballPicture(ball, view)]));
+  const present = [...new Set(balls.map(ball => ball.species ?? 0))], magnetic = new Set(given.filter(piece => piece.role === 'arrow' && piece.species !== undefined).map(piece => piece.species));
+  const sizeOf = species => Math.max(...balls.filter(ball => (ball.species ?? 0) === species).map(ball => pictures.get(ball.id).rx));
+  const ranked = present.sort((p, q) => (magnetic.has(q) - magnetic.has(p)) || (sizeOf(q) - sizeOf(p)) || (p - q));
+  const styleOf = new Map(ranked.map((species, n) => [species, STYLES[n % STYLES.length]]));
+  // (how near the eye, 1 the nearest atom, 0 the furthest; the lines' weights by it, all a little heavier where the
+  // atoms are drawn large)
+  const depths = balls.map(ball => view.depth(ball.centre)), [near, far] = depths.length ? [Math.min(...depths), Math.max(...depths)] : [0, 1];
+  const nearness = point => (far - near < 1e-6 ? 0.5 : Math.max(0, Math.min(1, (far - view.depth(point)) / (far - near))));
+  const radii = balls.map(ball => pictures.get(ball.id).rx).sort((p, q) => p - q), f = radii.length ? Math.max(0.6, Math.min(1.5, radii[Math.floor(radii.length / 2)] / 16)) : 1;
+  // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
+  const symbols = new Map();
+  for (const species of ranked) {
+    const R = sizeOf(species), id = `m${species}`, made = marks(styleOf.get(species), R, id, 1 + 7919 * species);
+    defs.push(...made);
+    symbols.set(species, { R, ids: made.length === 3 ? ['a', 'b', 'c'].map(v => id + v) : made.length ? [id] : [] });
+  }
+  const placedAt = (ball, { x, y, rx, ry, angle }) => {
+    const symbol = symbols.get(ball.species ?? 0);
+    if (!symbol?.ids.length) return '';
+    const id = symbol.ids[ball.id % symbol.ids.length], [sx, sy] = [rx / symbol.R, ry / symbol.R];
+    if (Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return `<use xlink:href="#${id}" x="${fixed(x)}" y="${fixed(y)}"/>`;
+    // (stretched along its own axes, not turned: the light stays where it is)
+    const a = angle * Math.PI / 180, [c, s] = [Math.cos(a), Math.sin(a)];
+    const [m11, m12, m22] = [c * c * sx + s * s * sy, c * s * (sx - sy), s * s * sx + c * c * sy];
+    return `<use xlink:href="#${id}" transform="matrix(${[m11, m12, m12, m22, x, y].map(fixed).join(' ')})"/>`;
+  };
+  // (a line on the picture with a white margin under it, short of its ends, and itself)
+  const margin = 1.1 * f, short = 2 * f;
+  const halo = (p, q, wide) => {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (L < 2 * short + 1) return '';
+    const [ux, uy] = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+    return `<path d="M${fixed(p[0] + ux * short)} ${fixed(p[1] + uy * short)}L${fixed(q[0] - ux * short)} ${fixed(q[1] - uy * short)}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>`;
+  };
+  // (a stick's axis where its planes keep it: [from, to] along it, or none)
+  const kept = piece => {
+    let [lo, hi] = [0, 1];
+    const d = sub(piece.b, piece.a);
+    for (const plane of piece.planes ?? []) {
+      const at = plane.sign * (dot(plane.normal, piece.a) - plane.offset), rate = plane.sign * dot(plane.normal, d);
+      if (Math.abs(rate) < 1e-12) { if (at < 0) return null; continue; }
+      if (rate > 0) lo = Math.max(lo, -at / rate); else hi = Math.min(hi, -at / rate);
+    }
+    return hi - lo > 1e-6 ? [add(piece.a, d, lo), add(piece.a, d, hi)] : null;
+  };
+  // (chords of a convex outline on the picture across lines at `angle` (degrees), `gap` apart from the picture's
+  // corner, so that two faces ruled alike are ruled as one)
+  const ruled = (outline, angle, gap) => {
+    const a = angle * Math.PI / 180, n = [-Math.sin(a), Math.cos(a)], offsets = outline.map(p => p[0] * n[0] + p[1] * n[1]);
+    let d = '';
+    for (let k = Math.ceil(Math.min(...offsets) / gap); k * gap <= Math.max(...offsets); k++) {
+      const level = k * gap, meets = [];
+      outline.forEach((p, i) => {
+        const j = (i + 1) % outline.length, [o1, o2] = [offsets[i] - level, offsets[j] - level];
+        if ((o1 < 0) !== (o2 < 0)) { const t = o1 / (o1 - o2), q = outline[j]; meets.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+      });
+      if (meets.length >= 2) d += `M${fixed(meets[0][0])} ${fixed(meets[0][1])}L${fixed(meets[1][0])} ${fixed(meets[1][1])}`;
+    }
+    return d;
+  };
+  const box = boxOf(given.filter(piece => piece.kind === 'line' && piece.role === 'cell'));
+  // (a cell's edge the box hides: on its faces, none of them towards the eye; one within the box, none)
+  const behind = line => {
+    if (!box) return false;
+    const m = add(line.a, sub(line.b, line.a), 0.5), on = box.filter(face => Math.abs(dot(face.normal, m) - face.offset) < face.tolerance);
+    return on.length > 0 && !on.some(face => view.facing(face.normal, face.offset));
+  };
+  for (const piece of order) {
+    if (piece.kind === 'ball') {
+      const picture = pictures.get(piece.id), { x, y, rx, ry, angle } = picture, style = styleOf.get(piece.species ?? 0);
+      // (its outline a band just outside its rim, as wide as its weight: the line along the ellipse half that much
+      // further out; a whole atom's filled too, under it, so that the atom is one shape)
+      const w = f * (0.6 + 1.2 * nearness(piece.centre)), fill = style === 'solid' ? INK : PAPER;
+      const ring = fillIt => (Math.abs(rx - ry) < 0.01 ? `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(rx + w / 2)}"`
+        : `<ellipse cx="${fixed(x)}" cy="${fixed(y)}" rx="${fixed(rx + w / 2)}" ry="${fixed(ry + w / 2)}" transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y)})"`)
+        + ` fill="${fillIt}" stroke="${INK}" stroke-width="${fixed(w)}"/>`;
+      const marked = placedAt(piece, picture);
+      if (!piece.planes.length) { body.push(`${ring(fill)}${marked}`); continue; }
+      // (a piece of an atom a face cut: white, its marks within it, its outline round the stretches of its rim that are
+      // its own (rimStretches(), as the SVG's outline is), outside it, so that a piece painted later leaves it whole. A
+      // solid one's edge a little out, so that it meets its band with no paper between)
+      const cut = pictured(piece, view);
+      if (!cut) continue;
+      const d = written(cut.outline, cut.curves), stretches = rimStretches(piece, cut, view);
+      let inside = '';
+      if (marked) { defs.push(`<clipPath id="c${++serial}"><path d="${d}"/></clipPath>`); inside = `<g clip-path="url(#c${serial})">${marked}</g>`; }
+      const edge = stretches === null ? ring('none') : stretches.length ? `<path d="${banded(cut.curves[0], stretches, w / 2)}" fill="none" stroke="${INK}" stroke-width="${fixed(w)}"/>` : '';
+      body.push(`<path d="${d}" fill="${fill}"${style === 'solid' ? ` stroke="${INK}"` : ''}/>${inside}${edge}`);
+    } else if (piece.kind === 'rod' && (piece.role === 'bond' || piece.role === 'hbond')) {
+      const span = kept(piece);
+      if (!span) continue;
+      const [p, q] = span.map(view.at), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (L < 0.3) continue;
+      if (piece.role === 'hbond') { body.push(`${halo(p, q, 0.8 * f)}<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(0.8 * f)}" stroke-dasharray="${fixed(2 * f)} ${fixed(2 * f)}"/>`); continue; }
+      // (wider at its nearer end: a band from one width to the other)
+      const [wa, wb] = span.map(point => f * (0.8 + 2.4 * nearness(point))), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
+      const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
+      body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
+    } else if (piece.kind === 'rod') {
+      // (an arrow's shaft: a line, with a white margin where it passes over something)
+      const span = kept(piece);
+      if (!span) continue;
+      const [p, q] = span.map(view.at), wide = 1.3 * f;
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.3) continue;
+      body.push(`${halo(p, q, wide)}<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(wide)}"/>`);
+    } else if (piece.kind === 'cone') {
+      // (an arrow's head: a slim flat triangle, from its base to its tip, as a drafted arrow's is; seen nearly end on,
+      // the head's own outline. A white margin round it)
+      const [base, tip] = [view.at(piece.a), view.at(piece.b)], L = Math.hypot(tip[0] - base[0], tip[1] - base[1]), half = 0.75 * piece.radius * view.scaleAt(piece.a);
+      let d;
+      if (L > 1.5 * half) {
+        const n = [-(tip[1] - base[1]) / L, (tip[0] - base[0]) / L];
+        d = `M${fixed(tip[0])} ${fixed(tip[1])}L${fixed(base[0] + n[0] * half)} ${fixed(base[1] + n[1] * half)}L${fixed(base[0] - n[0] * half)} ${fixed(base[1] - n[1] * half)}z`;
+      } else {
+        const outline = coneOutline(piece, view);
+        if (outline.length < 3) continue;
+        d = written(outline);
+      }
+      body.push(`<path d="${d}" fill="${INK}" stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round" paint-order="stroke"/>`);
+    } else if (piece.kind === 'face') {
+      const points = piece.points.map(view.at);
+      if (piece.role === 'polyhedron') {
+        // (its side towards the eye; ruled by how far that is turned from the light)
+        let normal = newell(piece.points);
+        const towards = view.facing(normal, dot(normal, piece.points[0]));
+        const opaque = (piece.opacity ?? 1) > 0.999;
+        if (!opaque && !towards) continue;
+        if (!towards) normal = normal.map(v => -v);
+        // (only a face turned from the light, its tone below the middle (toneOf()'s −0.3 to 0): the more it is, the
+        // closer its lines)
+        const dark = -toneOf(normal, view) / 0.3, gap = dark <= 0 ? 0 : f * (dark < 1 / 3 ? 4.5 : dark < 2 / 3 ? 3.2 : 2.3);
+        const lines = gap ? ruled(points, 0, gap) : '';
+        body.push(`${opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : ''}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(0.45 * f)}"/>` : ''}`);
+      } else {
+        const lines = ruled(points, 60, 2.4 * f);
+        if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(0.35 * f)}"/>`);
+      }
+    } else if (piece.kind === 'line') {
+      const [p, q] = [view.at(piece.a), view.at(piece.b)];
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05) continue;
+      const middle = add(piece.a, sub(piece.b, piece.a), 0.5);
+      let wide = piece.role === 'edge' ? f * (0.5 + 0.7 * nearness(middle)) : piece.role === 'cell' ? 0.9 * f : Math.max(0.5, 0.8 * (piece.width ?? 1));
+      let dash = piece.dash ? piece.dash.map(v => v * 0.8) : null;
+      if (piece.role === 'cell' && behind(piece)) { wide = 0.7 * f; dash = [3.5 * f, 2.5 * f]; }
+      // (dashes carried on from where the line began, as the SVG's are)
+      const offset = dash ? ((piece.start ?? 0) * view.scaleAt(middle)) % (dash[0] + dash[1]) : 0;
+      const line = `<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(wide)}"${dash ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset)}"` : ''}` : ''}/>`;
+      body.push(`${piece.role === 'edge' ? '' : halo(p, q, wide)}${line}`);
+    }
+  }
+  // (the axes in the corner: arrows)
+  const over = flat.map(({ flat: [from, to] }) => {
+    const L = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (L < 8) return '';
+    const [ux, uy] = [(to[0] - from[0]) / L, (to[1] - from[1]) / L], base = [to[0] - 7 * ux, to[1] - 7 * uy];
+    const head = [[to[0], to[1]], [base[0] - 2.6 * uy, base[1] + 2.6 * ux], [base[0] + 2.6 * uy, base[1] - 2.6 * ux]];
+    return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${INK}" stroke-width=".9"/><path d="M${head.map(([hx, hy]) => `${fixed(hx)} ${fixed(hy)}`).join('L')}z" fill="${INK}"/>`;
+  }).filter(Boolean);
+  const words = texts.map(({ x, y, text, size = 16, italic = false, bold = false, anchor = 'middle', halo: haloed = false }) =>
+    `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${INK}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
+    + `${haloed ? ` stroke="${PAPER}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`);
+  // (the key, at the lower right: each species' mark on a small atom, its name beside it, italic)
+  const KEY_R = 7, rows = ranked.filter(species => names[species] !== undefined);
+  const longest = Math.max(0, ...rows.map(species => String(names[species]).length)), keyX = width - 24 - 8.5 * longest - 2 * KEY_R - 8;
+  const key = rows.map((species, n) => {
+    const y = height - 24 - (rows.length - 1 - n) * 26, style = styleOf.get(species), id = `k${species}`;
+    const made = marks(style, KEY_R, id, 3 + 7919 * species);
+    defs.push(...made);
+    const mark = made.length ? `<use xlink:href="#${made.length === 3 ? `${id}a` : id}" x="${fixed(keyX)}" y="${fixed(y)}"/>` : '';
+    return `<circle cx="${fixed(keyX)}" cy="${fixed(y)}" r="${KEY_R}" fill="${style === 'solid' ? INK : PAPER}" stroke="${INK}" stroke-width="1"/>${mark}`
+      + `<text x="${fixed(keyX + KEY_R + 8)}" y="${fixed(y + 5)}" font-size="15" font-style="italic" fill="${INK}">${escaped(names[species])}</text>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
+${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('\n')}</defs>
+<rect width="100%" height="100%" fill="${PAPER}"/>
+<g id="drawing">
+${body.join('\n')}
+</g>
+${key.length ? `<g id="key">\n${key.join('\n')}\n</g>\n` : ''}${over.length || words.length ? `<g id="text">\n${[...over, ...words].join('\n')}\n</g>\n` : ''}</svg>
+`;
+  return { svg, styles: Object.fromEntries(ranked.map(species => [names[species] ?? species, styleOf.get(species)])) };
+}

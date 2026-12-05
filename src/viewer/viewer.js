@@ -31,7 +31,8 @@ import { fraction, triplet } from '../symmetry/elements.js';  // (fraction: a Se
 import { spinPartNames } from '../symmetry/spin-symbol.js';  // (a site's or a bond's own operations' U, in the spin group)
 import { filmPopover, savePopover, turnPopover } from '../ui/save.js';
 import { FORMATS, filmSize, rateOf, steppedClock, writer as filmWriter } from './film.js';
-import { orthographic, perspective as perspectiveView, vectorImage } from './vector.js';  // (perspective: the camera's name here)
+import { orthographic, perspective as perspectiveView, vectorImage } from './vector.js';
+import { drawingImage } from './drawing.js';  // (perspective: the camera's name here)
 import { remembered, remember } from '../ui/remember.js';
 import { colourPicker, isColour } from '../ui/colour.js';
 import { bottomSheet } from '../ui/sheet.js';
@@ -3929,7 +3930,9 @@ export async function createViewer(container, data, options = {}) {
   // picture's middle the stage's (the user's, 5 December: "The SVG should follow the view. That's the whole point."). The look, the
   // Save card's: shading (Gradient or Flat), highlight (a glint on each atom); and the view's Outlines, as
   // wide on the picture as on the screen, round what has them there (the atoms, the bonds, the moments' arrows).
-  function vector(background = settings.background, { shading = 'gradient', highlight = false } = {}) {
+  // (drawing: the Save card's Drawing (src/viewer/drawing.js), each piece with what it is: an atom its species, a stick
+  // or a head its role, a line whether it is the cells' or a polyhedron's, a face a polyhedron's or a plane's)
+  function vector(background = settings.background, { shading = 'gradient', highlight = false, drawing = false } = {}) {
     settle();
     scene.updateMatrixWorld(true);
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -3950,6 +3953,7 @@ export async function createViewer(container, data, options = {}) {
     // (a shape of an instance, or of a mesh alone: `matrix` takes the geometry to the scene)
     const shaped = (object, matrix, colour, opacity, atom = null) => {
       const g = object.geometry, m = matrix.elements, look = object.userData.outlined ? { opacity, outlined: true } : { opacity };
+      if (drawing) Object.assign(look, { ...(atom ? { species: atom.species } : {}), ...(object.userData.role === 'arrow' ? { role: 'arrow' } : object.userData.who ? { role: object.userData.kind === 'hbond' ? 'hbond' : 'bond' } : {}) });
       if (g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') {  // (an arrow's shaft and head carry their atoms too: by their shape)
         const h = g.parameters.height / 2, wide = Math.hypot(m[0], m[1], m[2]) * (g.type === 'ConeGeometry' ? g.parameters.radius : g.parameters.radiusTop);
         const [from, to] = [-h, h].map(y => point.set(0, y, 0).applyMatrix4(matrix).toArray());
@@ -3988,7 +3992,8 @@ export async function createViewer(container, data, options = {}) {
         // segment is drawn with; read as a mesh it was that quad, a black patch by the origin, and no line: the slab's arrow's stem)
         const colour = hex(material.color), wide = object.isLineSegments2 ? material.linewidth : 1;
         const dash = (object.isLineSegments2 ? material.dashed : material.isLineDashedMaterial) ? [material.dashSize * scale, material.gapSize * scale] : null;
-        const line = (from, to) => pieces.push({ kind: 'line', a: from, b: to, colour, width: wide, opacity, dash });
+        const role = drawing ? (cellLines.includes(object) ? 'cell' : object.userData.edges ? 'edge' : null) : null;
+        const line = (from, to) => pieces.push({ kind: 'line', a: from, b: to, colour, width: wide, opacity, dash, ...(role ? { role } : {}) });
         if (object.isLineSegments2) {
           const [starts, ends] = [object.geometry.attributes.instanceStart, object.geometry.attributes.instanceEnd];
           for (let n = 0; n < starts.count; n++) line(point.fromBufferAttribute(starts, n).applyMatrix4(object.matrixWorld).toArray(), point.fromBufferAttribute(ends, n).applyMatrix4(object.matrixWorld).toArray());
@@ -4008,7 +4013,8 @@ export async function createViewer(container, data, options = {}) {
           const [u, v] = [1, 2].map(k => points[k].map((x, i) => x - points[0][i]));
           // (a face a little clearer than on the screen, where the light brightens it: flat colour laid over flat colour
           // darkens faster; lit where the screen lights it, a polyhedron's, not a plane's)
-          if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1, lit: !material.isMeshBasicMaterial });
+          if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1, lit: !material.isMeshBasicMaterial,
+            ...(drawing ? { role: object.userData.faces ? 'polyhedron' : 'plane' } : {}) });
         }
       }
     });
@@ -4021,11 +4027,13 @@ export async function createViewer(container, data, options = {}) {
         texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true });
       });
     }
+    if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)) });
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
       shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
   }
   function save({ format, scale, background, shading, highlight }) {  // (its background As Shown, the view's; or none)
     const shown_ = background === 'shown' ? settings.background : background;
+    if (format === 'drawing') { download(new Blob([vector('#ffffff', { drawing: true }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}-drawing.svg`); return; }
     if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
     else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
   }

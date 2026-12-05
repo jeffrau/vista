@@ -153,7 +153,7 @@ function ballEdges(piece, view) {
     const d = plane.offset;
     if (Math.abs(d) >= 1) return null;
     const [p, q] = across(plane.normal), radius = Math.sqrt(1 - d * d), middle = scaledSum(plane.normal, d);
-    const curve = curves.push({ centre: add(centre, apply(matrix, middle)), p: apply(matrix, scaledSum(p, radius)), q: apply(matrix, scaledSum(q, radius)), step, plane: n }) - 1;
+    const curve = curves.push({ centre: add(centre, apply(matrix, middle)), p: apply(matrix, scaledSum(p, radius)), q: apply(matrix, scaledSum(q, radius)), step }) - 1;
     return { curve, middle, radius, p, q, at: y => [curve, Math.atan2(dot(sub(y, middle), q), dot(sub(y, middle), p))], n };
   });
   for (const circle of circles) {
@@ -265,7 +265,7 @@ export function pictured(piece, view) {
     const surface = SPREAD.map(y => add(piece.centre, apply(piece.matrix, y))).filter(point => kept(point, piece.planes));
     if (surface.length) where = surface;
   }
-  return { outline, points, curves: view.curves(edges.curves), space: edges.curves,
+  return { outline, points, curves: view.curves(edges.curves),
     depth: piece.kind === 'ball' && !piece.planes.length ? view.depth(piece.centre) : where.reduce((sum, point) => sum + view.depth(point), 0) / where.length };
 }
 // Edges' points on the picture, each with the curves it is on still (the curves there: the view's curves()).
@@ -870,59 +870,6 @@ export function rimStretches(piece, cut, view) {
     if (last && own[(n + spans.length - 1) % spans.length] && k > 1) last[1] += t2 - t1; else stretches.push([t1, t2]);
   }
   return stretches;
-}
-// Where a face meets an atom it cuts (the user's, 5 December, of opaque polyhedra in a Drawing: "the thing associated
-// with the polyhedral shape terminates at a sphere, but it doesn't draw a little line"): seamer(faces), the scene's
-// faces whole (prepared()'s), gives seams(piece, cut, view) for a piece of an atom (cut: its pictured()): for each
-// plane that cut it, the piece on the eye's side (the other the face covers), the stretches [t1, t2] of the plane's
-// circle on it (its picture's curve) that are its own (kept by its other planes), turned to the eye (the atom's
-// surface there facing it: beyond, the edge is behind the atom) and within one of the faces in that plane (the plane
-// goes on past them, cutting where no face is: there, none). Found 192 places round, each change of it to 1e-9 of
-// a turn (halving).
-export function seamer(faces) {
-  const flats = faces.map(face => {
-    const normal = newell(face.points), [u, v] = across(normal);
-    return { normal, offset: dot(normal, face.points[0]), u, v, corners: face.points.map(p => [dot(p, u), dot(p, v)]) };
-  });
-  const within = (point, flat) => {  // (crossings of a ray along u: odd, inside)
-    const [x, y] = [dot(point, flat.u), dot(point, flat.v)];
-    let inside = false;
-    flat.corners.forEach(([x1, y1], n) => {
-      const [x2, y2] = flat.corners[(n + 1) % flat.corners.length];
-      if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) inside = !inside;
-    });
-    return inside;
-  };
-  const COUNT = 192, TURN = 2 * Math.PI;
-  return (piece, cut, view) => {
-    if (!piece.planes?.length || !cut?.space) return [];
-    const out = [];
-    cut.space.forEach((curve, c) => {
-      if (curve.plane === undefined) return;
-      const plane = piece.planes[curve.plane];
-      if (view.facing(plane.normal, plane.offset) !== plane.sign > 0) return;
-      const mine = flats.filter(flat => { const g = dot(flat.normal, plane.normal); return Math.abs(g) > 1 - 1e-6 && Math.abs(Math.sign(g) * flat.offset - plane.offset) < 1e-5; });
-      if (!mine.length) return;
-      const seen = t => {
-        const point = add(add(curve.centre, curve.p, Math.cos(t)), curve.q, Math.sin(t)), y = apply(piece.inverse, sub(point, piece.centre));
-        return dot(y, apply(piece.inverse, view.toward(point))) > 0 && kept(point, piece.planes, curve.plane) && mine.some(flat => within(point, flat));
-      };
-      const at = Array.from({ length: COUNT }, (_, n) => n * TURN / COUNT), marks = at.map(seen);
-      if (marks.every(Boolean)) { out.push({ curve: c, stretches: [[0, Math.PI], [Math.PI, TURN]] }); return; }
-      if (!marks.some(Boolean)) return;
-      const change = (a, b) => { const from = seen(a); for (let k = 0; k < 40 && b - a > 1e-9; k++) { const m = (a + b) / 2; if (seen(m) === from) a = m; else b = m; } return (a + b) / 2; };
-      const first = marks.indexOf(false), stretches = [];
-      let start = null;
-      for (let k = 1; k <= COUNT; k++) {
-        const n = (first + k) % COUNT, before = (n + COUNT - 1) % COUNT, [a, b] = [at[before], at[before] + TURN / COUNT];
-        if (marks[n] && !marks[before]) start = change(a, b);
-        else if (!marks[n] && marks[before] && start !== null) { let end = change(a, b); if (end < start) end += TURN; stretches.push([start, end]); start = null; }
-      }
-      const kept_ = stretches.filter(([t1, t2]) => t2 - t1 > 1e-3);  // (none too short to draw)
-      if (kept_.length) out.push({ curve: c, stretches: kept_ });
-    });
-    return out;
-  };
 }
 // An atom's picture: an ellipse, the unit ball's image; a sphere's a circle. In perspective, its rim's picture, an
 // ellipse too, longer across than towards the picture's middle the further out it is. Orthographic, B: the picture's

@@ -418,6 +418,11 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // (the white margins' unit: the screen's, not k times it, for print (the user's, 5 December: "The white outlines seem
   // a little aggressive in column mode"); a margin (0.7 of it) none under the least line, 0.25 pt)
   const paper = Math.max(f / k, least / 0.7);
+  // (the polyhedra's ruling: one grid, FACE_GAP f px apart; printed, every M-th line of it on every face alike, M as few
+  // as keep a face of ink 0.15 (half the darkest) at the least line, each face's width its tone, a lighter one's the
+  // least (the user's, 5 December, of Sr2RuO4 a page wide: "Flat hatching at this spacing is not really hatching":
+  // each face had kept as few as its own tone needed, the lightest every fourth or more, stripes beside the next))
+  const faceStep = FACE_GAP * f * Math.max(1, Math.ceil(least / (0.15 * FACE_GAP * f) - 1e-9));
   // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
   const symbols = new Map();
   for (const species of ranked) {
@@ -648,9 +653,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
           body.push(`${paper}${dots ? `<path d="${dots}" stroke="${INK}" stroke-width="${fixed(2 * DOT_ * k)}" stroke-linecap="round" fill="none"/>` : ''}`);
           continue;
         }
-        // (too fine to print, every m-th line of the grid, m times as wide)
-        const m = printable(wide, least), lines = wide >= 0.12 * k ? ruled(points, 0, m * FACE_GAP * f) : '';
-        body.push(`${paper}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(m * wide)}"/>` : ''}`);
+        // (every face faceStep apart, as wide as its tone there, the least at the least)
+        const lines = wide >= 0.12 * k ? ruled(points, 0, faceStep) : '';
+        body.push(`${paper}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(Math.max(ink * faceStep, least))}"/>` : ''}`);
       } else {
         const m = printable(0.35 * f, least), lines = ruled(points, 60, m * 2.4 * f);
         if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(m * 0.35 * f)}"/>`);

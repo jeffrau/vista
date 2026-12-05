@@ -179,6 +179,25 @@ test('an arrow\'s head foreshortened: its cone\'s outline, its base round as the
   assert.ok(round.length > 0 && round.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3, 0.02)), JSON.stringify(round));
 });
 
+test('the Drawing printed: every face ruled as far apart as the next, its tone its lines\' width; a light one the least line, not fewer lines', () => {
+  // The first drawing's scene (f 0.625) a page wide (k 1, the least line 0.489 px): the grid 1.75 px; every second line
+  // of it, 3.5 px apart, as few as keep a face of ink 0.15 at the least (0.15 × 3.5 = 0.525). A face of ink 0.107 its
+  // lines the least, 0.489 (0.376 by its tone); one of 0.158, 0.552 (the user's, 5 December: "Flat hatching at this
+  // spacing is not really hatching": the first had kept every third line, 5.25 px apart, the second every second).
+  const ball = (centre, radius, species) => ({ kind: 'ball', centre, radius, colour: '#9c7ac7', species });
+  const face = (s, x) => { const u = [0, 1, s].map(v => v / Math.hypot(1, s)); return { kind: 'face', role: 'polyhedron', colour: '#888', opacity: 0.5,
+    points: [[0, 0], [12, 0], [12, 12], [0, 12]].map(([a, b]) => [x + a, -30 + b * u[1], b * u[2]]) }; };
+  const pieces = [ball([-4, 0, 2], 1, 0), ball([4, 0, -2], 1, 0), ball([0, 0, -2], 0.7, 1), face(0.5, -30), face(1, 10)];
+  const { svg } = drawingImage({ width: 986, height: 728, view, pieces, names: ['Mn', 'F'], size: 'page' });
+  const ruled = [...svg.matchAll(/<path d="((?:M[-\d. ]+L[-\d. ]+)+)" stroke="#111111" stroke-width="([\d.]+)"\/>/g)].map(found => {
+    const ys = [...found[1].matchAll(/M[-\d.]+ ([-\d.]+)/g)].map(m => Number(m[1])).sort((p, q) => p - q);
+    return { x: Number(/M([-\d.]+)/.exec(found[1])[1]), wide: Number(found[2]), apart: ys[1] - ys[0], count: ys.length };
+  }).filter(face => face.count > 2).sort((p, q) => p.x - q.x);
+  assert.equal(ruled.length, 2, JSON.stringify(ruled));
+  for (const face of ruled) assert.ok(near(face.apart, 3.5, 0.02), JSON.stringify(ruled));
+  assert.ok(near(ruled[0].wide, 0.49, 0.01) && near(ruled[1].wide, 0.55, 0.01), JSON.stringify(ruled));
+});
+
 test('a line\'s white margin to its ends; at a corner, short only as far as clears the lines that meet there', () => {
   // Three lines 0.8 px wide from the middle (f 1, the margin 0.7 px either side, so 1.1 from the line's middle): along
   // x, 50 px; up the picture; towards the eye (seen end on). The first's margin from 0.4 px out (half the one up the

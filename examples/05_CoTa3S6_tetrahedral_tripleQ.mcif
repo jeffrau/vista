@@ -1,0 +1,146 @@
+#\#CIF_2.0
+# Generated structure model; see provenance inside this file and README.txt.
+data_05_CoTa3S6_tetrahedral_tripleQ
+_audit_creation_date '2026-10-10'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0'
+_chemical_name_common 'Co1/3TaS2: regular tetrahedral triple-Q order'
+_chemical_formula_sum 'Co Ta3 S6'
+_cell_formula_units_Z 8
+_exptl_crystal_magnetic_properties_details
+;
+Co1/3TaS2: regular tetrahedral triple-Q order
+Constructed representative of the supplied manuscript model. All nuclear species are included.
+Magnetic moment components are in mu_B along UNIT crystallographic axes, not fractional coordinates or Cartesian components.
+Atoms without a moment-loop entry have zero magnetic moment in this idealized model.
+Co occupancy raised from measured 0.92(2) to exactly 1.
+Three Fourier components orthogonal and equal length: exact regular tetrahedron.
+No weak ferromagnetic canting and no moments assigned to Ta or S.
+Nuclear positional parameters retained at published precision, not geometrically idealized.
+All Co moments rescaled uniformly to 1.27 muB, the Park et al. 3 K experimental reference value (1.27(1) muB). This is an exact regular-tetrahedron model using that global scale, not a new diffraction refinement. The unit-moment companion has M=1 muB.
+Nuclear coordinates from Takagi et al. Supplementary Table I. The table and adjacent captions do not uniquely establish its temperature. No nuclear/magnetic common temperature is asserted.
+AB layer relative signs are (-,-,+) in the Fourier spin basis: simply copying the A layer to B is incorrect. A global spin frame is chosen to reproduce the stated neutron extinction pattern; overall spin rotations preserve the paper nonrelativistic equivalence.
+Propagation vectors in parent reciprocal coordinates: [[0.5, 0, 0], [0, 0.5, 0], [0.5, 0.5, 0]]
+Source records:
+Spontaneous topological Hall effect induced by non-coplanar antiferromagnetic order in intercalated van der Waals materials
+DOI: 10.1038/s41567-023-02017-3
+https://arxiv.org/pdf/2303.04879
+Location: Supplementary Table I, PDF page 26; printed supplementary page 6
+Source
+DOI: 10.1038/s41467-023-43853-4
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10724158/
+;
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.DOI
+1 "Tetrahedral triple-Q magnetic ordering and large spontaneous Hall conductivity in the metallic triangular antiferromagnet Co1/3TaS2" "Nat. Commun." "14" "8346" ? 2023 "10.1038/s41467-023-43853-4"
+2 "Spontaneous topological Hall effect induced by non-coplanar antiferromagnetic order in intercalated van der Waals materials" "Nat. Phys." "19" "961" ? 2023 "10.1038/s41567-023-02017-3"
+loop_
+_citation_author.citation_id
+_citation_author.name
+1 "Park, Pyeongjae"
+1 "Cho, Woonghee"
+1 "Kim, Chaebin"
+1 "An, Yeochan"
+1 "Kang, Yoon-Gu"
+1 "Avdeev, Maxim"
+1 "Sibille, Romain"
+1 "Iida, Kazuki"
+1 "Kajimoto, Ryoichi"
+1 "Lee, Ki Hoon"
+1 "Ju, Woori"
+1 "Cho, En-Jin"
+1 "Noh, Han-Jin"
+1 "Han, Myung Joon"
+1 "Zhang, Shang-Shun"
+1 "Batista, Cristian D."
+1 "Park, Je-Geun"
+2 "Takagi, H."
+2 "Takagi, R."
+2 "Minami, S."
+2 "Nomoto, T."
+2 "Ohishi, K."
+2 "Suzuki, M.-T."
+2 "Yanagi, Y."
+2 "Hirayama, M."
+2 "Khanh, N. D."
+2 "Karube, K."
+2 "Saito, H."
+2 "Hashizume, D."
+2 "Kiyanagi, R."
+2 "Tokura, Y."
+2 "Arita, R."
+2 "Nakajima, T."
+2 "Seki, S."
+_parent_space_group.name_H-M_alt 'P 63 2 2'
+_parent_space_group.IT_number 182
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+_parent_space_group.child_transform_Pp_abc '2a,2b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0.500000000000 0.000000000000 0.000000000000]
+k2 [0.000000000000 0.500000000000 0.000000000000]
+k3 [0.500000000000 0.500000000000 0.000000000000]
+_space_group_magn.number_BNS 150.27
+_space_group_magn.name_BNS "P32'1"
+_space_group_magn.transform_BNS_Pp_abc 'a,b,c;-1/2,0,0'
+_cell_length_a 11.480000000000
+_cell_length_b 11.480000000000
+_cell_length_c 11.930000000000
+_cell_angle_alpha 90.000000000000
+_cell_angle_beta 90.000000000000
+_cell_angle_gamma 120.000000000000
+_cell_volume 1361.6166440927
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 x-y,-y,-z,-1
+3 -x+y,-x+1/2,z,+1
+4 -x,-x+y+1/2,-z,-1
+5 -y+1/2,x-y+1/2,z,+1
+6 y+1/2,x+1/2,-z,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 'x,y,z,+1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Co_1_00 Co 2 0.166666666667 0.333333333333 0.250000000000 1.00000000
+Co_1_01 Co 6 0.166666666667 0.833333333333 0.250000000000 1.00000000
+Ta1_1_00 Ta 2 0.166666666667 0.333333333333 0.500900000000 1.00000000
+Ta1_1_01 Ta 6 0.166666666667 0.833333333333 0.500900000000 1.00000000
+Ta1_2_00 Ta 6 0.333333333333 0.166666666667 0.000900000000 1.00000000
+Ta1_2_11 Ta 2 0.833333333333 0.666666666667 0.000900000000 1.00000000
+Ta2_1_00 Ta 3 0.000000000000 0.000000000000 0.000000000000 1.00000000
+Ta2_1_10 Ta 1 0.500000000000 0.000000000000 0.000000000000 1.00000000
+Ta2_2_00 Ta 3 0.000000000000 0.000000000000 0.500000000000 1.00000000
+Ta2_2_10 Ta 1 0.500000000000 0.000000000000 0.500000000000 1.00000000
+S_1_00 S 6 0.167250000000 0.000300000000 0.131600000000 1.00000000
+S_1_01 S 6 0.167250000000 0.500300000000 0.131600000000 1.00000000
+S_1_10 S 6 0.667250000000 0.000300000000 0.131600000000 1.00000000
+S_1_11 S 6 0.667250000000 0.500300000000 0.131600000000 1.00000000
+S_2_00 S 6 0.166950000000 0.167250000000 0.631600000000 1.00000000
+S_2_01 S 6 0.166950000000 0.667250000000 0.631600000000 1.00000000
+S_2_10 S 6 0.666950000000 0.167250000000 0.631600000000 1.00000000
+S_2_11 S 6 0.666950000000 0.667250000000 0.631600000000 1.00000000
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+_atom_site_moment.magnitude
+Co_1_00 0.000000000000 0.000000000000 1.270000000000 1.270000000000
+Co_1_01 1.382600877038 0.691300438519 -0.423333333333 1.270000000000

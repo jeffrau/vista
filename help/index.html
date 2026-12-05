@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Use Vista</title>
+  <meta name="description" content="What Vista does and where to find it: opening a crystal, its structure, symmetry, representations, interactions, display and Brillouin zone.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../katex-stix.css">
+  <link rel="stylesheet" href="../style.css">
+  <!-- The page's icon (the logo on a black square, drawn for a tab's size: tools/app-icons.mjs), an .ico alone, as every
+       browser takes (Firefox takes an SVG over any other, and keeps a page's old icons a week). -->
+  <link rel="icon" href="../brand/vista-tab.ico" sizes="16x16 32x32 48x48">
+  <!-- Installable as an app (the user's): its manifest, the bar's colour, iOS's home-screen icon. -->
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
+  <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+  <!-- Google Analytics (the user's: the same GA4 property as jeffrau.ca, its visits under /vista/), loaded as Prism
+       loads it: only over the web, never from a local server (the user's own, the tests'). Its tag (160 kB) asked for
+       once the page has loaded, never alongside the page's own files (on a phone's connection it held the start page's
+       cards back 0.12 s); the visit kept until it comes. -->
+  <script>
+    if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-ZH40EKV8PE');
+      addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-ZH40EKV8PE' })), { once: true });
+    }
+  </script>
+  <!-- A point and its number on the picture lit together; a picture zoomed on the page. -->
+  <script type="module" src="../src/help-page.js"></script>
+</head>
+<body>
+  <nav class="topbar">
+    <!-- The brand, as Vista's page has it: back to Vista. -->
+    <a class="brand" aria-label="Vista" href="../"><svg class="brand-mark" viewBox="40 20 400 440" aria-hidden="true">
+      <g class="brand-edges"><line x1="240" y1="69" x2="388.09" y2="154.5"/><line x1="388.09" y1="154.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="411"/><line x1="240" y1="411" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="91.91" y2="154.5"/><line x1="91.91" y1="154.5" x2="240" y2="69"/><line x1="240" y1="69" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="69"/></g>
+      <g class="brand-ligands"><circle cx="240" cy="69" r="30"/><circle cx="388.09" cy="154.5" r="30"/><circle cx="388.09" cy="325.5" r="30"/><circle cx="240" cy="411" r="30"/><circle cx="91.91" cy="325.5" r="30"/><circle cx="91.91" cy="154.5" r="30"/></g>
+      <circle class="brand-centre" cx="240" cy="240" r="46"/>
+    </svg><span class="brand-name">Vista</span></a>
+    <!-- Home (the user's): jeffrau.ca by its logo (brand/jeffrau.webp, the site's icon, from its 350 px original), at the
+         bar's right end on every page. -->
+    <a class="home-link" href="https://jeffrau.ca/" title="jeffrau.ca" aria-label="jeffrau.ca"><img src="../brand/jeffrau.webp" alt="" width="32" height="32"></a>
+  </nav>
+  <!-- The help page (the user's): a part for each of the viewer's pages, each a lead, its points and screenshots of an
+       example (made by tools/help-shots.mjs, which also sets each data-mark's place). A point led by a number is marked
+       there with it. -->
+  <main>
+    <section class="hero">
+      <h1>How to Use Vista</h1>
+      <p>Vista shows a crystal from its CIF, MCIF or VESTA file and works out what its symmetry says about it. Here is what you
+        can do, and where to click.</p>
+      <ul class="help-contents">
+        <li><a href="#open-a-crystal">Open a Crystal</a></li>
+        <li><a href="#structure">Structure</a></li>
+        <li><a href="#symmetry">Symmetry</a></li>
+        <li><a href="#representations">Representations</a></li>
+        <li><a href="#interactions">Interactions</a></li>
+        <li><a href="#zone">Brillouin Zone</a></li>
+        <li><a href="#display">Display</a></li>
+        <li><a href="#slab">Slab</a></li>
+      </ul>
+    </section>
+
+    <section class="help-part" id="open-a-crystal">
+      <h2>Open a Crystal</h2>
+      <p>There is nothing to install, and your file is read in your browser: it is never uploaded.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> Choose a CIF, MCIF or VESTA file, or drop one anywhere on the page, even while
+          another crystal is shown.</li>
+        <li><span class="help-mark">2</span> Or open an example, from silicon to DNA, or a magnetic structure, from MnF<sub>2</sub>
+          to Er<sub>2</sub>Ti<sub>2</sub>O<sub>7</sub>.</li>
+        <li><span class="help-mark">3</span> Or find a crystal for each of the 230 space groups, by its number, symbol,
+          name or formula. They are also available as <a href="https://jeffrau.ca/space-groups/" rel="noopener" target="_blank">a poster</a>.</li>
+        <li>The files you open are kept under Recent, in this browser alone.</li>
+        <li>The address follows the page you are on: a link, a reload or Back brings you to the same place.</li>
+        <li>On a phone, the controls are in a sheet at the foot of the screen: drag it up.</li>
+        <li>Vista's logo, at the top left, brings you back to the start page; the logo at the top right goes to
+          jeffrau.ca.</li>
+      </ul>
+      <div class="help-shots">
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/open.webp"><img src="img/open.webp" width="2240" height="1400" alt="Vista's start page: the box to choose or drop a file, and the examples."></a>
+            <span class="help-mark" data-mark="open.drop" style="--mark-x: 6.6%; --mark-y: 30%" aria-hidden="true">1</span>
+            <span class="help-mark" data-mark="open.examples" style="--mark-x: 6.6%; --mark-y: 65%" aria-hidden="true">2</span>
+          </div>
+          <figcaption><a href="../">The start page</a></figcaption>
+        </figure>
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/list.webp"><img src="img/list.webp" width="2240" height="1400" alt="The 230 space groups' page: a search box and a card for each group's crystal."></a>
+            <span class="help-mark" data-mark="open.list" style="--mark-x: 5.5%; --mark-y: 39.5%" aria-hidden="true">3</span>
+          </div>
+          <figcaption><a href="../230/">The 230 space groups</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="help-part" id="structure">
+      <h2>Structure</h2>
+      <p>The crystal is drawn with its magnetic moments, bonds and polyhedra, all found from the file.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> Drag to turn it, right-drag to move it, and scroll to zoom; double-click to
+          start again.</li>
+        <li><span class="help-mark">2</span> Choose an orthographic or perspective view, or look along <i>a</i>, <i>b</i>
+          or <i>c</i>.</li>
+        <li><span class="help-mark">3</span> Turn the panel over to the crystal's <a href="#zone">Brillouin zone</a>.</li>
+        <li><span class="help-mark">4</span> Save the view as an image, or film one whole turn of it (MP4, GIF or
+          WebP).</li>
+        <li>Raster saves the screen's picture as a PNG or a TIFF. Vector and Drawing save as a PDF or an SVG.</li>
+        <li>A vector image is sharp at any size, and each atom and bond can be edited in a drawing program.</li>
+        <li>A vector image follows the view, in perspective too, and its light, but is drawn more simply: no shadows
+          or reflections, one shade for each polyhedron face.</li>
+        <li>A vector image is transparent behind the structure; check Background to fill it with the view's background
+          colour.</li>
+        <li>For a vector image, choose Gradient or Flat shading; Highlight, on at first, adds a small white dot to each atom.
+          Outlines, set on Display, are drawn too, with a line where each bond meets its atom.</li>
+        <li>Chosen atoms' rings, and the dashed lines and arcs of distances and angles, are saved too.</li>
+        <li>A PDF's words are set in Times, and stay editable.</li>
+        <li>Drawing saves the view like an old journal plate: black ink on white, atoms hatched darker or lighter by
+          element, polyhedra ruled by the same light, and a key.</li>
+        <li>For a Drawing, Gradient shades each atom by a light from the upper left and Flat fills it evenly; Hatching
+          draws in lines and Stipple in dots, the polyhedra too.</li>
+        <li>Size sets a vector image or a Drawing for print: Page (17.8 cm) or Column (8.6 cm) wide, a journal's two
+          figure widths.</li>
+        <li>Its lines and lettering grow heavier to suit, and a Drawing's dots. A vector image's atoms and bonds stay as
+          they are.</li>
+        <li>Labels that would run into each other once larger are moved apart.</li>
+        <li>Vector and Drawing start at Column; a Drawing as Gradient and Stipple.</li>
+        <li>Preview shows a Drawing over the view as it will be saved, drawn again whenever you stop turning it or
+          change its choices on the card; End Preview, at the upper right, ends it.</li>
+        <li><span class="help-mark">5</span> Hover over an atom, a bond, a hydrogen bond or a polyhedron for its card.</li>
+        <li><span class="help-mark">6</span> Click an atom for its coordinates, neighbours and polyhedron; two for their
+          distance; three for their angle.</li>
+        <li>Shift-click adds an atom, and Shift-drag adds every atom in a box. Escape lets them all go.</li>
+        <li>Delete hides the chosen atoms, Shift+Delete all the others; Undo (Ctrl+Z or ⌘Z) and Show All bring them
+          back.</li>
+        <li>Right-click anything in the view for what you can do with it: hide it, label it, add bonds like it, or see
+          its symmetry and interactions.</li>
+        <li><span class="help-mark">7</span> Under the view, click an element to fade or hide it. Turn the polyhedra, bonds
+          and sublattices on and off.</li>
+        <li><span class="help-mark">8</span> The Structure page gives the cell, the space and magnetic groups, the sites
+          with their Wyckoff positions and symmetries, the moments, and the file's references.</li>
+        <li>Distances and angles carry the file's uncertainties: 2.037(5) Å.</li>
+        <li>On a phone, turn the crystal with one finger and zoom with two.</li>
+      </ul>
+      <div class="help-shots help-shots-wide">
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/structure.webp"><img src="img/structure.webp" width="2240" height="1400" alt="Er₂Ti₂O₇ in Vista: three atoms chosen, with their distances and angle, and a titanium atom's card."></a>
+            <span class="help-mark" data-mark="structure.view" style="--mark-x: 10.3%; --mark-y: 39.1%" aria-hidden="true">1</span>
+            <span class="help-mark" data-mark="structure.head" style="--mark-x: 1.6%; --mark-y: 13.6%" aria-hidden="true">2</span>
+            <span class="help-mark" data-mark="structure.zone" style="--mark-x: 48.6%; --mark-y: 13.6%" aria-hidden="true">3</span>
+            <span class="help-mark" data-mark="structure.save" style="--mark-x: 67%; --mark-y: 13.6%" aria-hidden="true">4</span>
+            <span class="help-mark" data-mark="structure.hover" style="--mark-x: 22.2%; --mark-y: 47.9%" aria-hidden="true">5</span>
+            <span class="help-mark" data-mark="structure.selection" style="--mark-x: 94.8%; --mark-y: 28.3%" aria-hidden="true">6</span>
+            <span class="help-mark" data-mark="structure.legend" style="--mark-x: 42.2%; --mark-y: 91.6%" aria-hidden="true">7</span>
+            <span class="help-mark" data-mark="structure.sites" style="--mark-x: 77.2%; --mark-y: 56.2%" aria-hidden="true">8</span>
+          </div>
+          <figcaption><a href="../#09_Er2Ti2O7_psi2.mcif">Er<sub>2</sub>Ti<sub>2</sub>O<sub>7</sub></a></figcaption>
+        </figure>
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/polyhedron.webp"><img src="img/polyhedron.webp" width="1120" height="940" alt="CuSO₄·5H₂O: the card of a CuO₆ octahedron, with its volume, distortion and bond-valence sum."></a>
+          </div>
+          <figcaption><a href="../#COD_9008253_CuSO4_5H2O.cif">CuSO<sub>4</sub>·5H<sub>2</sub>O</a>: a polyhedron's card</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="help-part" id="symmetry">
+      <h2>Symmetry</h2>
+      <p>Vista finds the crystal's space group, an MCIF's magnetic group and a magnetic structure's spin group, and plays
+        each operation on the structure. Each group is written in one standard setting throughout.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> For a magnetic structure, choose the crystal's group, the magnetic group or
+          the spin group.</li>
+        <li>In the spin group, an operation [U‖R|t] turns the moments by its own spin rotation U, apart from what it does
+          in space; 1̄ is time reversal.</li>
+        <li>The spin group's symbol, over its list, is written as FINDSPINGROUP writes it. The Structure page gives it
+          too, with the spin point group.</li>
+        <li><span class="help-mark">2</span> Write the operations as International Tables does, or in Schönflies's notation.</li>
+        <li><span class="help-mark">3</span> Click an operation to play it: its rotation, its translation and, if it is
+          primed, time reversal.</li>
+        <li>Hover over an operation to see its axis, plane or centre. Right-click to keep it shown; click anywhere to let
+          go.</li>
+        <li>Narrow the list to proper or improper operations, primed or unprimed, or with or without a
+          translation.</li>
+        <li><span class="help-mark">4</span> Slow it down, pause it, or let the camera follow it.</li>
+        <li><span class="help-mark">5</span> Record an operation as a film: turn Record on, and the next one you play is
+          filmed.</li>
+        <li>A film can be MP4, GIF or WebP, from 16:9 to 9:16, up to 2160p and 60 frames a second.</li>
+        <li>Click an atom for the operations that fix it, or two for those of their bond.</li>
+        <li><span class="help-mark">6</span> Draw the symmetry elements, axes, planes and centres, with International
+          Tables' symbols, and hover over one for its operations.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/symmetry.webp"><img src="img/symmetry.webp" width="2240" height="1400" alt="MnF₂'s Symmetry page: a fourfold screw rotation caught as it plays, the symmetry axes drawn."></a>
+          <span class="help-mark" data-mark="symmetry.regime" style="--mark-x: 38.1%; --mark-y: 8.3%" aria-hidden="true">1</span>
+          <span class="help-mark" data-mark="symmetry.notation" style="--mark-x: 70.9%; --mark-y: 8.3%" aria-hidden="true">2</span>
+          <span class="help-mark" data-mark="symmetry.list" style="--mark-x: 79.2%; --mark-y: 58.1%" aria-hidden="true">3</span>
+          <span class="help-mark" data-mark="symmetry.player" style="--mark-x: 52.8%; --mark-y: 85.8%" aria-hidden="true">4</span>
+          <span class="help-mark" data-mark="symmetry.record" style="--mark-x: 59.4%; --mark-y: 85.8%" aria-hidden="true">5</span>
+          <span class="help-mark" data-mark="symmetry.elements" style="--mark-x: 93.6%; --mark-y: 80.6%" aria-hidden="true">6</span>
+        </div>
+        <figcaption><a href="../#01_MnF2_collinear.mcif/symmetry">MnF<sub>2</sub></a></figcaption>
+      </figure>
+    </section>
+
+    <section class="help-part" id="representations">
+      <h2>Representations</h2>
+      <p>The group theory of the crystal and of each of its sites, with its tables.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> Click an atom for its orbit's permutation, magnetic and displacement
+          representations, reduced to irreps. Click an irrep to picture it on the atoms.</li>
+        <li><span class="help-mark">2</span> Its site's multipoles, rank by rank, in the site's own axes, and the levels of
+          a half-integer <i>j</i>.</li>
+        <li><span class="help-mark">3</span> Every Wyckoff orbit's representations at once.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/representations.webp"><img src="img/representations.webp" width="2240" height="1400" alt="MnF₂'s Representations page: a manganese atom chosen, its representations, its site's multipoles and local axes."></a>
+          <span class="help-mark" data-mark="representations.site" style="--mark-x: 94.8%; --mark-y: 28.3%" aria-hidden="true">1</span>
+          <span class="help-mark" data-mark="representations.multipoles" style="--mark-x: 94.8%; --mark-y: 44.6%" aria-hidden="true">2</span>
+          <span class="help-mark" data-mark="representations.orbits" style="--mark-x: 89.4%; --mark-y: 71%" aria-hidden="true">3</span>
+        </div>
+        <figcaption><a href="../#01_MnF2_collinear.mcif/representations">MnF<sub>2</sub></a></figcaption>
+      </figure>
+      <ul class="help-points">
+        <li><span class="help-mark">4</span> Character, product and correlation tables, and the multipoles' functions.</li>
+        <li><span class="help-mark">5</span> For the crystal's point group, each site's group, and each point's and line's
+          little co-group.</li>
+        <li><span class="help-mark">6</span> Click an irrep for its card: its basis functions and its products. Click two
+          for their product.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/tables.webp"><img src="img/tables.webp" width="2240" height="1400" alt="The character table of Er₂Ti₂O₇'s point group, with an irrep's card."></a>
+          <span class="help-mark" data-mark="tables.tabs" style="--mark-x: 49.2%; --mark-y: 17%" aria-hidden="true">4</span>
+          <span class="help-mark" data-mark="tables.groups" style="--mark-x: 75.8%; --mark-y: 61%" aria-hidden="true">5</span>
+          <span class="help-mark" data-mark="tables.irrep" style="--mark-x: 94.8%; --mark-y: 18%" aria-hidden="true">6</span>
+        </div>
+        <figcaption><a href="../#09_Er2Ti2O7_psi2.mcif/tables">Er<sub>2</sub>Ti<sub>2</sub>O<sub>7</sub>'s tables</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="help-part" id="interactions">
+      <h2>Interactions</h2>
+      <p>What the crystal's symmetry allows between its magnetic moments.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> Click two magnetic atoms for their bond's exchange matrix and its
+          Dzyaloshinskii–Moriya vector. Show the bond's whole orbit, with each bond's matrix carried from this one.</li>
+        <li><span class="help-mark">2</span> Write the matrix in the Cartesian basis (<i>x</i>, <i>y</i>, <i>z</i>) or
+          the spherical one (+, −, <i>z</i>), each with its own parameters.</li>
+        <li><span class="help-mark">3</span> The bonds in shells, <b>J</b><sub>1</sub>, <b>J</b><sub>2</sub>, …, with what each allows:
+          <i>J</i>, <b><i>D</i></b> and Γ. Click one to draw its bonds.</li>
+        <li><span class="help-mark">4</span> Where a site's levels split into doublets, choose one for its pseudo-spin's
+          <i>g</i>-tensor and couplings.</li>
+        <li>Click one magnetic atom for its <i>g</i>-tensor and single-ion anisotropy in Stevens operators, in its site's
+          own axes.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/interactions.webp"><img src="img/interactions.webp" width="2240" height="1400" alt="MnF₂'s Interactions page: a bond chosen, the exchange matrix its symmetry allows, and the table of bonds."></a>
+          <span class="help-mark" data-mark="interactions.bond" style="--mark-x: 94.8%; --mark-y: 28.3%" aria-hidden="true">1</span>
+          <span class="help-mark" data-mark="interactions.basis" style="--mark-x: 81.3%; --mark-y: 44.7%" aria-hidden="true">2</span>
+          <span class="help-mark" data-mark="interactions.table" style="--mark-x: 75.1%; --mark-y: 72.4%" aria-hidden="true">3</span>
+          <span class="help-mark" data-mark="interactions.doublets" style="--mark-x: 91.8%; --mark-y: 41.3%" aria-hidden="true">4</span>
+        </div>
+        <figcaption><a href="../#01_MnF2_collinear.mcif/interactions">MnF<sub>2</sub></a></figcaption>
+      </figure>
+    </section>
+
+    <section class="help-part" id="zone">
+      <h2>Brillouin Zone</h2>
+      <p>Click Brillouin Zone above the view to turn the panel over to the crystal's zone.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> The arrow turns it back to the structure.</li>
+        <li><span class="help-mark">2</span> The zone's points and lines with their letters, their little co-groups and
+          their stars. Hover over one for its coordinates; click a row to ring its star.</li>
+        <li>For a magnetic structure, its propagation vectors and their stars, each arm's weight.</li>
+        <li><span class="help-mark">3</span> Its Bragg peaks, for X-rays or neutrons, nuclear and magnetic, on the
+          reciprocal lattice or in its zero layer, with their reflections and the form factors.</li>
+        <li>Show the reciprocal basis vectors and the neighbouring zones; choose how the lines and their labels are drawn.</li>
+        <li>Save the zone's view as a PNG or a TIFF.</li>
+      </ul>
+      <div class="help-shots">
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/zone.webp"><img src="img/zone.webp" width="2240" height="1400" alt="Er₂Ti₂O₇'s Brillouin zone with its labelled points, the star of L ringed."></a>
+            <span class="help-mark" data-mark="zone.back" style="--mark-x: 4.9%; --mark-y: 12.2%" aria-hidden="true">1</span>
+            <span class="help-mark" data-mark="zone.points" style="--mark-x: 74.3%; --mark-y: 54.2%" aria-hidden="true">2</span>
+          </div>
+          <figcaption><a href="../#09_Er2Ti2O7_psi2.mcif/zone">Er<sub>2</sub>Ti<sub>2</sub>O<sub>7</sub>'s zone</a></figcaption>
+        </figure>
+        <figure class="help-shot">
+          <div class="help-frame">
+            <a href="img/scattering.webp"><img src="img/scattering.webp" width="2240" height="1400" alt="Er₂Ti₂O₇'s Bragg peaks for neutrons, nuclear and magnetic, with the table of reflections."></a>
+            <span class="help-mark" data-mark="zone.peaks" style="--mark-x: 78.9%; --mark-y: 22%" aria-hidden="true">3</span>
+          </div>
+          <figcaption><a href="../#09_Er2Ti2O7_psi2.mcif/zone/scattering">Its Bragg peaks</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="help-part" id="display">
+      <h2>Display</h2>
+      <p>Change how the crystal is drawn, and how you look at it.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> Click an atom, or right-click its element under the view, to change how
+          every atom of it looks.</li>
+        <li>Below that, colour one atom, its moment, or every atom on its site.</li>
+        <li>Click a bond for the look of every bond like it. Each ↺ goes back a step.</li>
+        <li><span class="help-mark">2</span> Make it look like VESTA, Jmol or XCrySDen. Draw it as polyhedra, balls and
+          sticks, space-filling spheres or wires.</li>
+        <li>A VESTA file can be drawn as it was saved, with File's Look.</li>
+        <li><span class="help-mark">3</span> Size the atoms by fixed, ionic, covalent or atomic radii; make them matte or
+          glossy; draw their displacement ellipsoids; label them.</li>
+        <li><span class="help-mark">4</span> Size and colour the moments' arrows, colour their sublattices, and draw them
+          all from one origin in the corner.</li>
+        <li><span class="help-mark">5</span> Thicken, colour, dash or dot the bonds; add bonds between any two elements
+          within a range of lengths.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/display.webp"><img src="img/display.webp" width="2240" height="2520" alt="CrI₃ in VESTA's look, with the top of the Display page: style, atoms, moments and bonds."></a>
+          <span class="help-mark" data-mark="display.selection" style="--mark-x: 77.2%; --mark-y: 14.1%" aria-hidden="true">1</span>
+          <span class="help-mark" data-mark="display.style" style="--mark-x: 73.7%; --mark-y: 43%" aria-hidden="true">2</span>
+          <span class="help-mark" data-mark="display.atoms" style="--mark-x: 74.7%; --mark-y: 52.3%" aria-hidden="true">3</span>
+          <span class="help-mark" data-mark="display.moments" style="--mark-x: 76.4%; --mark-y: 70.1%" aria-hidden="true">4</span>
+          <span class="help-mark" data-mark="display.bonds" style="--mark-x: 74.5%; --mark-y: 98.9%" aria-hidden="true">5</span>
+        </div>
+        <figcaption><a href="../#17_CrI3_ferromagnet.mcif/display">CrI<sub>3</sub></a> in VESTA's look</figcaption>
+      </figure>
+      <ul class="help-points">
+        <li><span class="help-mark">6</span> Choose the polyhedra's centres and ligands, and how solid and glossy they
+          look.</li>
+        <li><span class="help-mark">7</span> Draw more cells or part of one (1/3 is fine), or <a href="#slab">a slab</a>.
+          Set the lines' width and colour, or hide the axes in the corner.</li>
+        <li><span class="help-mark">8</span> Light it from over your shoulder, head-on, the side or flat; drag the light's
+          spot round the sphere.</li>
+        <li>Cast shadows, darken where atoms meet, fade what lies further back, and outline the atoms, bonds and arrows.</li>
+        <li>Set the background to any colour, and stand the structure on a floor.</li>
+        <li><span class="help-mark">9</span> Look along any [<i>uvw</i>] or normal to any (<i>hkl</i>); turn it by 15°,
+          or let it turn by itself.</li>
+        <li><span class="help-mark">10</span> Save as Default keeps your choices for next time; Reset All goes back.</li>
+        <li>Over the view, <code>a</code>, <code>b</code> and <code>c</code> look along the axes, <code>r</code> resets
+          it, <code>p</code> turns the polyhedra on and off, the arrows turn it, and <code>+</code> and <code>−</code>
+          zoom.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/display-view.webp"><img src="img/display-view.webp" width="2240" height="3120" alt="CrI₃, two cells by two, seen along [001], with the foot of the Display page: polyhedra, unit cells, the view and Save as Default."></a>
+          <span class="help-mark" data-mark="display.polyhedra" style="--mark-x: 76.7%; --mark-y: 13.9%" aria-hidden="true">6</span>
+          <span class="help-mark" data-mark="display.cells" style="--mark-x: 76.7%; --mark-y: 35.7%" aria-hidden="true">7</span>
+          <span class="help-mark" data-mark="display.shading" style="--mark-x: 75.8%; --mark-y: 50.4%" aria-hidden="true">8</span>
+          <span class="help-mark" data-mark="display.view" style="--mark-x: 74.4%; --mark-y: 85.3%" aria-hidden="true">9</span>
+          <span class="help-mark" data-mark="display.save" style="--mark-x: 73%; --mark-y: 96.5%" aria-hidden="true">10</span>
+        </div>
+        <figcaption><a href="../#17_CrI3_ferromagnet.mcif/display">CrI<sub>3</sub></a>, two cells by two, along [001]</figcaption>
+      </figure>
+    </section>
+
+    <section class="help-part" id="slab">
+      <h2>Slab</h2>
+      <p>Draw the part of the crystal between two lattice planes: a single layer, or a surface.</p>
+      <ul class="help-points">
+        <li><span class="help-mark">1</span> On the Display page, under Unit Cells, set Boundary to Slab.</li>
+        <li><span class="help-mark">2</span> Type the plane (<i>hkl</i>), or pick its normal from the crystal's symmetry
+          directions.</li>
+        <li><span class="help-mark">3</span> The strip marks each plane of atoms along the normal. Drag a handle to move a
+          face, or the band between them to move both.</li>
+        <li>A handle catches at the middle of a gap between planes of atoms; hold Shift to place it anywhere.</li>
+        <li><span class="help-mark">4</span> Or type the faces' heights, in units of the planes' spacing.</li>
+        <li><span class="help-mark">5</span> Make the slab wider or narrower across.</li>
+        <li><span class="help-mark">6</span> Hide the tint on its faces, or the arrow along its normal.</li>
+        <li>Cells goes back to the cells; the slab is kept for when you choose Slab again.</li>
+      </ul>
+      <figure class="help-shot">
+        <div class="help-frame">
+          <a href="img/slab.webp"><img src="img/slab.webp" width="2240" height="1400" alt="One layer of CrCl₃, drawn as a slab between two (001) planes, with the Display page's Unit Cells controls."></a>
+          <span class="help-mark" data-mark="slab.boundary" style="--mark-x: 86.2%; --mark-y: 34.5%" aria-hidden="true">1</span>
+          <span class="help-mark" data-mark="slab.plane" style="--mark-x: 83.6%; --mark-y: 38.5%" aria-hidden="true">2</span>
+          <span class="help-mark" data-mark="slab.strip" style="--mark-x: 68.6%; --mark-y: 49.1%" aria-hidden="true">3</span>
+          <span class="help-mark" data-mark="slab.normal" style="--mark-x: 75.3%; --mark-y: 54.7%" aria-hidden="true">4</span>
+          <span class="help-mark" data-mark="slab.across" style="--mark-x: 77.5%; --mark-y: 58.7%" aria-hidden="true">5</span>
+          <span class="help-mark" data-mark="slab.marks" style="--mark-x: 68.2%; --mark-y: 82.6%" aria-hidden="true">6</span>
+        </div>
+        <figcaption><a href="../#230/153_CrCl3.cif/display">CrCl<sub>3</sub></a>: one layer</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

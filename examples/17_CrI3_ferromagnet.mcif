@@ -1,0 +1,87 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_CrI3_ferromagnet
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'CrI3: honeycomb ferromagnet'
+_chemical_formula_sum 'Cr I3'
+_exptl_crystal_magnetic_properties_details
+;
+CrI3, a van der Waals honeycomb ferromagnet: its Cr moments along c, normal to the layers.
+The nuclear structure: McGuire et al. (citation 1; their table 1), single-crystal x-ray diffraction at 90 K, R-3,
+hexagonal axes, a = 6.867(4), c = 19.807(17) A; Cr on 6c (1/3,2/3,0.33299), I on 18f (0.31677,0.33453,0.41230); the
+low-temperature, rhombohedral stacking. T_C = 61 K (citation 1), the moments along c.
+The ordered moment: Chen et al. (citation 2; neutron diffraction), 3.0(2) muB a Cr at 4 K.
+The nuclear structure (above T_C) and the moment come from separate measurements. Moment components in muB along the unit
+cell vectors. I without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'Chem. Mater.' 27 612 2015 10.1021/cm504242t 'Coupling of crystal structure and magnetism in the layered, ferromagnetic insulator CrI3'
+2 'Phys. Rev. X' 8 041028 2018 10.1103/PhysRevX.8.041028 'Topological spin excitations in honeycomb ferromagnet CrI3'
+
+_transition_temperature 61
+_experiment_temperature 4
+_parent_space_group.name_H-M_alt 'R -3'
+_parent_space_group.IT_number 148
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0 0 0]
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc 'b,a,-c;0,0,0'
+_space_group_magn.number_BNS 148.17
+_space_group_magn.name_BNS "R-3"
+_cell_length_a 6.86700
+_cell_length_b 6.86700
+_cell_length_c 19.80700
+_cell_angle_alpha 90.0000
+_cell_angle_beta 90.0000
+_cell_angle_gamma 120.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -y,x-y,z,+1
+4 y,-x+y,-z,+1
+5 -x+y,-x,z,+1
+6 x-y,x,-z,+1
+7 x+2/3,y+1/3,z+1/3,+1
+8 -x+2/3,-y+1/3,-z+1/3,+1
+9 -y+2/3,x-y+1/3,z+1/3,+1
+10 y+2/3,-x+y+1/3,-z+1/3,+1
+11 -x+y+2/3,-x+1/3,z+1/3,+1
+12 x-y+2/3,x+1/3,-z+1/3,+1
+13 x+1/3,y+2/3,z+2/3,+1
+14 -x+1/3,-y+2/3,-z+2/3,+1
+15 -y+1/3,x-y+2/3,z+2/3,+1
+16 y+1/3,-x+y+2/3,-z+2/3,+1
+17 -x+y+1/3,-x+2/3,z+2/3,+1
+18 x-y+1/3,x+2/3,-z+2/3,+1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Cr1 Cr 0.33333 0.66667 0.33299 1
+I1 I 0.31677 0.33453 0.41230 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Cr1 -0.0000 -0.0000 3.0000

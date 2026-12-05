@@ -1,0 +1,95 @@
+#\#CIF_2.0
+# Generated structure model; see provenance inside this file and README.txt.
+data_02_MnTe_collinear
+_audit_creation_date '2026-10-10'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0'
+_chemical_name_common 'MnTe: ideal collinear NNN-axis domain'
+_chemical_formula_sum 'Mn Te'
+_cell_formula_units_Z 2
+_exptl_crystal_magnetic_properties_details
+;
+MnTe: ideal collinear NNN-axis domain
+Constructed representative of the supplied manuscript model. All nuclear species are included.
+Magnetic moment components are in mu_B along UNIT crystallographic axes, not fractional coordinates or Cartesian components.
+Atoms without a moment-loop entry have zero magnetic moment in this idealized model.
+Manuscript k=0 layer antiferromagnet, choosing the in-plane [1,2,0] domain. Strict zero c-axis weak ferromagnetism and equal antiparallel Mn moments.
+Complete nuclear structure from MAGNDATA 0.1155 (ICSD 36952, nuclear parameters at 293 K), with 240 K magnetic reference amplitude 3.541(12) muB. This is not a simultaneous 240 K nuclear refinement.
+The published/database rounded crystal-axis components (2.045,4.089,0) do not obey my=2mx exactly. They are replaced by (M/sqrt(3),2M/sqrt(3),0), M=3.541 muB, and special Te fractions are restored to exact 1/3,2/3.
+MAGNDATA 0.800, based on Kunitomi et al. (1964) cited by the manuscript, is supplied separately. Its in-plane moment direction was an arbitrary database choice; the nonrelativistic representation is unchanged by a global spin rotation.
+Propagation vectors in parent reciprocal coordinates: [[0, 0, 0]]
+Source records:
+Z. Liu et al., Phys. Rev. X 16, 031033 (2026); MAGNDATA 0.1155.
+DOI: 10.1103/589s-s1yy
+https://cryst.ehu.es/magndata/index.php?index=0.1155
+N. Kunitomi, Y. Hamaguchi and S. Anzai, Journal de Physique 25, 568-574 (1964).
+DOI: 10.1051/jphys:01964002505056800
+https://cryst.ehu.es/magndata/index.php?index=0.800
+;
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.DOI
+1 "The antiferromagnetic structure deformations in CoO and MnTe" "Acta Crystallogr." "6" "396" "398" 1953 "10.1107/S0365110X53001101"
+2 "Neutron diffraction study on manganese telluride" "J. Phys. (Paris)" "25" "568" "574" 1964 "10.1051/jphys:01964002505056800"
+loop_
+_citation_author.citation_id
+_citation_author.name
+1 "Greenwald, S."
+2 "Kunitomi, N."
+2 "Hamaguchi, Y."
+2 "Anzai, S."
+_parent_space_group.name_H-M_alt 'P 63/m m c'
+_parent_space_group.IT_number 194
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0.000000000000 0.000000000000 0.000000000000]
+_space_group_magn.number_BNS 63.462
+_space_group_magn.name_BNS "Cm'c'm"
+_space_group_magn.transform_BNS_Pp_abc 'a,a+2b,c;0,0,0'
+_cell_length_a 4.150200000000
+_cell_length_b 4.150200000000
+_cell_length_c 6.719300000000
+_cell_angle_alpha 90.000000000000
+_cell_angle_beta 90.000000000000
+_cell_angle_gamma 120.000000000000
+_cell_volume 100.2288426393
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -x,-y,z+1/2,+1
+4 x,y,-z+1/2,+1
+5 -x+y,y,-z+1/2,-1
+6 x-y,-y,z+1/2,-1
+7 x-y,-y,-z,-1
+8 -x+y,y,z,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 'x,y,z,+1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Mn1 Mn 2 0.000000000000 0.000000000000 0.000000000000 1.00000000
+Te1 Te 2 0.333333333333 0.666666666667 0.250000000000 1.00000000
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+_atom_site_moment.magnitude
+Mn1 2.044397303200 4.088794606401 0.000000000000 3.541000000000

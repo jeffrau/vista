@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../../230/">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The 230 Space Groups · Vista VR</title>
+  <meta name="description" content="A crystal for each of the 230 space groups, inspired by Frank Hoffmann's Space Group List Project, each opening in Vista; also available as a poster.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../katex-stix.css">
+  <link rel="stylesheet" href="../style.css">
+  <!-- The page's icon (the logo on a black square, drawn for a tab's size: tools/app-icons.mjs), an .ico alone, as every
+       browser takes (Firefox takes an SVG over any other, and keeps a page's old icons a week). -->
+  <link rel="icon" href="../brand/vista-tab.ico" sizes="16x16 32x32 48x48">
+  <!-- Installable as an app (the user's): its manifest, the bar's colour, iOS's home-screen icon. -->
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
+  <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
+  <!-- Google Analytics (the user's: the same GA4 property as jeffrau.ca, its visits under /vista/), loaded as Prism
+       loads it: only over the web, never from a local server (the user's own, the tests'). Its tag (160 kB) asked for
+       once the page has loaded, never alongside the page's own files (on a phone's connection it held the start page's
+       cards back 0.12 s); the visit kept until it comes. -->
+  <script>
+    if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-ZH40EKV8PE');
+      addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-ZH40EKV8PE' })), { once: true });
+    }
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs"
+    }
+  }
+  </script>
+  <!-- The page's modules and its list asked for at once (as the start page's: tests/loading.test.js keeps them whole),
+       not each once the module before it had come. -->
+  <link rel="preload" href="index.json" as="fetch" crossorigin>
+  <!-- The 230 (index.json): a card for each, filtered by its number or crystal system; each opens its crystal in Vista (../#230/<file>). -->
+  <link rel="modulepreload" href="../src/chunk-VCYLB66U.js">
+  <link rel="modulepreload" href="../src/chunk-3UZEY7I7.js">
+  <link rel="modulepreload" href="../src/chunk-CKHS3NXO.js">
+  <script type="module" src="../src/space-groups-page.js"></script>
+  <!-- In a headset (WEBXR-PLAN.md): apart from vista's code. -->
+  <script type="module" src="../xr/stay.js"></script>
+</head>
+<body>
+  <nav class="topbar">
+    <!-- The brand, as Vista's page has it: back to Vista. -->
+    <a class="brand" aria-label="Vista" href="../"><svg class="brand-mark" viewBox="40 20 400 440" aria-hidden="true">
+      <g class="brand-edges"><line x1="240" y1="69" x2="388.09" y2="154.5"/><line x1="388.09" y1="154.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="411"/><line x1="240" y1="411" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="91.91" y2="154.5"/><line x1="91.91" y1="154.5" x2="240" y2="69"/><line x1="240" y1="69" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="69"/></g>
+      <g class="brand-ligands"><circle cx="240" cy="69" r="30"/><circle cx="388.09" cy="154.5" r="30"/><circle cx="388.09" cy="325.5" r="30"/><circle cx="240" cy="411" r="30"/><circle cx="91.91" cy="325.5" r="30"/><circle cx="91.91" cy="154.5" r="30"/></g>
+      <circle class="brand-centre" cx="240" cy="240" r="46"/>
+    </svg><span class="brand-name">Vista</span></a>
+    <!-- Home (the user's): jeffrau.ca by its logo (brand/jeffrau.webp, the site's icon, from its 350 px original), at the
+         bar's right end on every page. -->
+    <a class="home-link" href="https://jeffrau.ca/" title="jeffrau.ca" aria-label="jeffrau.ca"><img src="../brand/jeffrau.webp" alt="" width="32" height="32"></a>
+  </nav>
+  <main>
+    <section class="hero">
+      <h1>The 230 Space Groups</h1>
+      <p>A crystal for each space group, inspired by Frank Hoffmann's
+        <a href="https://crystalsymmetry.wordpress.com/230-2/" rel="noopener" target="_blank">Space Group List Project</a>. Also available as <a href="https://jeffrau.ca/space-groups/" rel="noopener" target="_blank">a poster</a>.
+        Some of Hoffmann's compounds are replaced by others of the same space group, where theirs has no open file, a
+        disordered or very large structure, or a file Vista finds in another group, or where a better-known compound
+        serves; a card's note says why.</p>
+    </section>
+    <!-- The filters, as Find Γ's MAGNDATA page has them (the user's): a search (a number, a symbol, a compound or a formula) applied by Enter or Search, the crystal system's pills at once. -->
+    <form class="card filters" id="filters" action="">
+      <div class="filter-row">
+        <div class="field list-search"><label for="search">Search</label>
+          <span class="search-box"><input type="text" name="q" id="search" placeholder="Number, symbol, name or formula" size="1" autocomplete="off"><button type="submit" class="button secondary">Search</button></span></div>
+        <div class="field"><span id="system-label">Crystal System</span>
+          <div class="pills" id="systems" role="radiogroup" aria-labelledby="system-label"></div>
+        </div>
+      </div>
+    </form>
+    <div class="start-cards list-cards" id="list"></div>
+    <p class="list-none" id="none" hidden>None</p>
+    <p class="footnote">The files are from the <a href="https://www.crystallography.net/" rel="noopener" target="_blank">Crystallography
+      Open Database</a> (public domain) and the <a href="https://aflow.org/prototype-encyclopedia/" rel="noopener" target="_blank">AFLOW
+      Library of Crystallographic Prototypes</a>.</p>
+  </main>
+</body>
+</html>

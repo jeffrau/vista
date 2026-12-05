@@ -1,0 +1,106 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_Co3Sn2S2_kagome_ferromagnet
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'Co3Sn2S2: kagome ferromagnet'
+_chemical_formula_sum 'Co3 S2 Sn2'
+_exptl_crystal_magnetic_properties_details
+;
+Co3Sn2S2, a shandite with kagome Co layers: a ferromagnet and magnetic Weyl semimetal.
+The nuclear structure: Vaqueiro and Sobany (citation 1; COD 1528948, no temperature given), R-3m, hexagonal axes,
+a = 5.35739, c = 13.1274 A; Co on 9d (1/2,0,1/2), Sn on 3a and 3b, S on 6c (z 0.283).
+The order: Soh et al. (citation 2; single-crystal and polarized neutron diffraction): ferromagnetic, the moments along
+c, 0.39(2) muB a Co at 10 K, T_C = 177 K (a small in-plane antiferromagnetic part, which they cannot rule out, left out).
+Moment components in muB along the unit cell vectors. Sn and S without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'Solid State Sci.' 11 513 2009 10.1016/j.solidstatesciences.2008.06.017 'A powder neutron diffraction study of the metallic ferromagnet Co3Sn2S2'
+2 'Phys. Rev. B' 105 094435 2022 10.1103/PhysRevB.105.094435 'Magnetic structure of the topological semimetal Co3Sn2S2'
+
+_transition_temperature 177
+_experiment_temperature 10
+_parent_space_group.name_H-M_alt 'R -3 m'
+_parent_space_group.IT_number 166
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0 0 0]
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc 'a,b,c;0,0,0'
+_space_group_magn.number_BNS 166.101
+_space_group_magn.name_BNS "R-3m'"
+_cell_length_a 5.35739
+_cell_length_b 5.35739
+_cell_length_c 13.12740
+_cell_angle_alpha 90.0000
+_cell_angle_beta 90.0000
+_cell_angle_gamma 120.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x+1,-y,-z,+1
+3 -y+1,x-y,z,+1
+4 y+1,-x+y+1,-z,+1
+5 -x+y+1,-x+1,z,+1
+6 x-y+1,x,-z,+1
+7 y+1,x,-z,-1
+8 -y+1,-x+1,z,-1
+9 x-y,-y,-z,-1
+10 -x+y+1,y,z,-1
+11 -x+1,-x+y+1,-z,-1
+12 x+1,x-y,z,-1
+13 x+2/3,y+1/3,z+1/3,+1
+14 -x+2/3,-y+1/3,-z+1/3,+1
+15 -y+2/3,x-y+1/3,z+1/3,+1
+16 y+2/3,-x+y+1/3,-z+1/3,+1
+17 -x+y+2/3,-x+1/3,z+1/3,+1
+18 x-y+2/3,x+1/3,-z+1/3,+1
+19 y+2/3,x+1/3,-z+1/3,-1
+20 -y+2/3,-x+1/3,z+1/3,-1
+21 x-y+2/3,-y+1/3,-z+1/3,-1
+22 -x+y+2/3,y+1/3,z+1/3,-1
+23 -x+2/3,-x+y+1/3,-z+1/3,-1
+24 x+2/3,x-y+1/3,z+1/3,-1
+25 x+1/3,y+2/3,z+2/3,+1
+26 -x+1/3,-y+2/3,-z+2/3,+1
+27 -y+1/3,x-y+2/3,z+2/3,+1
+28 y+1/3,-x+y+2/3,-z+2/3,+1
+29 -x+y+1/3,-x+2/3,z+2/3,+1
+30 x-y+1/3,x+2/3,-z+2/3,+1
+31 y+1/3,x+2/3,-z+2/3,-1
+32 -y+1/3,-x+2/3,z+2/3,-1
+33 x-y+1/3,-y+2/3,-z+2/3,-1
+34 -x+y+1/3,y+2/3,z+2/3,-1
+35 -x+1/3,-x+y+2/3,-z+2/3,-1
+36 x+1/3,x-y+2/3,z+2/3,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Co1 Co 0.50000 0.00000 0.50000 1
+Sn1 Sn 0.00000 0.00000 0.00000 1
+Sn2 Sn 0.00000 0.00000 0.50000 1
+S1 S 0.00000 0.00000 0.28300 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Co1 -0.0000 -0.0000 0.3900

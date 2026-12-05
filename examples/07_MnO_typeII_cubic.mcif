@@ -1,0 +1,217 @@
+#\#CIF_2.0
+# Generated structure model; see provenance inside this file and README.txt.
+data_07_MnO_typeII_cubic
+_audit_creation_date '2026-10-10'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0'
+_chemical_name_common 'MnO: ideal cubic type-II single-Q antiferromagnet'
+_chemical_formula_sum 'Mn O'
+_cell_formula_units_Z 32
+_exptl_crystal_magnetic_properties_details
+;
+MnO: ideal cubic type-II single-Q antiferromagnet
+Constructed representative of the supplied manuscript model. All nuclear species are included.
+Magnetic moment components are in mu_B along UNIT crystallographic axes, not fractional coordinates or Cartesian components.
+Atoms without a moment-loop entry have zero magnetic moment in this idealized model.
+Ideal cubic rocksalt nuclear structure matching the manuscript's Fm-3m crystallographic parent, with type-II k=(1/2,1/2,1/2) order in a 2x2x2 conventional cubic supercell. The selected domain has spin-space parent R-3m, not the full cubic group.
+Mn moment on parent coordinate r is (2.31,2.31,-4.62)*(-1)^(r_x+r_y+r_z) muB. The sum r_x+r_y+r_z is integral on the fcc Mn sublattice. Moments lie in the (111) sheets along [1,1,-2].
+Lattice a=4.446 A, direction and component scale retained from MAGNDATA 1.31. The resulting vector length is 5.6583213 muB (database rounded value 5.66). Treat this as the source total-scattering-model reference scale, not a new determination of a saturation or ordered moment. Unit-moment companion supplied.
+The paper mentions a rhombohedral contraction; this main file intentionally uses its ideal cubic positional model. The small monoclinic displacements and out-of-plane modulation discussed by Goodwin et al. are also omitted, as required for the strictly collinear ideal example. This is not an exact low-temperature experimental nuclear refinement.
+Propagation vectors in parent reciprocal coordinates: [[0.5, 0.5, 0.5]]
+Source records:
+A. L. Goodwin, M. G. Tucker, M. T. Dove and D. A. Keen, Phys. Rev. Lett. 96, 047209 (2006); nuclear model ICSD 9864.
+DOI: 10.1103/PhysRevLett.96.047209
+https://cryst.ehu.es/magndata/index.php?index=1.31
+;
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.DOI
+1 "Neutron Diffraction by Paramagnetic and Antiferromagnetic Substances" "Phys. Rev." "83" "333" "345" 1951 "10.1103/PhysRev.83.333"
+2 "Magnetic Structures of MnO, FeO, CoO, and NiO" "Phys. Rev." "110" "1333" "1341" 1958 "10.1103/PhysRev.110.1333"
+3 "Magnetic Structure of MnO at 10 K from Total Neutron Scattering Data" "Phys. Rev. Lett." "96" "047209" ? 2006 "10.1103/PhysRevLett.96.047209"
+loop_
+_citation_author.citation_id
+_citation_author.name
+1 "Shull, C. G."
+1 "Strauser, W. A."
+1 "Wollan, E. O."
+2 "Roth, W. L."
+3 "Goodwin, Andrew L."
+3 "Tucker, Matthew G."
+3 "Dove, Martin T."
+3 "Keen, David A."
+_parent_space_group.name_H-M_alt 'F m -3 m'
+_parent_space_group.IT_number 225
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+_parent_space_group.child_transform_Pp_abc '2a,2b,2c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0.500000000000 0.500000000000 0.500000000000]
+_space_group_magn.number_BNS 15.90
+_space_group_magn.name_BNS 'C_c2/c'
+_space_group_magn.transform_BNS_Pp_abc '-1/4a-1/4b+1/2c,1/4a-1/4b,1/2a+1/2b;0,0,0'
+_cell_length_a 8.892000000000
+_cell_length_b 8.892000000000
+_cell_length_c 8.892000000000
+_cell_angle_alpha 90.000000000000
+_cell_angle_beta 90.000000000000
+_cell_angle_gamma 90.000000000000
+_cell_volume 703.0696682880
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -y,-x,-z,-1
+4 y,x,z,-1
+5 x+3/4,y,z+3/4,-1
+6 -x+3/4,-y,-z+3/4,-1
+7 -y+3/4,-x,-z+3/4,+1
+8 y+3/4,x,z+3/4,+1
+9 x+1/2,y,z+1/2,+1
+10 -x+1/2,-y,-z+1/2,+1
+11 -y+1/2,-x,-z+1/2,-1
+12 y+1/2,x,z+1/2,-1
+13 x+1/4,y,z+1/4,-1
+14 -x+1/4,-y,-z+1/4,-1
+15 -y+1/4,-x,-z+1/4,+1
+16 y+1/4,x,z+1/4,+1
+17 x,y+1/4,z+1/4,-1
+18 -x,-y+1/4,-z+1/4,-1
+19 -y,-x+1/4,-z+1/4,+1
+20 y,x+1/4,z+1/4,+1
+21 x+3/4,y+1/4,z,+1
+22 -x+3/4,-y+1/4,-z,+1
+23 -y+3/4,-x+1/4,-z,-1
+24 y+3/4,x+1/4,z,-1
+25 x+1/2,y+1/4,z+3/4,-1
+26 -x+1/2,-y+1/4,-z+3/4,-1
+27 -y+1/2,-x+1/4,-z+3/4,+1
+28 y+1/2,x+1/4,z+3/4,+1
+29 x+1/4,y+1/4,z+1/2,+1
+30 -x+1/4,-y+1/4,-z+1/2,+1
+31 -y+1/4,-x+1/4,-z+1/2,-1
+32 y+1/4,x+1/4,z+1/2,-1
+33 x,y+1/2,z+1/2,+1
+34 -x,-y+1/2,-z+1/2,+1
+35 -y,-x+1/2,-z+1/2,-1
+36 y,x+1/2,z+1/2,-1
+37 x+3/4,y+1/2,z+1/4,-1
+38 -x+3/4,-y+1/2,-z+1/4,-1
+39 -y+3/4,-x+1/2,-z+1/4,+1
+40 y+3/4,x+1/2,z+1/4,+1
+41 x+1/2,y+1/2,z,+1
+42 -x+1/2,-y+1/2,-z,+1
+43 -y+1/2,-x+1/2,-z,-1
+44 y+1/2,x+1/2,z,-1
+45 x+1/4,y+1/2,z+3/4,-1
+46 -x+1/4,-y+1/2,-z+3/4,-1
+47 -y+1/4,-x+1/2,-z+3/4,+1
+48 y+1/4,x+1/2,z+3/4,+1
+49 x,y+3/4,z+3/4,-1
+50 -x,-y+3/4,-z+3/4,-1
+51 -y,-x+3/4,-z+3/4,+1
+52 y,x+3/4,z+3/4,+1
+53 x+3/4,y+3/4,z+1/2,+1
+54 -x+3/4,-y+3/4,-z+1/2,+1
+55 -y+3/4,-x+3/4,-z+1/2,-1
+56 y+3/4,x+3/4,z+1/2,-1
+57 x+1/2,y+3/4,z+1/4,-1
+58 -x+1/2,-y+3/4,-z+1/4,-1
+59 -y+1/2,-x+3/4,-z+1/4,+1
+60 y+1/2,x+3/4,z+1/4,+1
+61 x+1/4,y+3/4,z,+1
+62 -x+1/4,-y+3/4,-z,+1
+63 -y+1/4,-x+3/4,-z,-1
+64 y+1/4,x+3/4,z,-1
+65 x,y+3/4,z+1/4,+1
+66 -x,-y+3/4,-z+1/4,+1
+67 -y,-x+3/4,-z+1/4,-1
+68 y,x+3/4,z+1/4,-1
+69 x+3/4,y+3/4,z,-1
+70 -x+3/4,-y+3/4,-z,-1
+71 -y+3/4,-x+3/4,-z,+1
+72 y+3/4,x+3/4,z,+1
+73 x+1/2,y+3/4,z+3/4,+1
+74 -x+1/2,-y+3/4,-z+3/4,+1
+75 -y+1/2,-x+3/4,-z+3/4,-1
+76 y+1/2,x+3/4,z+3/4,-1
+77 x+1/4,y+3/4,z+1/2,-1
+78 -x+1/4,-y+3/4,-z+1/2,-1
+79 -y+1/4,-x+3/4,-z+1/2,+1
+80 y+1/4,x+3/4,z+1/2,+1
+81 x,y,z+1/2,-1
+82 -x,-y,-z+1/2,-1
+83 -y,-x,-z+1/2,+1
+84 y,x,z+1/2,+1
+85 x+3/4,y,z+1/4,+1
+86 -x+3/4,-y,-z+1/4,+1
+87 -y+3/4,-x,-z+1/4,-1
+88 y+3/4,x,z+1/4,-1
+89 x+1/2,y,z,-1
+90 -x+1/2,-y,-z,-1
+91 -y+1/2,-x,-z,+1
+92 y+1/2,x,z,+1
+93 x+1/4,y,z+3/4,+1
+94 -x+1/4,-y,-z+3/4,+1
+95 -y+1/4,-x,-z+3/4,-1
+96 y+1/4,x,z+3/4,-1
+97 x,y+1/4,z+3/4,+1
+98 -x,-y+1/4,-z+3/4,+1
+99 -y,-x+1/4,-z+3/4,-1
+100 y,x+1/4,z+3/4,-1
+101 x+3/4,y+1/4,z+1/2,-1
+102 -x+3/4,-y+1/4,-z+1/2,-1
+103 -y+3/4,-x+1/4,-z+1/2,+1
+104 y+3/4,x+1/4,z+1/2,+1
+105 x+1/2,y+1/4,z+1/4,+1
+106 -x+1/2,-y+1/4,-z+1/4,+1
+107 -y+1/2,-x+1/4,-z+1/4,-1
+108 y+1/2,x+1/4,z+1/4,-1
+109 x+1/4,y+1/4,z,-1
+110 -x+1/4,-y+1/4,-z,-1
+111 -y+1/4,-x+1/4,-z,+1
+112 y+1/4,x+1/4,z,+1
+113 x,y+1/2,z,-1
+114 -x,-y+1/2,-z,-1
+115 -y,-x+1/2,-z,+1
+116 y,x+1/2,z,+1
+117 x+3/4,y+1/2,z+3/4,+1
+118 -x+3/4,-y+1/2,-z+3/4,+1
+119 -y+3/4,-x+1/2,-z+3/4,-1
+120 y+3/4,x+1/2,z+3/4,-1
+121 x+1/2,y+1/2,z+1/2,-1
+122 -x+1/2,-y+1/2,-z+1/2,-1
+123 -y+1/2,-x+1/2,-z+1/2,+1
+124 y+1/2,x+1/2,z+1/2,+1
+125 x+1/4,y+1/2,z+1/4,+1
+126 -x+1/4,-y+1/2,-z+1/4,+1
+127 -y+1/4,-x+1/2,-z+1/4,-1
+128 y+1/4,x+1/2,z+1/4,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 'x,y,z,+1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Mn1 Mn 32 0.000000000000 0.000000000000 0.000000000000 1.00000000
+O1 O 32 0.250000000000 0.000000000000 0.000000000000 1.00000000
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+_atom_site_moment.magnitude
+Mn1 2.310000000000 2.310000000000 -4.620000000000 5.658321305829

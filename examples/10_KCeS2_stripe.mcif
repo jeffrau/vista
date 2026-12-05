@@ -1,0 +1,121 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_KCeS2_stripe
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'KCeS2: stripe-yz order'
+_chemical_formula_sum 'K Ce S2'
+_exptl_crystal_magnetic_properties_details
+;
+Delafossite KCeS2, a triangular-lattice antiferromagnet: the stripe-yz order of Kulbakov et al. (citation 1; neutron
+powder diffraction, 72 mK), with their corrigendum's numbers (citation 2): z(S) = 0.26(2) in the cell of Plug and
+Verschoor (Acta Cryst. B 32, 1856 (1976)), and the ordered moment 0.79(2) muB.
+The nuclear structure: R-3m, hexagonal axes, a = 4.2242(1) A and c = 21.836(1) A at 72 mK; Ce on 3a (0,0,0), K on 3b
+(0,0,1/2), S on 6c (0,0,z). (The papers give z(S) alone; with Ce on 3a, Ce-S is 2.92 A and K-S 3.18 A, swapped 3.18
+and 2.92.)
+The order: k = (0,-1/2,1/2) in hexagonal axes (their figure 2), collinear, the Gamma_2 irrep, each moment in the
+plane and at right angles to a, the rows along a ferromagnetic, the sign cos(2 pi k.r); their out-of-plane canting,
+(5.5 +- 5) deg and without significant effect on the fit, left out. T_N about 430 mK (their order parameter's fit).
+The magnetic supercell (a, 2b, 2c). Moment components in muB along the unit cell vectors. K and S without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'J. Phys.: Condens. Matter' 33 425802 2021 10.1088/1361-648X/ac15d6 'Stripe-yz magnetic order in the triangular-lattice antiferromagnet KCeS2'
+2 'J. Phys.: Condens. Matter' 36 509501 2024 10.1088/1361-648X/ad7dc7 'Corrigendum: Stripe-yz magnetic order in the triangular-lattice antiferromagnet KCeS2'
+
+_transition_temperature 0.43
+_experiment_temperature 0.072
+_parent_space_group.name_H-M_alt 'R -3 m'
+_parent_space_group.IT_number 166
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0 -1/2 1/2]
+_parent_space_group.child_transform_Pp_abc 'a,2b,2c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc '-1/3a-1/3b-1/3c,a,-2/3a-2/3b+1/3c;-1/2,0,0'
+_space_group_magn.number_BNS 15.90
+_space_group_magn.name_BNS "C_c2/c"
+_cell_length_a 4.22420
+_cell_length_b 8.44840
+_cell_length_c 43.67200
+_cell_angle_alpha 90.0000
+_cell_angle_beta 90.0000
+_cell_angle_gamma 120.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x+1,-y+1,-z,+1
+3 x-2y+1,-y+1,-z,-1
+4 -x+2y,y,z,-1
+5 x+1/3,y+1/3,z+5/6,-1
+6 -x+1/3,-y+1/3,-z+5/6,-1
+7 x-2y+1/3,-y+1/3,-z+5/6,+1
+8 -x+2y+1/3,y+1/3,z+5/6,+1
+9 x+2/3,y+2/3,z+2/3,+1
+10 -x+2/3,-y+2/3,-z+2/3,+1
+11 x-2y+2/3,-y+2/3,-z+2/3,-1
+12 -x+2y+2/3,y+2/3,z+2/3,-1
+13 x,y,z+1/2,-1
+14 -x+1,-y+1,-z+1/2,-1
+15 x-2y+1,-y+1,-z+1/2,+1
+16 -x+2y,y,z+1/2,+1
+17 x+1/3,y+1/3,z+1/3,+1
+18 -x+1/3,-y+1/3,-z+1/3,+1
+19 x-2y+1/3,-y+1/3,-z+1/3,-1
+20 -x+2y+1/3,y+1/3,z+1/3,-1
+21 x+2/3,y+2/3,z+1/6,-1
+22 -x+2/3,-y+2/3,-z+1/6,-1
+23 x-2y+2/3,-y+2/3,-z+1/6,+1
+24 -x+2y+2/3,y+2/3,z+1/6,+1
+25 x,y+1/2,z,-1
+26 -x+1,-y+1/2,-z,-1
+27 x-2y+1,-y+1/2,-z,+1
+28 -x+2y,y+1/2,z,+1
+29 x+1/3,y+5/6,z+5/6,+1
+30 -x+1/3,-y+5/6,-z+5/6,+1
+31 x-2y+1/3,-y+5/6,-z+5/6,-1
+32 -x+2y+1/3,y+5/6,z+5/6,-1
+33 x+2/3,y+1/6,z+2/3,-1
+34 -x+2/3,-y+1/6,-z+2/3,-1
+35 x-2y+2/3,-y+1/6,-z+2/3,+1
+36 -x+2y+2/3,y+1/6,z+2/3,+1
+37 x,y+1/2,z+1/2,+1
+38 -x+1,-y+1/2,-z+1/2,+1
+39 x-2y+1,-y+1/2,-z+1/2,-1
+40 -x+2y,y+1/2,z+1/2,-1
+41 x+1/3,y+5/6,z+1/3,-1
+42 -x+1/3,-y+5/6,-z+1/3,-1
+43 x-2y+1/3,-y+5/6,-z+1/3,+1
+44 -x+2y+1/3,y+5/6,z+1/3,+1
+45 x+2/3,y+1/6,z+1/6,+1
+46 -x+2/3,-y+1/6,-z+1/6,+1
+47 x-2y+2/3,-y+1/6,-z+1/6,-1
+48 -x+2y+2/3,y+1/6,z+1/6,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Ce1 Ce 0.00000 0.00000 0.00000 1
+K1 K 0.00000 0.00000 0.25000 1
+S1 S 0.00000 0.00000 0.13000 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Ce1 0.4561 0.9122 0.0000

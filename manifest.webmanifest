@@ -1,0 +1,17 @@
+{
+  "name": "Vista",
+  "short_name": "Vista",
+  "description": "View a crystal structure and its symmetry: its magnetic moments, bonds and polyhedra, its operations played, its Brillouin zone and what its symmetry allows.",
+  "id": "/vista/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f7",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "brand/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "brand/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "brand/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "brand/vista-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

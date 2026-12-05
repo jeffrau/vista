@@ -1,0 +1,143 @@
+#\#CIF_2.0
+# Built by tools/oracle/example_mcifs.py from its papers' numbers (see the details below); not MAGNDATA's.
+data_MnBi2Te4_Atype
+_audit_creation_date '2026-10-23'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0, checked against ISO-MAG'
+_chemical_name_common 'MnBi2Te4: A-type antiferromagnet'
+_chemical_formula_sum 'Bi2 Mn Te4'
+_exptl_crystal_magnetic_properties_details
+;
+MnBi2Te4, an antiferromagnetic topological insulator: A-type order, ferromagnetic Mn layers stacked antiparallel.
+The nuclear structure: Lee et al. (citation 1; COD 7210230), x-ray powder diffraction (no temperature given), R-3m,
+hexagonal axes, a = 4.3337(2), c = 40.9103(19) A; Mn on 3a, Bi on 6c (z 0.4249), Te on 6c (z 0.1333 and 0.2944): the
+ideal composition (real crystals have Bi on about a fifth of the Mn sites: Ding et al.'s 18(1)%).
+The order: Ding et al. (citation 2; neutron powder diffraction): k = (0,0,3/2) of the hexagonal cell, the moments along
+c, ferromagnetic in each layer and antiparallel between layers, 4.7(1) muB at 4.5 K, T_N 24 K; their magnetic group
+R_I-3c. The magnetic cell (a,b,2c). Moment components in muB along the unit cell vectors. Bi and Te without moments.
+;
+loop_
+_citation_id
+_citation_journal_abbrev
+_citation_journal_volume
+_citation_page_first
+_citation_year
+_citation_DOI
+_citation_title
+1 'CrystEngComm' 15 5532 2013 10.1039/c3ce40643a 'Crystal structure, properties and nanostructuring of a new layered chalcogenide semiconductor, Bi2MnTe4'
+2 'Phys. Rev. B' 101 020412 2020 10.1103/PhysRevB.101.020412 'Crystal and magnetic structures of magnetic topological insulators MnBi2Te4 and MnBi4Te7'
+
+_transition_temperature 24
+_experiment_temperature 4.5
+_parent_space_group.name_H-M_alt 'R -3 m'
+_parent_space_group.IT_number 166
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0 0 3/2]
+_parent_space_group.child_transform_Pp_abc 'a,b,2c;0,0,0'
+_space_group_magn.transform_BNS_Pp_abc 'a+b,-a,c;0,0,-1/2'
+_space_group_magn.number_BNS 167.108
+_space_group_magn.name_BNS "R_I-3c"
+_cell_length_a 4.33370
+_cell_length_b 4.33370
+_cell_length_c 81.82060
+_cell_angle_alpha 90.0000
+_cell_angle_beta 90.0000
+_cell_angle_gamma 120.0000
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x+1,-y+1,-z,+1
+3 -y+1,x-y+1,z,+1
+4 y,-x+y+1,-z,+1
+5 -x+y,-x+1,z,+1
+6 x-y+1,x+1,-z,+1
+7 y,x+1,-z,-1
+8 -y+1,-x+1,z,-1
+9 x-y+1,-y+1,-z,-1
+10 -x+y,y+1,z,-1
+11 -x+1,-x+y+1,-z,-1
+12 x+1,x-y+1,z,-1
+13 x+1/3,y+2/3,z+5/6,-1
+14 -x+1/3,-y+2/3,-z+5/6,-1
+15 -y+1/3,x-y+2/3,z+5/6,-1
+16 y+1/3,-x+y+2/3,-z+5/6,-1
+17 -x+y+1/3,-x+2/3,z+5/6,-1
+18 x-y+1/3,x+2/3,-z+5/6,-1
+19 y+1/3,x+2/3,-z+5/6,+1
+20 -y+1/3,-x+2/3,z+5/6,+1
+21 x-y+1/3,-y+2/3,-z+5/6,+1
+22 -x+y+1/3,y+2/3,z+5/6,+1
+23 -x+1/3,-x+y+2/3,-z+5/6,+1
+24 x+1/3,x-y+2/3,z+5/6,+1
+25 x+2/3,y+1/3,z+2/3,+1
+26 -x+2/3,-y+1/3,-z+2/3,+1
+27 -y+2/3,x-y+1/3,z+2/3,+1
+28 y+2/3,-x+y+1/3,-z+2/3,+1
+29 -x+y+2/3,-x+1/3,z+2/3,+1
+30 x-y+2/3,x+1/3,-z+2/3,+1
+31 y+2/3,x+1/3,-z+2/3,-1
+32 -y+2/3,-x+1/3,z+2/3,-1
+33 x-y+2/3,-y+1/3,-z+2/3,-1
+34 -x+y+2/3,y+1/3,z+2/3,-1
+35 -x+2/3,-x+y+1/3,-z+2/3,-1
+36 x+2/3,x-y+1/3,z+2/3,-1
+37 x,y,z+1/2,-1
+38 -x+1,-y+1,-z+1/2,-1
+39 -y+1,x-y+1,z+1/2,-1
+40 y,-x+y+1,-z+1/2,-1
+41 -x+y,-x+1,z+1/2,-1
+42 x-y+1,x+1,-z+1/2,-1
+43 y,x+1,-z+1/2,+1
+44 -y+1,-x+1,z+1/2,+1
+45 x-y+1,-y+1,-z+1/2,+1
+46 -x+y,y+1,z+1/2,+1
+47 -x+1,-x+y+1,-z+1/2,+1
+48 x+1,x-y+1,z+1/2,+1
+49 x+1/3,y+2/3,z+1/3,+1
+50 -x+1/3,-y+2/3,-z+1/3,+1
+51 -y+1/3,x-y+2/3,z+1/3,+1
+52 y+1/3,-x+y+2/3,-z+1/3,+1
+53 -x+y+1/3,-x+2/3,z+1/3,+1
+54 x-y+1/3,x+2/3,-z+1/3,+1
+55 y+1/3,x+2/3,-z+1/3,-1
+56 -y+1/3,-x+2/3,z+1/3,-1
+57 x-y+1/3,-y+2/3,-z+1/3,-1
+58 -x+y+1/3,y+2/3,z+1/3,-1
+59 -x+1/3,-x+y+2/3,-z+1/3,-1
+60 x+1/3,x-y+2/3,z+1/3,-1
+61 x+2/3,y+1/3,z+1/6,-1
+62 -x+2/3,-y+1/3,-z+1/6,-1
+63 -y+2/3,x-y+1/3,z+1/6,-1
+64 y+2/3,-x+y+1/3,-z+1/6,-1
+65 -x+y+2/3,-x+1/3,z+1/6,-1
+66 x-y+2/3,x+1/3,-z+1/6,-1
+67 y+2/3,x+1/3,-z+1/6,+1
+68 -y+2/3,-x+1/3,z+1/6,+1
+69 x-y+2/3,-y+1/3,-z+1/6,+1
+70 -x+y+2/3,y+1/3,z+1/6,+1
+71 -x+2/3,-x+y+1/3,-z+1/6,+1
+72 x+2/3,x-y+1/3,z+1/6,+1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 x,y,z,+1
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Mn1 Mn 0.00000 0.00000 0.00000 1
+Bi1 Bi 0.00000 0.00000 0.21245 1
+Te1 Te 0.00000 0.00000 0.06665 1
+Te2 Te 0.00000 0.00000 0.14720 1
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+Mn1 -0.0000 -0.0000 4.7000

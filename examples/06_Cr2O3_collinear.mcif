@@ -1,0 +1,120 @@
+#\#CIF_2.0
+# Generated structure model; see provenance inside this file and README.txt.
+data_06_Cr2O3_collinear
+_audit_creation_date '2026-10-10'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0'
+_chemical_name_common 'Cr2O3: zero-field c-axis antiferromagnet'
+_chemical_formula_sum 'Cr2 O3'
+_cell_formula_units_Z 6
+_exptl_crystal_magnetic_properties_details
+;
+Cr2O3: zero-field c-axis antiferromagnet
+Constructed representative of the supplied manuscript model. All nuclear species are included.
+Magnetic moment components are in mu_B along UNIT crystallographic axes, not fractional coordinates or Cartesian components.
+Atoms without a moment-loop entry have zero magnetic moment in this idealized model.
+MAGNDATA 0.59 zero-field axial state, not the spin-flop model 0.110. The inversion-related Cr sites and the shared-face pair (0,0,z),(0,0,1/2-z) are both antiparallel. All Cr moments are exactly along c.
+Reference ordered moment 2.48(3) muB and nuclear data from Brown et al. (2002). Source database experimental temperature is 24 K. One of the two time-reversed antiferromagnetic domains is chosen.
+The archived MAGNDATA file records transition_temperature=343 K, inconsistent with the manuscript's approximately 307 K. This irrelevant source metadata is not propagated to the generated model; raw source is retained unchanged.
+Propagation vectors in parent reciprocal coordinates: [[0, 0, 0]]
+Source records:
+P. J. Brown, J. B. Forsyth, E. Lelievre-Berna and F. Tasset, J. Phys.: Condens. Matter 14, 1957-1966 (2002).
+DOI: 10.1088/0953-8984/14/8/323
+https://cryst.ehu.es/magndata/index.php?index=0.59
+;
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.DOI
+1 "Antiferromagnetic structure in Cr2O3" "J. Chem. Phys." "21" "961" "962" 1953 "10.1063/1.1699098"
+2 "Magnetic structure of Cr2O3" "J. Appl. Phys." "36" "1099" "1100" 1965 "10.1063/1.1714118"
+loop_
+_citation_author.citation_id
+_citation_author.name
+1 "Brockhouse, B. N."
+2 "Corliss, L. M."
+2 "Hastings, J. M."
+2 "Nathans, R."
+2 "Shirane, G."
+_parent_space_group.name_H-M_alt 'R -3 c:H'
+_parent_space_group.IT_number 167
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0.000000000000 0.000000000000 0.000000000000]
+_space_group_magn.number_BNS 167.106
+_space_group_magn.name_BNS "R-3'c'"
+_space_group_magn.transform_BNS_Pp_abc 'a,b,c;0,0,-1/2'
+_cell_length_a 4.960700000000
+_cell_length_b 4.960700000000
+_cell_length_c 13.599000000000
+_cell_angle_alpha 90.000000000000
+_cell_angle_beta 90.000000000000
+_cell_angle_gamma 120.000000000000
+_cell_volume 289.8167840029
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,-1
+3 -y,x-y,z,+1
+4 y,-x+y,-z,-1
+5 -x+y,-x,z,+1
+6 x-y,x,-z,-1
+7 y,x,-z+1/2,+1
+8 -y,-x,z+1/2,-1
+9 x-y,-y,-z+1/2,+1
+10 -x+y,y,z+1/2,-1
+11 -x,-x+y,-z+1/2,+1
+12 x,x-y,z+1/2,-1
+13 x+2/3,y+1/3,z+1/3,+1
+14 -x+2/3,-y+1/3,-z+1/3,-1
+15 -y+2/3,x-y+1/3,z+1/3,+1
+16 y+2/3,-x+y+1/3,-z+1/3,-1
+17 -x+y+2/3,-x+1/3,z+1/3,+1
+18 x-y+2/3,x+1/3,-z+1/3,-1
+19 y+2/3,x+1/3,-z+5/6,+1
+20 -y+2/3,-x+1/3,z+5/6,-1
+21 x-y+2/3,-y+1/3,-z+5/6,+1
+22 -x+y+2/3,y+1/3,z+5/6,-1
+23 -x+2/3,-x+y+1/3,-z+5/6,+1
+24 x+2/3,x-y+1/3,z+5/6,-1
+25 x+1/3,y+2/3,z+2/3,+1
+26 -x+1/3,-y+2/3,-z+2/3,-1
+27 -y+1/3,x-y+2/3,z+2/3,+1
+28 y+1/3,-x+y+2/3,-z+2/3,-1
+29 -x+y+1/3,-x+2/3,z+2/3,+1
+30 x-y+1/3,x+2/3,-z+2/3,-1
+31 y+1/3,x+2/3,-z+1/6,+1
+32 -y+1/3,-x+2/3,z+1/6,-1
+33 x-y+1/3,-y+2/3,-z+1/6,+1
+34 -x+y+1/3,y+2/3,z+1/6,-1
+35 -x+1/3,-x+y+2/3,-z+1/6,+1
+36 x+1/3,x-y+2/3,z+1/6,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 'x,y,z,+1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Cr1 Cr 12 0.000000000000 0.000000000000 0.347600000000 1.00000000
+O1 O 18 0.305600000000 0.000000000000 0.250000000000 1.00000000
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+_atom_site_moment.magnitude
+Cr1 -0.000000000000 -0.000000000000 2.480000000000 2.480000000000

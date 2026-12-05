@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista</title>
+  <meta name="description" content="A crystal-structure viewer in the browser: drop a CIF, MCIF or VESTA file and see its structure, moments, symmetry and Brillouin zone.">
+  <!-- The import map, and a structure's address's requests, before the stylesheets: a script after a stylesheet waits
+       for it to come (one more request's time before anything else is asked for). -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "katex": "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.mjs",
+      "moyo": "https://cdn.jsdelivr.net/npm/@spglib/moyo-wasm@0.21.0/moyo_wasm.js"
+    }
+  }
+  </script>
+  <!-- A structure's address (a link, one of the 230's opened from their page): all its view needs asked for at once
+       (the user's, 10 November: "speed it up"), not each once the code asking for it had come (eight requests one
+       after another, 4.4 s on a line of 0.35 s a request): the page's later code (src/main.js; in the published site
+       its chunks, tools/build.mjs), the import map's three.js and the viewer's add-ons (src/viewer/viewer.js's
+       THREE_MODULES: tests/loading.test.js keeps the two lists one), KaTeX, and moyo with its WebAssembly. With no
+       address nothing here is asked for: the start page's cards wait behind none of it. -->
+  <script>
+    if (location.hash.replace(/^#\/*/, '')) {
+      const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
+      const ask = (href, more) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }, more));
+      const addons = ['controls/OrbitControls.js', 'geometries/ConvexGeometry.js', 'math/ConvexHull.js', 'environments/RoomEnvironment.js',
+        'renderers/CSS2DRenderer.js', 'lines/LineSegments2.js', 'lines/LineSegmentsGeometry.js', 'lines/LineMaterial.js'];
+      for (const href of ['src/main-TXBS4DCN.js', 'src/chunk-DTU3PGZD.js', 'src/chunk-2XGSOJBV.js', 'src/chunk-5DRUSTVK.js', imports.three, ...addons.map(name => imports['three/addons/'] + name), imports.katex, imports.moyo]) ask(href);
+      ask(imports.moyo.replace(/[^/]+$/, 'moyo_wasm_bg.wasm'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous' });
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="katex-stix.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- The page's icon (the logo on a black square, drawn for a tab's size: tools/app-icons.mjs), an .ico alone, as every
+       browser takes (Firefox takes an SVG over any other, and keeps a page's old icons a week). -->
+  <link rel="icon" href="brand/vista-tab.ico" sizes="16x16 32x32 48x48">
+  <!-- Installable as an app (the user's): its manifest, the bar's colour, iOS's home-screen icon. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
+  <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+  <!-- Google Analytics (the user's: the same GA4 property as jeffrau.ca, its visits under /vista/), loaded as Prism
+       loads it: only over the web, never from a local server (the user's own, the tests'). Its tag (160 kB) asked for
+       once the page has loaded, never alongside the page's own files (on a phone's connection it held the start page's
+       cards back 0.12 s); the visit kept until it comes. -->
+  <script>
+    if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-ZH40EKV8PE');
+      addEventListener('load', () => document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-ZH40EKV8PE' })), { once: true });
+    }
+  </script>
+  <!-- The start page's modules asked for at once (the user's: its cards came two seconds late, 29 October): each of
+       src/start-page.js's imports was asked for only once the module importing it had come, six requests one after
+       another before the cards could be made. Its imports all the way down (tests/loading.test.js keeps the list whole). -->
+  <!-- The start page's cards first, then the rest of the page (src/start-page.js loads src/main.js once they are made). -->
+  <link rel="modulepreload" href="src/chunk-Q7Y2FL5M.js">
+  <link rel="modulepreload" href="src/chunk-VCYLB66U.js">
+  <link rel="modulepreload" href="src/chunk-3UZEY7I7.js">
+  <link rel="modulepreload" href="src/chunk-CKHS3NXO.js">
+  <script type="module" src="src/start-page.js"></script>
+</head>
+<body>
+  <!-- A structure's address (a link, one of the 230's opened from their page): the start page hidden at once and the
+       viewer's frame in its place, saying it is loading, until the structure is shown (the user's: no start page and
+       its drop between, nothing moving about as it comes). -->
+  <script>if (location.hash.replace(/^#\/*/, '')) document.body.classList.add('opening');</script>
+  <nav class="topbar">
+    <!-- The brand (the user's): the octahedron seen along [111] (brand/vista-octahedron-111.svg), reversed for the dark
+         bar (its edges in white, its centre solid white) and drawn for its small size (its lines a
+         fixed width on the screen, its atoms larger); then the name. -->
+    <a class="brand" aria-label="Vista" href="./"><svg class="brand-mark" viewBox="40 20 400 440" aria-hidden="true">
+      <g class="brand-edges"><line x1="240" y1="69" x2="388.09" y2="154.5"/><line x1="388.09" y1="154.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="411"/><line x1="240" y1="411" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="91.91" y2="154.5"/><line x1="91.91" y1="154.5" x2="240" y2="69"/><line x1="240" y1="69" x2="91.91" y2="325.5"/><line x1="91.91" y1="325.5" x2="388.09" y2="325.5"/><line x1="388.09" y1="325.5" x2="240" y2="69"/></g>
+      <g class="brand-ligands"><circle cx="240" cy="69" r="30"/><circle cx="388.09" cy="154.5" r="30"/><circle cx="388.09" cy="325.5" r="30"/><circle cx="240" cy="411" r="30"/><circle cx="91.91" cy="325.5" r="30"/><circle cx="91.91" cy="154.5" r="30"/></g>
+      <circle class="brand-centre" cx="240" cy="240" r="46"/>
+    </svg><span class="brand-name">Vista</span></a>
+    <span class="file-name" id="file-name"></span>
+    <span class="topbar-tools" id="tools" hidden>
+      <span class="top-switch" id="regime" role="group" aria-label="Group" hidden></span>  <!-- (the viewer's: crystal or magnetic) -->
+      <!-- (on a narrow phone, each notation by a rotation in it, as Find Γ's switch: 4₀₀₁, C₄z) -->
+      <span class="top-switch" id="notation" role="group" aria-label="Notation"><button type="button" class="top-button" data-notation-choice="international" title="International notation" aria-label="International"><span class="nt-long">International</span><span class="nt-short" data-tex="4_{001}">4<sub>001</sub></span></button><button type="button" class="top-button" data-notation-choice="schoenflies" title="Schönflies notation" aria-label="Schönflies"><span class="nt-long">Schönflies</span><span class="nt-short" data-tex="C_{4z}">C<sub>4z</sub></span></button></span>
+      <!-- (each as a folder where the bar is narrowest: src/ui/bar.js) -->
+      <button type="button" class="top-button" id="open" title="Open a file"><span class="open-text">Open</span><span class="open-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></span></button>
+      <button type="button" class="top-button" id="examples-button" title="Open a file or an example" aria-haspopup="menu" aria-expanded="false"><span class="label-long">Examples</span><span class="label-short">Open</span><span class="open-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></span></button>
+    </span>
+    <!-- Vista as an app (the user's): shown while the browser offers to install it (src/start-page.js), on the start page. -->
+    <button type="button" class="top-button" id="install" title="Install Vista as an app" hidden>Install</button>
+    <!-- Home (the user's): jeffrau.ca by its logo (brand/jeffrau.webp, the site's icon, from its 350 px original), at the
+         bar's right end on every page. -->
+    <a class="home-link" href="https://jeffrau.ca/" title="jeffrau.ca" aria-label="jeffrau.ca"><img src="brand/jeffrau.webp" alt="" width="32" height="32"></a>
+  </nav>
+  <main>
+    <!-- What the page is for, as Find Γ's front page says what it is for (the user's): a heading and a lead, ending in
+         a link to the help page. -->
+    <section class="hero" id="intro">
+      <h1>View a Crystal Structure and Its Symmetry</h1>
+      <p>See any crystal in three dimensions, with its magnetic moments, bonds and polyhedra. Vista finds its symmetry,
+        plays each operation on the structure, and works out what the symmetry allows, from Brillouin zones to the
+        exchange between spins. See <a href="help/">how to use it</a>.</p>
+    </section>
+    <div class="opening-frame" role="status"><div class="opening-stage"><span class="opening-ring"></span>Loading…</div><div class="opening-side"></div></div>
+    <section class="card" id="start">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".cif,.mcif,.vesta">
+        <span class="drop-title">Choose a CIF, MCIF or VESTA File</span>
+        <span class="drop-hint" id="drop-hint">or drop it here</span>
+      </label>
+      <!-- (the user's: one line on privacy; how it is done in a card behind the ?, src/start-page.js) -->
+      <p class="footnote about">Your file never leaves your device.
+        <button type="button" class="about-mark" aria-label="How it works" aria-expanded="false" aria-controls="about-card">?</button>
+        <span class="viewer-tip about-card" id="about-card" role="tooltip" hidden><span class="side-card-head"><b>How It Works</b></span>
+          Read and analysed in your browser. The symmetry is found with
+          <a href="https://github.com/spglib/moyo" rel="noopener" target="_blank">moyo</a>; everything else is derived from
+          its operations, drawn with <a href="https://threejs.org/" rel="noopener" target="_blank">three.js</a> and typeset
+          with <a href="https://katex.org/" rel="noopener" target="_blank">KaTeX</a>, with the Brillouin zones' labels of
+          <a href="https://iso.byu.edu/irtables.php" rel="noopener" target="_blank">ISO-IR</a> and the double groups of Koster,
+          Dimmock, Wheeler and Statz's <i>Properties of the Thirty-Two Point Groups</i> (1963), checked against the
+          <a href="https://www.cryst.ehu.es/" rel="noopener" target="_blank">Bilbao Crystallographic Server</a>'s. The
+          viewer and its group theory began as <a href="https://jeffrau.ca/find-rep/" rel="noopener" target="_blank">Find Γ</a>'s.</span></p>
+      <h2 id="recent-head" hidden>Recent</h2>
+      <div class="start-cards" id="recent" hidden></div>
+      <h2>Examples</h2>
+      <div id="examples">
+        <h3 class="examples-head">Nonmagnetic</h3>
+        <div class="start-cards" data-magnetic="false"></div>
+        <h3 class="examples-head">Magnetic</h3>
+        <div class="start-cards" data-magnetic="true"></div>
+      </div>
+      <!-- The 230 (230/), as Find Γ's front page has MAGNDATA (the user's): what is typed searched for on their page
+           (230/?q=…), as Find Γ's box searches MAGNDATA's; Browse All, their page. -->
+      <h2>The 230 Space Groups</h2>
+      <p class="after-heading">A crystal for each space group, inspired by Frank Hoffmann's
+        <a href="https://crystalsymmetry.wordpress.com/230-2/" rel="noopener" target="_blank">Space Group List Project</a>. Also available as <a href="https://jeffrau.ca/space-groups/" rel="noopener" target="_blank">a poster</a>.</p>
+      <form class="search-row" id="list-go" action="230/">
+        <span class="search-box">
+          <input type="text" name="q" placeholder="Number, symbol, name or formula" size="1" autocomplete="off" aria-label="Search the 230 space groups">
+          <button type="submit" class="button secondary">Search</button>
+        </span>
+        <a class="button secondary" href="230/">Browse All &rarr;</a>
+      </form>
+    </section>
+  </main>
+  <div class="notice" id="notice" role="status" hidden></div>
+</body>
+</html>

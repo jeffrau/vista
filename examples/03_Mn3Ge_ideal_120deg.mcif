@@ -1,0 +1,108 @@
+#\#CIF_2.0
+# Generated structure model; see provenance inside this file and README.txt.
+data_03_Mn3Ge_ideal_120deg
+_audit_creation_date '2026-10-10'
+_audit_creation_method 'Explicit atomic construction; magnetic symmetry identified using spglib 2.7.0'
+_chemical_name_common 'Mn3Ge: ideal equal-moment coplanar 120 degree order'
+_chemical_formula_sum 'Mn3 Ge'
+_cell_formula_units_Z 2
+_exptl_crystal_magnetic_properties_details
+;
+Mn3Ge: ideal equal-moment coplanar 120 degree order
+Constructed representative of the supplied manuscript model. All nuclear species are included.
+Magnetic moment components are in mu_B along UNIT crystallographic axes, not fractional coordinates or Cartesian components.
+Atoms without a moment-loop entry have zero magnetic moment in this idealized model.
+Exact stoichiometric Mn3Ge framework, all sites fully occupied, as represented in MAGNDATA. Real D019 samples may contain excess Mn on Ge sites; no composition-specific antisite disorder is encoded.
+The reported weak ferromagnetic component is omitted in accordance with the manuscript. The database source itself already encodes zero net moment.
+Database crystal-axis component 1.53 is replaced by 2.65/sqrt(3), a 0.0000218 muB component correction; database 0.33333,0.66667 are replaced by exact 1/3,2/3.
+Cell and coordinates are MAGNDATA 0.377 nuclear parameters; the main article points to supplemental x-ray data, not present in the accessed arXiv main PDF. The native database MCIF is retained as provenance.
+This model has conventional magnetic space group Cm'cm' (BNS 63.464) in a nonstandard hexagonal cell. The manuscript E2g refers to its spin-space permutation representation, not the conventional magnetic irrep.
+Construction: Use nuclear positional and cell model from MAGNDATA 0.377. Restore exact Ge 1/3 and 2/3 special coordinates. In z=1/4 layer, assign crystal-axis moments M/sqrt(3)*(2,1,0), M/sqrt(3)*(-1,-2,0), M/sqrt(3)*(-1,1,0) to (x,2x,1/4),(-2x,-x,1/4),(x,-x,1/4), respectively. Copy moments unchanged to inversion-related z=3/4 sites. This is the same domain as MAGNDATA 0.377, with exact equal 2.65 muB amplitudes and 120 degree angles.
+Propagation vectors in parent reciprocal coordinates: [[0, 0, 0]]
+Source records:
+magnetic_structure_database
+https://cryst.ehu.es/magndata/index.php?index=0.377
+J.-R. Soh et al., Ground-state magnetic structure of Mn3Ge, Phys. Rev. B 101, 140411(R) (2020).
+DOI: 10.1103/PhysRevB.101.140411
+https://arxiv.org/pdf/2001.02601
+;
+loop_
+_citation.id
+_citation.title
+_citation.journal_abbrev
+_citation.journal_volume
+_citation.page_first
+_citation.page_last
+_citation.year
+_citation.DOI
+1 "Triangular spin configuration and weak ferromagnetism of Mn3Sn and Mn3Ge" "Solid State Commun." "42" "385" "388" 1982 "10.1016/0038-1098(82)90159-4"
+2 "Triangular spin configuration and weak ferromagnetism of Mn3Ge" "J. Magn. Magn. Mater." "31-34" "629" "630" 1983 "10.1016/0304-8853(83)90610-8"
+3 "Ground-state magnetic structure of Mn3Ge" "Phys. Rev. B" "101" "140411" ? 2020 "10.1103/PhysRevB.101.140411"
+loop_
+_citation_author.citation_id
+_citation_author.name
+1 "Nagamiya, Takeo"
+1 "Tomiyoshi, S."
+1 "Yamaguchi, Yasuo"
+2 "Tomiyoshi, S."
+2 "Yamaguchi, Y."
+2 "Nagamiya, T."
+3 "Soh, J.-R."
+3 "de Juan, F."
+3 "Qureshi, N."
+3 "Jacobsen, H."
+3 "Wang, H.-Y."
+3 "Guo, Y.-F."
+3 "Boothroyd, A. T."
+_parent_space_group.name_H-M_alt 'P 63/m m c'
+_parent_space_group.IT_number 194
+_parent_space_group.transform_Pp_abc 'a,b,c;0,0,0'
+_parent_space_group.child_transform_Pp_abc 'a,b,c;0,0,0'
+loop_
+_parent_propagation_vector.id
+_parent_propagation_vector.kxkykz
+k1 [0.000000000000 0.000000000000 0.000000000000]
+_space_group_magn.number_BNS 63.464
+_space_group_magn.name_BNS "Cm'cm'"
+_space_group_magn.transform_BNS_Pp_abc 'a+b,-a+b,c;0,0,0'
+_cell_length_a 5.302000000000
+_cell_length_b 5.302000000000
+_cell_length_c 4.289000000000
+_cell_angle_alpha 90.000000000000
+_cell_angle_beta 90.000000000000
+_cell_angle_gamma 120.000000000000
+_cell_volume 104.4157770336
+loop_
+_space_group_symop_magn_operation.id
+_space_group_symop_magn_operation.xyz
+1 x,y,z,+1
+2 -x,-y,-z,+1
+3 -x,-y,z+1/2,-1
+4 x,y,-z+1/2,-1
+5 -y,-x,-z+1/2,+1
+6 y,x,z+1/2,+1
+7 y,x,-z,-1
+8 -y,-x,z,-1
+loop_
+_space_group_symop_magn_centering.id
+_space_group_symop_magn_centering.xyz
+1 'x,y,z,+1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_symmetry_multiplicity
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Mn1_1 Mn 4 0.834000000000 0.668000000000 0.250000000000 1.00000000
+Mn3_1 Mn 2 0.834000000000 0.166000000000 0.250000000000 1.00000000
+Ge1 Ge 2 0.333333333333 0.666666666667 0.250000000000 1.00000000
+loop_
+_atom_site_moment.label
+_atom_site_moment.crystalaxis_x
+_atom_site_moment.crystalaxis_y
+_atom_site_moment.crystalaxis_z
+_atom_site_moment.magnitude
+Mn1_1 3.059956426705 1.529978213353 0.000000000000 2.650000000000
+Mn3_1 -1.529978213353 1.529978213353 0.000000000000 2.650000000000

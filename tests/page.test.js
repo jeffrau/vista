@@ -1479,14 +1479,15 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(errors(browser.logs), []);
 });
 
-test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in circles, the Mn dark and the F light, named in a key, the cell\'s hidden edges dashed', { skip }, async () => {
+test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in circles, the Mn dark and the F light, named in a key, the cell\'s hidden edges dashed; Flat and Stipple, every atom and face dotted', { skip }, async () => {
   await show(browser, '01_MnF2_collinear.mcif');
   const view = '.viewer:not(.bz, .tv)';
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   const card = "document.querySelector('.save-card')";
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Drawing').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*']);  // (none of the other choices)
+  // (none of the other choices but its own (the user's, 5 December): Shading, Gradient or Flat; Fill, Hatching or Stipple)
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient* Flat', 'Fill: Hatching* Stipple']);
   await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
     URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
@@ -1507,6 +1508,21 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.equal(drawn.tones.length, 2);  // (each species' tone in the key)
   assert.ok(drawn.dashed >= 1, `${drawn.dashed} hidden edges`);
   assert.equal(drawn.text, 'abc');
+  // Flat and Stipple: every atom and face dotted, none in circles; the key's the same; then Gradient and Hatching again.
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  for (const label of ['Flat', 'Stipple']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG Drawing*', 'Shading: Gradient Flat*', 'Fill: Hatching Stipple*']);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  await pause(300);
+  const dotted = JSON.parse(await browser.evaluate(`window.blobs[1].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    const dots = e => e.getAttribute('stroke-linecap') === 'round' && /h0/.test(e.getAttribute('d'));
+    return JSON.stringify({ marks: [...root.querySelectorAll('defs > [id]')].filter(e => /^[mk]\\d/.test(e.id)).map(e => e.id + ':' + (dots(e) ? 'dots' : e.getAttribute('d') && /A/.test(e.getAttribute('d')) ? 'arcs' : 'other')),
+      faces: [...root.querySelectorAll('#drawing path')].filter(dots).length }); })`));
+  assert.ok(dotted.marks.length >= 6 && dotted.marks.every(mark => mark.endsWith(':dots')), JSON.stringify(dotted.marks));  // (three of each, the key's too)
+  assert.ok(dotted.faces >= 8, `${dotted.faces} faces dotted`);
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  for (const label of ['Gradient', 'Hatching']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
+  await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   // (and PNG again, for the tests after)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);

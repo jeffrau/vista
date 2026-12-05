@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { orthographic } from '../src/viewer/vector.js';
-import { covered, drawingImage, faceInk, hatching, stipple, TONES } from '../src/viewer/drawing.js';
+import { covered, darkness, drawingImage, faceInk, flatInk, hatching, marks, stipple, TONES } from '../src/viewer/drawing.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -223,4 +223,90 @@ test('the drawing: the cells\' edges dashed where the box hides them; a polyhedr
   assert.equal(faceInk(sun, square), 0);
   const plane = drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: [[-3, -3, 0], [3, -3, 0], [3, 3, 0]], colour: '#8c8c8c', opacity: 0.1, role: 'plane' }] }).svg;
   assert.match(plane, /stroke="#111111" stroke-width="\.35"/);
+});
+
+test('the Drawing\'s Shading and Fill: stippled, each tone dots as dark as its lines and where they are; flat, each species ruled or dotted evenly, its tint\'s ink', () => {
+  const R = 20, gap = R / 7.5, dark = (x, y) => darkness(x, y, R);
+  const nearest = dots => dots.map((p, i) => Math.min(...dots.filter((_, j) => j !== i).map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))));
+  const dotted = made => made.map(element => dotsOf(/ d="([^"]*)"/.exec(element)[1]));
+  // Gradient, Stipple: three of each (placed in turn), unlike; as many dots (0.5 px round) as cover as much of the disc
+  // as the tone's arcs do (0.06, 0.13, 0.27; black's white 0.17), within 0.02; each where the tone's lines are
+  // (darker than where they begin; black's white, lighter); open's at its rim alone. None on another but at the
+  // darkest (0.6 px apart; light and open's none touching, 1 px less 0.1 for their rounding).
+  const hatched = { light: 0.06, mid: 0.13, dark: 0.27, black: 0.83 }, inks = {};
+  for (const [name, tone] of Object.entries(TONES)) {
+    const made = marks(name, R, 'x', 1, { dots: true }), [dots, other] = dotted(made);
+    assert.equal(made.length, 3, name);
+    assert.notDeepEqual(dots, other, name);
+    assert.match(made[0], tone.white ? /stroke="#ffffff"/ : /stroke="#111111"/);
+    const ink = dots.length * Math.PI * 0.25 / (Math.PI * R * R);
+    inks[name] = tone.white ? 1 - ink : ink;
+    if (hatched[name] !== undefined) assert.ok(near(inks[name], hatched[name], 0.02), `${name}: ${inks[name].toFixed(3)}`);
+    const shades = dots.map(([x, y]) => dark(x, y));
+    if (tone.white) assert.ok(Math.max(...shades) <= 1 - tone.from + 0.03, `${name}: ${Math.max(...shades)}`);
+    else assert.ok(Math.min(...shades) >= tone.from - 0.03, `${name}: ${Math.min(...shades)}`);
+    if (tone.rings) assert.ok(dots.every(([x, y]) => Math.hypot(x, y) >= R - 1.1 * gap), name);
+    assert.ok(Math.min(...nearest(dots)) >= (name === 'light' || name === 'open' ? 0.95 : 0.6), `${name}: ${Math.min(...nearest(dots))}`);
+  }
+  assert.ok(inks.open < inks.light, JSON.stringify(inks));
+  // Flat, Stipple: dots spread evenly, as many as cover the tint's ink (light 0.1, mid 0.26, dark 0.42) of the disc
+  // within R − 0.75, within 0.01; as many in its left half as its right, within 15 %; none touching. Open and black
+  // none (a white disc, a black one).
+  for (const name of ['light', 'mid', 'dark']) {
+    const [dots] = dotted(marks(name, R, 'x', 1, { flat: true, dots: true }));
+    const ink = dots.length * Math.PI * 0.25 / (Math.PI * R * R), left = dots.filter(([x]) => x < 0).length;
+    assert.ok(near(ink, flatInk(name) * ((R - 0.75) / R) ** 2, 0.01), `${name}: ${ink.toFixed(3)}`);
+    assert.ok(Math.abs(left - (dots.length - left)) < 0.15 * dots.length / 2, `${name}: ${left} of ${dots.length}`);
+    assert.ok(Math.min(...nearest(dots)) >= 0.95, name);
+  }
+  assert.deepEqual([flatInk('light'), flatInk('mid'), flatInk('dark')].map(x => Number(x.toFixed(2))), [0.1, 0.26, 0.42]);
+  for (const name of ['open', 'black']) for (const dots of [false, true]) assert.deepEqual(marks(name, R, 'x', 1, { flat: true, dots }), [], name);
+  // Flat, Hatching: light ruled one way (/), 2 gaps apart, 0.2 of a gap wide; mid 1 gap apart, 0.26; dark ruled both
+  // ways (/ and \), 0.24.
+  const lines = element => [...element.matchAll(/M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)/g)].map(found => found.slice(1).map(Number));
+  const across = ([x1, y1, x2, y2]) => { const L = Math.hypot(x2 - x1, y2 - y1), [ux, uy] = [(x2 - x1) / L, (y2 - y1) / L]; return { way: Math.round(Math.atan2(uy, ux) * 180 / Math.PI), off: x1 * -uy + y1 * ux }; };
+  for (const [name, apart, wide, ways] of [['light', 2, 0.2, [-45]], ['mid', 1, 0.26, [-45]], ['dark', 1, 0.24, [-45, 45]]]) {
+    const [made] = marks(name, R, 'x', 1, { flat: true });
+    assert.match(made, ways.length > 1 ? /^<g id="x">/ : /^<path id="x" /);
+    for (const width of made.matchAll(/stroke-width="([\d.]+)"/g)) assert.ok(near(Number(width[1]), wide * gap, 0.006), `${name}: ${width[1]}`);
+    const ruled = lines(made).map(across);
+    assert.deepEqual([...new Set(ruled.map(line => Math.abs(line.way) === 135 ? line.way + (line.way > 0 ? -180 : 180) : line.way))].sort((p, q) => p - q), ways, name);
+    const offs = ruled.filter(line => line.way === ruled[0].way).map(line => line.off).sort((p, q) => p - q);
+    for (let n = 1; n < offs.length; n++) assert.ok(near(offs[n] - offs[n - 1], apart * gap, 0.02), `${name}: ${offs[n] - offs[n - 1]}`);
+  }
+});
+
+test('the Drawing stippled: a polyhedron\'s face dotted evenly, as many as cover as much as its lines would, clear of its edges; none where the light falls full on', () => {
+  // A triangle 6 Å round its middle, square to n = (0.45, −0.6, 0.66) (the light's way turned about the eye's): lit
+  // −0.13, dark (0.92 + 0.13) / 1.67 = 0.63, its lines 0.3 of that of the gap: 0.19 of the face.
+  const face = n => {
+    const length = Math.hypot(...n), m = n.map(x => x / length), u = [m[1], -m[0], 0].map(x => x / Math.hypot(m[0], m[1]));
+    const w = [m[1] * u[2] - m[2] * u[1], m[2] * u[0] - m[0] * u[2], m[0] * u[1] - m[1] * u[0]];
+    const at = (a, b) => [0, 1, 2].map(k => a * u[k] + b * w[k]);
+    return { kind: 'face', role: 'polyhedron', points: [at(6, 0), at(-3, 5.2), at(-3, -5.2)], colour: '#c0a0d0', opacity: 1 };
+  };
+  const n = [0.45, -0.6, 0.66], ink = faceInk(n.map(x => x / Math.hypot(...n)), view);
+  assert.ok(near(ink, 0.188, 0.002), String(ink));
+  const { svg } = drawingImage({ width: 200, height: 200, view, pieces: [face(n)], fill: 'stipple' });
+  const found = /<path d="M([-\d. L]+)z" fill="#ffffff"\/><path d="([^"]+)" stroke="#111111" stroke-width="1" stroke-linecap="round" fill="none"\/>/.exec(svg);
+  assert.ok(found, svg.slice(0, 600));
+  const corners = found[1].split('L').map(p => p.split(' ').map(Number)), dots = dotsOf(found[2]);
+  const area = Math.abs(corners.reduce((sum, p, i) => { const q = corners[(i + 1) % 3]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  // (as many as cover 0.19 of it less a margin of 0.75 px round its edges (its perimeter times that), within 10 %)
+  const perimeter = corners.reduce((sum, p, i) => sum + Math.hypot(corners[(i + 1) % 3][0] - p[0], corners[(i + 1) % 3][1] - p[1]), 0);
+  const expected = ink * (area - 0.75 * perimeter) / (Math.PI * 0.25);
+  assert.ok(Math.abs(dots.length - expected) < 0.1 * expected, `${dots.length} dots for ${expected.toFixed(0)}`);
+  // (each within it, 0.75 px from its edges less 0.05 for rounding)
+  const sign = Math.sign((corners[1][0] - corners[0][0]) * (corners[2][1] - corners[0][1]) - (corners[1][1] - corners[0][1]) * (corners[2][0] - corners[0][0]));
+  for (const [x, y] of dots) for (let i = 0; i < 3; i++) {
+    const [p, q] = [corners[i], corners[(i + 1) % 3]], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    assert.ok(sign * ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / L >= 0.7, `${x} ${y}`);
+  }
+  // (none touching: each at least √(0.63 π 0.25 / 0.19) = 1.61 px from the next, less 0.1 for rounding)
+  for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) assert.ok(Math.hypot(dots[i][0] - dots[j][0], dots[i][1] - dots[j][1]) >= 1.51);
+  // (the same each time; ruled, lines as before; turned to the light, neither)
+  assert.equal(drawingImage({ width: 200, height: 200, view, pieces: [face(n)], fill: 'stipple' }).svg, svg);
+  assert.doesNotMatch(drawingImage({ width: 200, height: 200, view, pieces: [face(n)] }).svg, /stroke-linecap="round"/);
+  const lit = drawingImage({ width: 200, height: 200, view, pieces: [face([-0.45, 0.6, 0.66])], fill: 'stipple' }).svg;
+  assert.doesNotMatch(lit, /stroke-linecap="round"/);
 });

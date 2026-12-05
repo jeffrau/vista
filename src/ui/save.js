@@ -111,23 +111,27 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 
 // The Save card: PNG (the screen's picture, at a multiple of its size) or SVG (a vector image: shapes, sharp at any
 // size; A24), on the view's background or none; or Drawing (an SVG drawn as the older literature's plates are, in ink
-// on white: src/viewer/drawing.js; the user's, 5 December), which takes none of the other choices. An SVG's look (the
-// user's, 5 December): its shading, Gradient or Flat (each atom, bond and arrow one colour), and a glint on each atom
-// (Highlight; with either, the user's: "the gradient shading could have the highlight box too. Why not?").
+// on white: src/viewer/drawing.js; the user's, 5 December), which takes none of the other choices but its own. An SVG's
+// look (the user's, 5 December): its shading, Gradient or Flat (each atom, bond and arrow one colour), and a glint on
+// each atom (Highlight; with either, the user's: "the gradient shading could have the highlight box too. Why not?").
+// A Drawing's (the user's, 5 December: "2 little toggles, one which is flat and then gradient... another toggle, which
+// is hatching versus stipple"): its shading the same choice, Flat its atoms each filled evenly, and its fill, Hatching
+// (lines) or Stipple (dots), the atoms' and the polyhedra's.
 const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG'], ['drawing', 'Drawing']];
-const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']];
-const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false };
+const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
+const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'hatching' };
 export function savePopover(button, onSave, { signal } = {}) {
   const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
   if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
   if (!SHADINGS.some(([value]) => value === choices.shading)) choices.shading = 'gradient';
+  if (!FILLS.some(([value]) => value === choices.fill)) choices.fill = 'hatching';
   choices.highlight = choices.highlight === true;
-  const svg = picked => picked.format === 'svg';
+  const svg = picked => picked.format === 'svg', drawn = picked => picked.format === 'drawing';
   const card = choiceCard(button, {
     label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
     rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background', picked => picked.format !== 'drawing'],
-      ['Shading', SHADINGS, 'shading', svg]],
+      ['Shading', SHADINGS, 'shading', picked => svg(picked) || drawn(picked)], ['Fill', FILLS, 'fill', drawn]],
     checks: ['Show', [['highlight', 'Highlight']], svg],
     actions: [['Save', () => onSave({ ...choices })]],
   });

@@ -3932,7 +3932,7 @@ export async function createViewer(container, data, options = {}) {
   // wide on the picture as on the screen, round what has them there (the atoms, the bonds, the moments' arrows).
   // (drawing: the Save card's Drawing (src/viewer/drawing.js), each piece with what it is: an atom its species, a stick
   // or a head its role, a line whether it is the cells' or a polyhedron's, a face a polyhedron's or a plane's)
-  function vector(background = settings.background, { shading = 'gradient', highlight = false, drawing = false } = {}) {
+  function vector(background = settings.background, { shading = 'gradient', highlight = false, drawing = false, fill = 'hatching' } = {}) {
     settle();
     scene.updateMatrixWorld(true);
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -4027,13 +4027,13 @@ export async function createViewer(container, data, options = {}) {
         texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true });
       });
     }
-    if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)) });
+    if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)), shading, fill });
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
       shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
   }
-  function save({ format, scale, background, shading, highlight }) {  // (its background As Shown, the view's; or none)
+  function save({ format, scale, background, shading, highlight, fill }) {  // (its background As Shown, the view's; or none)
     const shown_ = background === 'shown' ? settings.background : background;
-    if (format === 'drawing') { download(new Blob([vector('#ffffff', { drawing: true }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}-drawing.svg`); return; }
+    if (format === 'drawing') { download(new Blob([vector('#ffffff', { drawing: true, shading, fill }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}-drawing.svg`); return; }
     if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
     else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
   }

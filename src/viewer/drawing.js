@@ -7,15 +7,16 @@
 //   species told by its fill, which a key beside the drawing names: hatched in circles (arcs about its middle where
 //   its picture is dark, the wider the darker, none where the light falls), each species darker or lighter: black
 //   (white arcs on black), dark, mid, light, open (one thin arc at its rim); past five, ruled, cross-ruled, shadowed
-//   (a black crescent on its dark side). The species with moments the darkest, then the fewer. (Stippled, dots where it is dark, was the
-//   first: kept, not used.)
-// - a bond: one line, wider at its nearer end; a hydrogen bond, dashed; an arrow (a moment): a line and a slim
-//   solid head.
+//   (a black crescent on its dark side). The species with moments the darkest, then the fewer. Flat (the Save card's
+//   Shading), each evenly: ruled one way, sparse or close, ruled both ways, black. Stippled (its Fill), dots as many
+//   as cover as much as the lines would, where they would: marks().
+// - a bond: one line, wider at its nearer end; a hydrogen bond, dashed; an arrow (a moment): a band and a head, its
+//   cone's outline.
 // - a line or a bond before another: a white margin along it, so that the one behind is broken where it passes.
 // - the cells' edges: solid, but dashed where the box hides them.
 // - a polyhedron's face: ruled, its lines the heavier the darker it is, from none where the light falls full on;
-//   opaque where the screen's are, else only the faces towards the eye ruled; lit as the atoms are. A plane: finely
-//   ruled, seen through.
+//   opaque where the screen's are, else only the faces towards the eye ruled; lit as the atoms are. Stippled, dots
+//   spread evenly, as many as cover as much. A plane: finely ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
 import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, LIGHT, SUN } from './vector.js';
@@ -64,15 +65,18 @@ export const covered = (x, y, R) => {
 // that is (as Secord's stippling does), 24 times. The paper as a grid of squares about a sixtieth of the sphere
 // across (0.35 px at least); a square's nearest dot looked for in buckets 2.5 px across, ring by ring out. Written
 // as one path of dots, each a line of no length with round ends (M x y h0), row by row, each from the last.
-export function stipple(R, seed) {
+export function stipple(R, seed, cover = (x, y) => covered(x, y, R), most_ = 0.5) {
   const edge = R - 0.75;
   if (edge < 1) return '';
-  const next = random(seed), step = Math.max(0.35, edge / 60), xs = [], ys = [], ws = [];
+  // (the grid a sixth of the dots' spacing where they are closest, a sixtieth of the sphere at the most, a 150th or
+  // 0.2 px at the least)
+  const closest = Math.sqrt(Math.PI * DOT * DOT / Math.max(0.01, most_));
+  const next = random(seed), step = Math.max(0.2, edge / 150, Math.min(edge / 60, closest / 6)), xs = [], ys = [], ws = [];
   let total = 0, most = 0;
   for (let y = -edge + step / 2; y < edge; y += step) {
     for (let x = -edge + step / 2; x < edge; x += step) {
       if (x * x + y * y > edge * edge) continue;
-      const c = covered(x, y, R);
+      const c = cover(x, y);
       if (c <= 0) continue;
       xs.push(x); ys.push(y); ws.push(c);
       total += c; most = Math.max(most, c);
@@ -80,12 +84,36 @@ export function stipple(R, seed) {
   }
   const count = Math.round(total * step * step / (Math.PI * DOT * DOT));
   if (!count) return '';
-  const px = new Float64Array(count), py = new Float64Array(count);
-  for (let n = 0; n < count;) {
-    const x = (2 * next() - 1) * edge, y = (2 * next() - 1) * edge;
-    if (x * x + y * y > edge * edge || next() * most > covered(x, y, R)) continue;
-    px[n] = x; py[n] = y; n++;
+  // (begun from a Poisson-disc spread, each dot at least √(0.63 π DOT² / ink) from those before it, the ink where it
+  // is (as scattered() spreads them evenly), so that none starts against another; topped up or cut to `count`)
+  const start = [], reach = (x, y) => { const c = cover(x, y); return c > 0.004 ? Math.sqrt(0.63 * Math.PI * DOT * DOT / Math.min(0.8, c)) : 0; };
+  const least = Math.sqrt(0.63 * Math.PI * DOT * DOT / Math.min(0.8, Math.max(0.004, most))), cell = least / Math.SQRT2, side = Math.ceil(2 * edge / cell) + 1;
+  const taken = new Int32Array(side * side).fill(-1), at = v => Math.min(side - 1, Math.max(0, Math.floor((v + edge) / cell)));
+  const clear = (x, y, r) => {
+    const span = Math.ceil(r / cell), [cx, cy] = [at(x), at(y)];
+    for (let j = Math.max(0, cy - span); j <= Math.min(side - 1, cy + span); j++) for (let i = Math.max(0, cx - span); i <= Math.min(side - 1, cx + span); i++) {
+      const k = taken[j * side + i];
+      if (k >= 0 && (start[k][0] - x) ** 2 + (start[k][1] - y) ** 2 < r * r) return false;
+    }
+    return true;
+  };
+  const active = [], put = (x, y) => { start.push([x, y]); taken[at(y) * side + at(x)] = start.length - 1; active.push(start.length - 1); };
+  const place = (x, y) => { if (x * x + y * y > edge * edge) return false; const r = reach(x, y); if (!r || !clear(x, y, r)) return false; put(x, y); return true; };
+  for (let tries = 0; tries < 400; tries++) {
+    place((2 * next() - 1) * edge, (2 * next() - 1) * edge);
+    while (active.length) {
+      const k = Math.floor(next() * active.length), [ax, ay] = start[active[k]], r = reach(ax, ay);
+      let found = false;
+      for (let t = 0; t < 30 && !found; t++) { const a = 2 * Math.PI * next(), d = r * (1 + next()); found = place(ax + d * Math.cos(a), ay + d * Math.sin(a)); }
+      if (!found) active.splice(k, 1);
+    }
   }
+  while (start.length > count) start.splice(Math.floor(next() * start.length), 1);
+  while (start.length < count) {
+    const x = (2 * next() - 1) * edge, y = (2 * next() - 1) * edge;
+    if (x * x + y * y <= edge * edge && next() * most <= cover(x, y)) start.push([x, y]);
+  }
+  const px = Float64Array.from(start, p => p[0]), py = Float64Array.from(start, p => p[1]);
   const SIZE = 2.5, cols = Math.ceil(2 * edge / SIZE) + 1, bucketOf = v => Math.min(cols - 1, Math.max(0, Math.floor((v + edge) / SIZE)));
   const head = new Int32Array(cols * cols), link = new Int32Array(count), sx = new Float64Array(count), sy = new Float64Array(count), sw = new Float64Array(count);
   for (let round = 0; round < 24; round++) {
@@ -112,8 +140,14 @@ export function stipple(R, seed) {
     }
     for (let n = 0; n < count; n++) if (sw[n] > 0) { px[n] = sx[n] / sw[n]; py[n] = sy[n] / sw[n]; }
   }
-  // (row by row, 3 px high, each the other way from the last: each dot written from the one before, short)
-  const dots = Array.from({ length: count }, (_, n) => [Math.round(px[n] * 10) / 10, Math.round(py[n] * 10) / 10]);
+  return dotPath(Array.from({ length: count }, (_, n) => [px[n], py[n]]));
+}
+
+// Dots as a path: each a line of no length with round ends (M x y h0), to 0.1 px, row by row, 3 px high, each row the
+// other way from the last, each dot written from the one before (short).
+function dotPath(points) {
+  if (!points.length) return '';
+  const dots = points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
   dots.sort((p, q) => { const [r, s] = [Math.floor(p[1] / 3), Math.floor(q[1] / 3)]; return r - s || (r % 2 ? q[0] - p[0] : p[0] - q[0]); });
   let d = `M${tenth(dots[0][0])} ${tenth(dots[0][1])}h0`;
   for (let n = 1; n < dots.length; n++) {
@@ -121,6 +155,45 @@ export function stipple(R, seed) {
     d += `m${tenth(dx)}${y.startsWith('-') ? '' : ' '}${y}h0`;
   }
   return d;
+}
+
+// Dots spread evenly over a convex outline on the picture (a polyhedron's face), as many as cover `cover` of it, clear
+// of its edges by `inset`: Poisson-disc sampled (Bridson's), each at least r from every other, r = √(0.63 / n) for n
+// dots to the px² (so that they come within about 5 % of `cover`); from a seed, the same each time.
+export function scattered(outline, cover, seed, inset = DOT + 0.25) {
+  const count = outline.length, next = random(seed);
+  let area = 0;
+  for (let i = 0; i < count; i++) { const [p, q] = [outline[i], outline[(i + 1) % count]]; area += p[0] * q[1] - q[0] * p[1]; }
+  const sign = Math.sign(area);
+  if (!sign || cover <= 0) return [];
+  const inside = (x, y) => outline.every((p, i) => {
+    const q = outline[(i + 1) % count], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return L < 1e-9 || sign * ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / L >= inset;
+  });
+  const r = Math.sqrt(0.63 * Math.PI * DOT * DOT / Math.min(0.8, cover)), cell = r / Math.SQRT2;
+  const xs = outline.map(p => p[0]), ys = outline.map(p => p[1]), [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const cols = Math.ceil((x1 - x0) / cell) + 1, rows = Math.ceil((y1 - y0) / cell) + 1;
+  const grid = new Int32Array(cols * rows).fill(-1), points = [], active = [];
+  const put = (x, y) => { points.push([x, y]); grid[Math.floor((y - y0) / cell) * cols + Math.floor((x - x0) / cell)] = points.length - 1; active.push(points.length - 1); };
+  const free = (x, y) => {
+    const [cx, cy] = [Math.floor((x - x0) / cell), Math.floor((y - y0) / cell)];
+    for (let j = Math.max(0, cy - 2); j <= Math.min(rows - 1, cy + 2); j++) for (let i = Math.max(0, cx - 2); i <= Math.min(cols - 1, cx + 2); i++) {
+      const k = grid[j * cols + i];
+      if (k >= 0 && (points[k][0] - x) ** 2 + (points[k][1] - y) ** 2 < r * r) return false;
+    }
+    return true;
+  };
+  for (let tries = 0; tries < 60 && !points.length; tries++) { const [x, y] = [x0 + next() * (x1 - x0), y0 + next() * (y1 - y0)]; if (inside(x, y)) put(x, y); }
+  while (active.length) {
+    const k = Math.floor(next() * active.length), [px, py] = points[active[k]];
+    let found = false;
+    for (let t = 0; t < 30 && !found; t++) {
+      const a = 2 * Math.PI * next(), d = r * (1 + next()), [x, y] = [px + d * Math.cos(a), py + d * Math.sin(a)];
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1 && inside(x, y) && free(x, y)) { put(x, y); found = true; }
+    }
+    if (!found) active.splice(k, 1);
+  }
+  return points;
 }
 
 // A sphere hatched in circles (the user's, 5 December: "Could we do like a circular hatching instead of a stipple for
@@ -202,9 +275,49 @@ function crescent(R) {
     + `A${fixed(R)} ${fixed(R)} 0 0 ${turn(Q, P, inner, o)} ${fixed(P[0])} ${fixed(P[1])}z`;
 }
 
+// How dark a sphere's picture of radius R is at (x, y) from its middle (px, y down), as hatching() takes it: 0 where the
+// light falls full on (lit 0.92), 1 on the rim on the dark side (lit −0.75), evenly.
+export const darkness = (x, y, R) => {
+  const u = x / R, v = -y / R, lit = u * SUN[0] + v * SUN[1] + Math.sqrt(Math.max(0, 1 - u * u - v * v)) * SUN[2];
+  return Math.min(1, Math.max(0, (0.92 - lit) / 1.67));
+};
+// A tone's ink where the sphere is as dark as D, as its hatching lays it (a line as wide, in gaps, as `width` times how
+// far D is past `from`; interlined, a second): stippled (the user's, 5 December: "if you pick stipple, you do dots to
+// show shading of the atoms... adapt it to the different shades that you have now"), dots as many as cover that, 0.75
+// at the most. Black's, its white: how far it is lighter than `from`.
+export function toneInk(tone, D) {
+  const past = from => tone.width * Math.max(0, (D - from) / (1 - from));
+  if (tone.white) return tone.width * Math.max(0, (1 - D - tone.from) / (1 - tone.from));
+  return Math.min(0.75, past(tone.from) + (tone.between === undefined ? 0 : past(tone.between)));
+}
+// Flat (the user's, 5 December: "Flat just means you don't do shading... When it's flat, you just hatch the atoms...
+// some regular diagonal hatching... that is consistent with the... circular hatches"): each species evenly, in its
+// tone's order, as an engraver's tints go: open none; light ruled one way (/), the lines 2 gaps apart and 0.2 of a gap
+// wide (0.1 of the disc); mid the same 1 gap apart, 0.26 (0.26); dark ruled both ways, 0.24 (0.42); black a black
+// disc. Past five, ruled across, ruled square, ruled up and down. Each [angle (degrees, on the picture, y down),
+// apart, wide], in gaps. Stippled, dots as many as cover as much.
+const FLAT = { light: [[-45, 2, 0.2]], mid: [[-45, 1, 0.26]], dark: [[-45, 1, 0.24], [45, 1, 0.24]], ruled: [[0, 1, 0.2]], crossed: [[0, 1, 0.16], [90, 1, 0.16]], shadowed: [[90, 1, 0.2]] };
+export const flatInk = style => (black(style) ? 1 : 1 - (FLAT[style] ?? []).reduce((left, [, apart, wide]) => left * (1 - wide / apart), 1));
+
 // A species' fill as a shape drawn once (defs) and placed on each of its atoms: its marks for an atom of radius R.
-function marks(style, R, id, seed) {
-  const tone = TONES[style], line = tone?.white ? PAPER : INK;
+// flat: the same all over (FLAT), else shaded by the light; dots: stippled, else hatched or ruled. Past five, ruled
+// (shaded: ruled, cross-ruled, shadowed) stippled or not. Stippled, three of each, placed in turn, so that no two
+// atoms side by side are dotted alike.
+export function marks(style, R, id, seed, { flat = false, dots = false } = {}) {
+  const tone = TONES[style], line = tone?.white ? PAPER : INK, gap = Math.max(1.5, R / 7.5);
+  const dotted = (cover, most, ink = INK) => [0, 1, 2].map(n => `<path id="${id}${'abc'[n]}" d="${stipple(R, seed + 97 * n, cover, most)}" stroke="${ink}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>`);
+  if (flat) {
+    if (black(style) || !FLAT[style]) return [];
+    if (dots && tone) return dotted(() => flatInk(style), flatInk(style));
+    const ruled = FLAT[style].map(([angle, apart, wide]) => `<path d="${ruling(R, angle, apart * gap)}" stroke="${INK}" stroke-width="${fixed(wide * gap)}" fill="none"/>`);
+    return [ruled.length > 1 ? `<g id="${id}">${ruled.join('')}</g>` : ruled[0].replace('<path ', `<path id="${id}" `)];
+  }
+  if (tone && dots) {
+    // (a fifth more than the lines' ink, the dots kept clear of the rim and with no hairline round them: as dark as the
+    // hatching to the eye, 0.8 at the most; open, its one line's band at the rim alone)
+    const inner = tone.rings ? R - (tone.rings + 0.05) * gap : 0, ink = D => Math.min(0.8, 1.2 * toneInk(tone, D));
+    return dotted((x, y) => (x * x + y * y < inner * inner ? 0 : ink(darkness(x, y, R))), ink(tone.white ? 0 : 1), line);
+  }
   if (tone) return [`<path id="${id}" d="${hatching(R, tone)}" fill="${line}" stroke="${line}" stroke-width=".25" stroke-linejoin="round"/>`];
   if (style === 'stippled') return [0, 1, 2].map(n => `<path id="${id}${'abc'[n]}" d="${stipple(R, seed + 97 * n)}" stroke="${INK}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>`);
   if (style === 'ruled') return [`<path id="${id}" d="${ruling(R, -45, Math.max(1.8, R / 9))}" stroke="${INK}" stroke-width=".6" fill="none"/>`];
@@ -253,12 +366,13 @@ function boxOf(lines) {
 // (its number in names); a stick its role, 'bond', 'hbond' or 'arrow' (an arrow's, its atom's species too); a head's
 // 'arrow'; a line's 'cell' (the cells' edges) or 'edge' (a polyhedron's); a face's 'polyhedron' or 'plane'. names:
 // the species' names, for the key.
-export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit }) {
+export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit, shading = 'gradient', fill = 'hatching' }) {
+  const mode = { flat: shading === 'flat', dots: fill === 'stipple' };
   const flat = pieces.filter(piece => piece.flat);
   const given = pieces.filter(piece => !piece.flat).flatMap(aheadOf(view));
   const { order } = ordered(prepared(given), view, { limit });
   const defs = [], body = [];
-  let serial = 0;
+  let serial = 0, faces = 0;
   // (the species drawn: those with moments first, then the fewer (the darker, so that the many are drawn light), then
   // the larger, then as the file has them; each its style)
   const balls = order.filter(piece => piece.kind === 'ball'), pictures = new Map(balls.map(ball => [ball.id, ballPicture(ball, view)]));
@@ -275,7 +389,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
   const symbols = new Map();
   for (const species of ranked) {
-    const R = sizeOf(species), id = `m${species}`, made = marks(styleOf.get(species), R, id, 1 + 7919 * species);
+    const R = sizeOf(species), id = `m${species}`, made = marks(styleOf.get(species), R, id, 1 + 7919 * species, mode);
     defs.push(...made);
     symbols.set(species, { R, ids: made.length === 3 ? ['a', 'b', 'c'].map(v => id + v) : made.length ? [id] : [] });
   }
@@ -421,9 +535,17 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
         const opaque = (piece.opacity ?? 1) > 0.999;
         if (!opaque && !towards) continue;
         if (!towards) normal = normal.map(v => -v);
-        // (ruled across, every face on the one grid, its lines as heavy as it is dark: see faceInk())
-        const wide = faceInk(normal, view) * FACE_GAP * f, lines = wide >= 0.12 ? ruled(points, 0, FACE_GAP * f) : '';
-        body.push(`${opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : ''}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(wide)}"/>` : ''}`);
+        // (ruled across, every face on the one grid, its lines as heavy as it is dark: see faceInk(); stippled, dots as
+        // many as cover as much (the user's, 5 December: "you'll have to figure out how to do the same kind of
+        // stippling to shade in the polyhedra"), from as light: where the lines would be under 0.12 px, none)
+        const ink = faceInk(normal, view), wide = ink * FACE_GAP * f, paper = opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : '';
+        if (mode.dots) {
+          const dots = wide >= 0.12 ? dotPath(scattered(points, ink, 5 + 7919 * ++faces)) : '';
+          body.push(`${paper}${dots ? `<path d="${dots}" stroke="${INK}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>` : ''}`);
+          continue;
+        }
+        const lines = wide >= 0.12 ? ruled(points, 0, FACE_GAP * f) : '';
+        body.push(`${paper}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(wide)}"/>` : ''}`);
       } else {
         const lines = ruled(points, 60, 2.4 * f);
         if (lines) body.push(`<path d="${lines}" stroke="${INK}" stroke-width="${fixed(0.35 * f)}"/>`);
@@ -457,7 +579,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   const longest = Math.max(0, ...rows.map(species => String(names[species]).length)), keyX = width - 24 - 8.5 * longest - 2 * KEY_R - 8;
   const key = rows.map((species, n) => {
     const y = height - 24 - (rows.length - 1 - n) * 26, style = styleOf.get(species), id = `k${species}`;
-    const made = marks(style, KEY_R, id, 3 + 7919 * species);
+    const made = marks(style, KEY_R, id, 3 + 7919 * species, mode);
     defs.push(...made);
     const mark = made.length ? `<use xlink:href="#${made.length === 3 ? `${id}a` : id}" x="${fixed(keyX)}" y="${fixed(y)}"/>` : '';
     return `<circle cx="${fixed(keyX)}" cy="${fixed(y)}" r="${KEY_R}" fill="${black(style) ? INK : PAPER}" stroke="${INK}" stroke-width="1"/>${mark}`

@@ -908,6 +908,22 @@ export const aheadOf = view => (!view.camera ? piece => [piece] : piece => {
   return [a ? { ...piece, b: at } : { ...piece, a: at, start: (piece.start ?? 0) + len(sub(at, piece.a)) }];
 });
 
+// The Save card's Size (the user's, 5 December, of a weight for print: "Do #1"): a picture as wide as a journal's
+// figure, APS's (Physical Review's) two widths, a page's (7 in, 17.8 cm) and a column's (3⅜ in, 8.6 cm), or the
+// screen's. Printed so, a pixel of it is that width over the picture's in points; its marks are made heavier (k, at
+// least 1) so that a pixel of the screen's weight prints at 0.5 pt. A Drawing's (src/viewer/drawing.js): a dot 0.5 pt
+// across, a cell's edge 0.45, the finest ruling 0.75 pt apart; and no ruled line under 0.25 pt (`least`, px):
+// thinner, every m-th line kept, m times as wide (printable()). A Vector's (the user's, 5 December: "It's mainly just
+// for the annotations and things"): its lines, words, axes and the selection's marks; its atoms, sticks and faces as
+// they are. The screen's, k 1 and nothing held back. The file's width and height in cm.
+export const PRINT_WIDTHS = { page: 17.8, column: 8.6 };
+export function printWeight(width, size) {
+  const cm = PRINT_WIDTHS[size];
+  if (!cm) return { k: 1, least: 0, cm: null };
+  const pt = cm / 2.54 * 72, perPx = pt / width;
+  return { k: Math.max(1, 0.5 / perPx), least: 0.25 / perPx, cm };
+}
+
 // The SVG. width, height: px; view: orthographic()'s or perspective()'s; pieces: the scene's, as prepared() takes them:
 //   { kind: 'ball', centre, radius | matrix (rows; the unit ball's image), colour, opacity }
 //   { kind: 'rod', a, b, radius, colour, opacity }           a cylinder
@@ -942,9 +958,10 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   if (ringed) defs.push(`<style>.o,.r,.i{fill:none;stroke:${INK};stroke-linejoin:round}.a{fill:${INK};stroke:${INK}}.o{stroke-width:${fixed(2 * inked)}}.r,.a{stroke-width:${fixed(inked)}}.i{stroke-width:${fixed(inked / 2 + SEAM)}}</style>`);
   // (a shape and what goes with it, under it (its outline) and over it (its glint), faded as one)
   // (in perspective an outline is as wide as the screen's where its piece is: its own width, written where it is not
-  // the file's)
+  // the file's; in style="", as the style's rule would be over an attribute (stroke-width="", which every piece had
+  // drawn as wide as the view's centre's))
   const inkOf = point => (view.camera ? inked * view.scaleAt(point) / view.scale : inked);
-  const wide = (ink, times = 1, plus = 0) => (Math.abs(ink - inked) > 0.005 ? ` stroke-width="${fixed(times * ink + plus)}"` : '');
+  const wide = (ink, times = 1, plus = 0) => (Math.abs(ink - inked) > 0.005 ? ` style="stroke-width:${fixed(times * ink + plus)}"` : '');
   const together = (piece, under, shape, over = []) => {
     const parts = [...under, shape, ...over];
     if (parts.length === 1) return shape.replace(/\/>$/, `${seen(piece)}/>`);

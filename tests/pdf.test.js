@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 
 import { pdfOf } from '../src/viewer/pdf.js';
 import { tiffOf } from '../src/viewer/tiff.js';
+import { orthographic, vectorImage } from '../src/viewer/vector.js';
 
 const latin = bytes => Buffer.from(bytes).toString('latin1');  // (each byte one character: ISO 8859-1, not windows-1252)
 const streams = text => [...text.matchAll(/stream\n([\s\S]*?)\nendstream/g)].map(found => latin(inflateSync(Buffer.from(found[1], 'latin1'))));
@@ -57,6 +58,32 @@ test('a PDF of an SVG: its page the SVG\'s size; shapes, arcs, clips, gradients,
   assert.ok(halo && Math.abs(Number(halo[1]) - (180 - wide)) < 0.001, halo?.[1]);
   assert.ok(content.indexOf('1 Tr') < content.lastIndexOf('0 Tr'), 'the halo under the word');
   assert.deepEqual([...text.matchAll(/\/BaseFont \/([\w-]+)( \/Encoding \/WinAnsiEncoding)?/g)].map(found => found[1] + (found[2] ? '+' : '')), ['Times-Roman+', 'Times-Italic+', 'Symbol']);
+});
+
+test('a PDF of an SVG: a shape\'s look from the style\'s rules as a browser has it, over its attributes; its own style="" over both', async () => {
+  // (the user's, 5 December: "When I save as SVG and I have outlines turned on, the bonds have black outlines, as
+  // they should. When I save as PDF for the exact same image, they don't": a stick's outline is a path of class o,
+  // its stroke and no fill the style's; read without it, filled black under the stick and never stroked)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs><style>.o,.r{fill:none;stroke:#1b1b1b;stroke-linejoin:round}.o{stroke-width:3}path.r{stroke-width:2}#x{stroke-width:7}.a{fill:#1b1b1b;stroke:#1b1b1b}</style></defs>
+<path class="o" d="M10 10L90 10"/>
+<path class="o" stroke-width="10" d="M10 20L90 20"/>
+<path class="o" style="stroke-width:5" d="M10 30L90 30"/>
+<path class="r" d="M10 40L90 40"/>
+<path class="r" id="x" d="M10 50L90 50"/>
+<circle class="a" cx="50" cy="80" r="10" stroke-width="1.5"/>
+</svg>`;
+  const [content] = streams(latin(await pdfOf(svg)));
+  const drawn = [...content.matchAll(/q\n((?:[\d.]+ ){3}rg\n)?([\d.]+ ){3}RG\n([\d.]+) w\n(1 j\n)?[\s\S]*?\n([SBf])\nQ/g)].map(found => [Number(found[3]), found[5]]);
+  // (3, the class's; 3, a rule over an attribute (10); 5, its own style; 2, path.r over .r; 7, an id over both; the
+  // circle filled and stroked, 1.5 its attribute's, no rule giving one)
+  assert.deepEqual(drawn, [[3, 'S'], [3, 'S'], [5, 'S'], [2, 'S'], [7, 'S'], [1.5, 'B']]);
+  // A stick outlined (vectorImage's): its outline a line 3 px wide in ink, stroked, under the stick.
+  const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 20 });
+  const stick = vectorImage({ width: 200, height: 200, view, outline: 1.5, pieces: [{ kind: 'rod', a: [-2, 0, 0], b: [2, 0, 0], radius: 0.3, colour: '#808080', outlined: true }] }).svg;
+  assert.match(stick, /<path class="o" d="/);
+  const [inked] = streams(latin(await pdfOf(stick)));
+  assert.match(inked, /q\n0\.106 0\.106 0\.106 RG\n3 w\n1 j\n[^Q]*\nS\nQ\n/);
+  assert.ok(inked.indexOf('3 w') < inked.indexOf('/S1 sh') || inked.indexOf('3 w') < inked.indexOf(' rg\n', inked.indexOf('3 w')), 'under the stick');
 });
 
 test('a TIFF of a canvas: RGB where every pixel is opaque, RGBA where not; deflated after the predictor; its resolution', async () => {

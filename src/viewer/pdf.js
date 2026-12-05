@@ -3,7 +3,8 @@
 // browser and without a library. It reads that SVG, a small part of the language: svg, g, use, path, circle, ellipse,
 // rect, line and text; clipPath; linearGradient and radialGradient (userSpaceOnUse or the box's, by xlink:href); fill,
 // stroke and their opacities, opacity, stroke-width, -dasharray, -dashoffset, -linecap and -linejoin; transform;
-// font-size, -style and -weight, text-anchor, and a word's white halo (paint-order stroke). Every shape stays a shape,
+// font-size, -style and -weight, text-anchor, and a word's white halo (paint-order stroke); each given as an attribute,
+// by a <style>'s rules or in style="". Every shape stays a shape,
 // a gradient a PDF shading, a mark used many times (a stipple's dots) one form drawn at each place. Its words stay
 // words (the user's: "I'm fine with leaving it as a font that gets filled in later. At least it's editable"): in Times,
 // one of the PDF's own fonts, which every reader has and none embeds (STIX Two Text, the SVG's, is the page's web font
@@ -212,9 +213,44 @@ function shapeData(node, viewBox) {
 const INHERITED = { fill: '#000000', stroke: 'none', 'stroke-width': '1', 'fill-opacity': '1', 'stroke-opacity': '1', 'stroke-dasharray': 'none',
   'stroke-dashoffset': '0', 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter', 'stroke-miterlimit': '4', 'fill-rule': 'nonzero', 'clip-rule': 'nonzero',
   'font-size': '16', 'font-style': 'normal', 'font-weight': 'normal', 'text-anchor': 'start', 'paint-order': 'normal' };
-const styleOf = (node, outer) => {
-  const style = { ...outer, alpha: (outer.alpha ?? 1) * Number(node.attrs.opacity ?? 1) };
-  for (const key of Object.keys(INHERITED)) if (node.attrs[key] !== undefined && node.attrs[key] !== 'inherit') style[key] = node.attrs[key];
+// The SVG's style sheets (the user's, 5 December: "When I save as SVG and I have outlines turned on, the bonds have
+// black outlines, as they should. When I save as PDF for the exact same image, they don't": the outlines' look is a
+// <style>'s, by class): each <style>'s rules, a selector an element's name, classes and an id (or *), several by
+// commas. A node's look as a browser has it: its attributes; over them every rule that matches it, the more
+// particular (more ids, then classes, then names) and then the later over the others; over all its own style="".
+const declarations = text => Object.fromEntries((text ?? '').split(';').map(part => part.split(':')).filter(pair => pair.length >= 2)
+  .map(([key, ...value]) => [key.trim(), value.join(':').replace(/!\s*important\s*$/i, '').trim()]));
+function sheetOf(root) {
+  const rules = [];
+  (function walk(node) {
+    if (node.name === 'style') {
+      const css = node.children.map(child => child.text ?? '').join('').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        const declared = declarations(body);
+        for (const selector of selectors.split(',').map(part => part.trim())) {
+          const m = /^([\w-]+|\*)?((?:[.#][\w-]+)*)$/.exec(selector);
+          if (!m || !selector) continue;  // (one element's selector alone: no descendants, children or states)
+          const ids = [...m[2].matchAll(/#([\w-]+)/g)].map(([, id]) => id), classes = [...m[2].matchAll(/\.([\w-]+)/g)].map(([, name]) => name);
+          rules.push({ name: m[1] && m[1] !== '*' ? m[1] : null, ids, classes, declared, weight: 100 * ids.length + 10 * classes.length + (m[1] && m[1] !== '*' ? 1 : 0), order: rules.length });
+        }
+      }
+    }
+    node.children?.forEach(walk);
+  })(root);
+  return rules.sort((p, q) => p.weight - q.weight || p.order - q.order);
+}
+const matches = (rule, node) => {
+  if (rule.name && rule.name !== node.name) return false;
+  if (rule.ids.some(id => node.attrs.id !== id)) return false;
+  const own = (node.attrs.class ?? '').split(/\s+/);
+  return rule.classes.every(name => own.includes(name));
+};
+const styleOf = (node, outer, sheet = []) => {
+  const own = { ...node.attrs };
+  for (const rule of sheet) if (matches(rule, node)) Object.assign(own, rule.declared);
+  Object.assign(own, declarations(node.attrs.style));
+  const style = { ...outer, alpha: (outer.alpha ?? 1) * Number(own.opacity ?? 1) };
+  for (const key of Object.keys(INHERITED)) if (own[key] !== undefined && own[key] !== 'inherit') style[key] = own[key];
   return style;
 };
 
@@ -235,6 +271,7 @@ export async function pdfOf(svg) {
   if (!root) throw new Error('not an SVG');
   const ids = new Map();
   (function index(node) { if (node.attrs?.id) ids.set(node.attrs.id, node); node.children?.forEach(index); })(root);
+  const sheet = sheetOf(root);
   const viewBox = (root.attrs.viewBox ?? '').split(/[\s,]+/).filter(Boolean).map(Number);
   const length = (value, fallback) => {  // (in points: cm, mm, in, pt, or CSS px, 0.75 pt each)
     const m = /^([\d.]+)\s*(cm|mm|in|pt|px)?$/.exec(value ?? '');
@@ -321,7 +358,7 @@ export async function pdfOf(svg) {
     if (node.text !== undefined) return '';
     if (['defs', 'clipPath', 'linearGradient', 'radialGradient', 'title', 'desc', 'metadata', 'style', 'symbol', 'mask', 'pattern', 'marker'].includes(node.name)) return '';
     if (node.attrs.display === 'none' || node.attrs.visibility === 'hidden') return '';
-    const style = styleOf(node, outer);
+    const style = styleOf(node, outer, sheet);
     if (style.alpha <= 0.001) return '';
     let body = '';
     if (node.name === 'svg' || node.name === 'g' || node.name === 'a') body = node.children.map(child => draw(child, style)).join('');

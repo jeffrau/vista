@@ -430,6 +430,17 @@ test('in perspective: an atom off the axis is the cone of rays that graze it; a 
   assert.ok(radii.length === 2 && near(radii[1] / radii[0], Math.sqrt(143 / 63), 0.005), `${radii}`);
 });
 
+test('in perspective: each outline as wide as the screen\'s where its atom is, in style="", which the style\'s rule is not over', () => {
+  // (the eye 8 and 12 Å from the two, the view's centre 10: 1.5 px outlines 10 / 8 and 10 / 12 times as wide. As
+  // stroke-width="", the class's rule (1.5) had drawn both in a browser as wide as the centre's: a rule is over an
+  // attribute, not over style="")
+  const svg = vectorImage({ width: 200, height: 200, view: lens(), outline: 1.5, pieces: [{ ...ball([0, 0, 2], 1), outlined: true }, { ...ball([0, 0, -2], 1), outlined: true }] }).svg;
+  const widths = [...svg.matchAll(/class="a"( style="stroke-width:([\d.]+)")?/g)].map(found => Number(found[2]));
+  assert.equal(widths.length, 2);
+  assert.ok(widths.every(Number.isFinite) && near(widths[0], 1.25, 0.006) && near(widths[1], 1.875, 0.006), `${widths}`);
+  assert.doesNotMatch(svg, /class="[oari]"[^>]* stroke-width=/);
+});
+
 test('in perspective: a plane\'s near side is the side the eye is on; a line behind an atom is cut where the rays grazing it reach it', () => {
   // A sheet edge on to the eye's direction, x = 0, and an atom either side: the eye 3 Å to its right sees the left one
   // through it (orthographic, edge on, either order would do)

@@ -19,7 +19,8 @@
 //   spread evenly, as many as cover as much. A plane: finely ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
-import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, LIGHT, SUN } from './vector.js';
+import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, printWeight, LIGHT, SUN } from './vector.js';
+export { printWeight, PRINT_WIDTHS } from './vector.js';  // (the Save card's Size, the Drawing's and a Vector's)
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
 const sub = (a, b) => add(a, b, -1);
@@ -313,20 +314,6 @@ export const flatInk = style => (black(style) ? 1 : 1 - (FLAT[style] ?? []).redu
 const PRINT_SPREAD = 3;
 const printable = (wide, least) => (wide > 0 && wide < least ? Math.min(PRINT_SPREAD, Math.ceil(least / wide - 1e-9)) : 1);
 const printWidth = (wide, m, least) => Math.max(m * wide, least);
-
-// The Save card's Size (the user's, 5 December, of a weight for print: "Do #1"): a Drawing as wide as a journal's
-// figure, APS's (Physical Review's) two widths, a page's (7 in, 17.8 cm) and a column's (3⅜ in, 8.6 cm), or the
-// screen's. Printed so, a pixel of it is that width over the picture's in points; its marks are made heavier (k, at
-// least 1) so that a pixel of the screen's weight prints at 0.5 pt: a dot 0.5 pt across, a cell's edge 0.45, the
-// finest ruling 0.75 pt apart; and no ruled line under 0.25 pt (`least`, px): thinner, every m-th line kept, m
-// times as wide (printable()). The screen's, k 1 and nothing held back. The file's width and height in cm.
-export const PRINT_WIDTHS = { page: 17.8, column: 8.6 };
-export function printWeight(width, size) {
-  const cm = PRINT_WIDTHS[size];
-  if (!cm) return { k: 1, least: 0, cm: null };
-  const pt = cm / 2.54 * 72, perPx = pt / width;
-  return { k: Math.max(1, 0.5 / perPx), least: 0.25 / perPx, cm };
-}
 
 // A species' fill as a shape drawn once (defs) and placed on each of its atoms: its marks for an atom of radius R.
 // flat: the same all over (FLAT), else shaded by the light; dots: stippled, else hatched or ruled. Past five, ruled

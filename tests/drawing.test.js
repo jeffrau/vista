@@ -1,11 +1,11 @@
 // The Save card's Drawing (src/viewer/drawing.js): the view as the older literature's plates draw a structure, in ink
-// on white: spheres hatched in circles, species told by their fill and named in a key, bonds wider at their nearer ends, the
-// cells' hidden edges dashed, polyhedra ruled where they are turned from the light.
+// on white: spheres hatched in circles, each species darker or lighter and named in a key, bonds wider at their nearer
+// ends, the cells' hidden edges dashed, polyhedra ruled where they are turned from the light.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { orthographic } from '../src/viewer/vector.js';
-import { covered, drawingImage, hatching, stipple } from '../src/viewer/drawing.js';
+import { covered, drawingImage, hatching, stipple, TONES } from '../src/viewer/drawing.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -42,40 +42,58 @@ test('a stippled sphere: dots where its picture is dark, as many as cover it as 
   assert.ok(closest >= 0.6, `two dots ${closest.toFixed(2)} px apart`);
 });
 
-test('a sphere hatched in circles: arcs about its middle, gap apart, each where the sphere is darker than half and as wide as it is darker, tapered to its ends; none where the light falls', () => {
-  const R = 24, gap = R / 7.5, W = 0.45 * gap, dark = [0.6, 0.8];  // (the dark side: away from the light, down and right)
-  const darkness = (x, y) => { const u = x / R, v = -y / R; return 1 - (u * -0.45 + v * 0.6 + Math.sqrt(1 - u * u - v * v) * 0.66) / 0.92; };
-  const lines = [...hatching(R).matchAll(/M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 0 (-?[\d.]+) (-?[\d.]+)A[\d.]+ [\d.]+ 0 0 0 (-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)A[\d.]+ [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)z/g)]
+test('spheres hatched in circles, darker or lighter: arcs about the middle, gap apart, each where it is darker than its tone begins at and as wide as it is darker, tapered to its ends; black white arcs on black; open one; none where the light falls, none a whole ring', () => {
+  const dark = [0.6, 0.8];  // (the dark side, on the picture: away from the light, down and right)
+  // (how dark, evenly with the light: 0 where it falls full on (lit 0.92), 1 on the rim on the dark side (lit −0.75))
+  const darkness = R => (x, y) => { const u = x / R, v = -y / R; return (0.92 - (u * -0.45 + v * 0.6 + Math.sqrt(Math.max(0, 1 - u * u - v * v)) * 0.66)) / 1.67; };
+  const linesOf = d => [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 0 (-?[\d.]+) (-?[\d.]+)A[\d.]+ [\d.]+ 0 0 0 (-?[\d.]+) (-?[\d.]+)A([\d.]+) [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)A[\d.]+ [\d.]+ 0 0 1 (-?[\d.]+) (-?[\d.]+)z/g)]
     .map(found => found.slice(1).map(Number)).map(([px, py, outer, ox, oy, qx, qy, inner, ix, iy, ex, ey]) => ({ P: [px, py], O: [ox, oy], Q: [qx, qy], I: [ix, iy], E: [ex, ey], outer, inner }));
-  assert.ok(lines.length >= 4, `${lines.length} arcs`);
-  const rings = lines.map(({ P }) => Math.hypot(...P));
-  rings.forEach((ring, n) => assert.ok(near(ring, R - 0.55 * gap - n * gap, 0.01), `ring ${n} at ${ring}`));
-  for (const { P, O, Q, I, E, outer, inner } of lines) {
-    const ring = Math.hypot(...P), along = P[0] * dark[0] + P[1] * dark[1];
-    assert.deepEqual(E, P);  // (closed)
-    assert.ok(near(Math.hypot(...Q), ring, 0.01) && near(Q[0] * dark[0] + Q[1] * dark[1], along, 0.01), 'its ends mirrored about the dark side');
-    assert.ok(near(darkness(...P), 0.5, 0.01) || along < -ring + 0.01, `darkness ${darkness(...P).toFixed(3)} at its end`);
-    // (each circle through both ends and its point on the dark side: its middle on the dark side, as far from each)
-    for (const [r, M] of [[outer, O], [inner, I]]) {
-      assert.ok(near(M[0] * dark[1] - M[1] * dark[0], 0, 0.01), 'on the dark side');
-      const c = Math.hypot(...M) - r, from = p => Math.hypot(p[0] - c * dark[0], p[1] - c * dark[1]);
-      assert.ok(near(from(P), r, 0.02) && near(from(Q), r, 0.02), `a circle ${r} round, its ends ${from(P).toFixed(3)} and ${from(Q).toFixed(3)} from its middle`);
+  const R = 24, gap = R / 7.5, counts = {};
+  for (const [name, tone] of Object.entries(TONES)) {
+    const way = tone.white ? [-dark[0], -dark[1]] : dark, value = tone.white ? (x, y) => 1 - darkness(R)(x, y) : darkness(R), W = tone.width * gap;
+    const lines = linesOf(hatching(R, tone));
+    assert.equal(lines.map(({ P, O, Q, I, E }) => `M${P}A${O}A${Q}A${I}A${E}z`).length, (hatching(R, tone).match(/M/g) ?? []).length, name);  // (each line read)
+    counts[name] = lines.length;
+    for (const { P, O, Q, I, E, outer, inner } of lines) {
+      const ring = Math.hypot(...P), along = P[0] * way[0] + P[1] * way[1], step = (R - ring) / gap - 0.55;
+      // (its ring: a gap from the last, the first 0.55 gap within the rim; an interlined one's between two)
+      const between = near(Math.abs(step - Math.round(step)), 0.5, 0.01), from = between ? tone.between : tone.from;
+      assert.ok(near(step, Math.round(step), 0.01) || (between && tone.between !== undefined), `${name}: a ring at ${ring}`);
+      assert.deepEqual(E, P);  // (closed)
+      assert.ok(near(Math.hypot(...Q), ring, 0.01) && near(Q[0] * way[0] + Q[1] * way[1], along, 0.01), `${name}: its ends mirrored about its side`);
+      assert.ok(near(value(...P), from, 0.01), `${name}: ${value(...P).toFixed(3)} at its end, for ${from}`);
+      // (each circle through both ends and its point on its side: its middle on that side, as far from each)
+      for (const [r, M] of [[outer, O], [inner, I]]) {
+        assert.ok(near(M[0] * way[1] - M[1] * way[0], 0, 0.01), 'on its side');
+        const c = Math.hypot(...M) - r, off = p => Math.hypot(p[0] - c * way[0], p[1] - c * way[1]);
+        assert.ok(near(off(P), r, 0.02) && near(off(Q), r, 0.02), `${name}: a circle ${r} round, its ends ${off(P).toFixed(3)} and ${off(Q).toFixed(3)} from its middle`);
+      }
+      // (its width there: as far past where it begins as the sphere is, to the tone's width where it is darkest)
+      const width = Math.hypot(...O) - Math.hypot(...I), most = value(ring * way[0], ring * way[1]), expected = W * (most - from) / (1 - from);
+      assert.ok(near(width, expected, 0.03 * W), `${name}: ${width.toFixed(3)} wide, for ${expected.toFixed(3)}`);
+      // (none where the light falls full on, (−0.45, −0.6) R from the middle: a dark line's ends stop short of it, a
+      // white one's reach round it)
+      const light = [-0.45 * R, -0.6 * R], end = Math.acos(along / ring), toLight = Math.acos((light[0] * way[0] + light[1] * way[1]) / Math.hypot(...light));
+      if (!tone.white) assert.ok(end < toLight - 0.25 * R / ring || Math.abs(ring - Math.hypot(...light)) > 0.25 * R, `${name}: a line at ${ring} reaching ${end}`);
     }
-    // (its width there: as much darker than half as the sphere is, to W at the darkest)
-    const width = Math.hypot(...O) - Math.hypot(...I), s = ring / R, darkest = 1 - (-0.75 * s + 0.66 * Math.sqrt(1 - s * s)) / 0.92;
-    assert.ok(near(width, W * (darkest - 0.5) / 0.5, 0.03 * W), `${width.toFixed(3)} wide, for ${(W * (darkest - 0.5) / 0.5).toFixed(3)}`);
+    // (the middle's own dark (0.16) and light (0.84) short of where any line begins: none closes into a ring)
+    assert.ok(value(0, 0) < Math.min(tone.from, tone.between ?? 1), name);
   }
-  // (nothing within 0.4 R of where the light falls full on, (−0.45, −0.6) R from the middle on the picture: the arcs'
-  // rings all pass further from it, or their ends stop short of it)
-  const light = [-0.45 * R, -0.6 * R];
-  for (const { P } of lines) {
-    const ring = Math.hypot(...P), end = Math.acos((P[0] * dark[0] + P[1] * dark[1]) / ring);
-    const toLight = Math.acos((light[0] * dark[0] + light[1] * dark[1]) / Math.hypot(...light));  // (π: straight across)
-    assert.ok(end < toLight - 0.4 * R / ring || Math.abs(ring - Math.hypot(...light)) > 0.4 * R);
-  }
+  assert.ok(counts.open === 1 && counts.light >= 3 && counts.mid > counts.light && counts.dark > counts.mid + 3 && counts.black >= 3, JSON.stringify(counts));
+  // The ink over the disc, at R 20 px: each crescent ∫ w ρ dφ = ρ w (2 sin φ₀ − 2 φ₀ cos φ₀) / (1 − cos φ₀), its width
+  // w on its side and φ₀ the angle to its ends; black's the disc less its white arcs.
+  const inkOf = tone => {
+    const r = 20, cover = linesOf(hatching(r, tone)).reduce((sum, { P, O, I }) => {
+      const ring = Math.hypot(...P), cosine = (P[0] * (tone.white ? -dark[0] : dark[0]) + P[1] * (tone.white ? -dark[1] : dark[1])) / ring, angle = Math.acos(cosine);
+      return sum + ring * (Math.hypot(...O) - Math.hypot(...I)) * 2 * (Math.sin(angle) - angle * cosine) / (1 - cosine);
+    }, 0) / (Math.PI * r * r);
+    return tone.white ? 1 - cover : cover;
+  };
+  const inks = Object.fromEntries(Object.entries(TONES).map(([name, tone]) => [name, Number(inkOf(tone).toFixed(2))]));
+  assert.ok(inks.open < inks.light && near(inks.light, 0.06, 0.011) && near(inks.mid, 0.13, 0.011) && near(inks.dark, 0.27, 0.011) && near(inks.black, 0.83, 0.011), JSON.stringify(inks));
 });
 
-test('the drawing: each species its fill, those with moments hatched in circles first, named in a key; a bond wider at its nearer end; an arrow a line and a slim head; ink on white alone', () => {
+test('the drawing: each species its tone, those with moments the darkest, named in a key; a bond wider at its nearer end; an arrow a line and a slim head; ink on white alone', () => {
   // Two Mn atoms with moments (species 0), one F (species 1) between them, a bond from the nearer Mn (2 Å towards the
   // eye) to F (2 Å away).
   const ball = (centre, radius, species) => ({ kind: 'ball', centre, radius, colour: '#9c7ac7', species });
@@ -84,16 +102,17 @@ test('the drawing: each species its fill, those with moments hatched in circles 
     { kind: 'rod', a: [4, -2, -2], b: [4, 1.5, -2], radius: 0.06, colour: '#333333', role: 'arrow', species: 0 },
     { kind: 'cone', a: [4, 1.5, -2], b: [4, 2.5, -2], radius: 0.2, colour: '#333333', role: 'arrow', species: 0 }];
   const { svg, styles } = drawingImage({ width: 200, height: 200, view, pieces, names: ['Mn', 'F'] });
-  assert.deepEqual(styles, { Mn: 'arced', F: 'open' });
+  assert.deepEqual(styles, { Mn: 'dark', F: 'light' });  // (two species: dark and light)
   // (only ink and paper)
   assert.deepEqual([...new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)].map(found => found[1]))].sort(), ['#111111', '#ffffff']);
   // (an atom: a white disc, its outline a band just outside its rim, the nearer the heavier: the atoms' middle size
-  // 10 px, f = 10 / 16; the nearer Mn 0.6 + 1.2 of it wide, the further 0.6; each Mn's arcs placed on it)
+  // 10 px, f = 10 / 16; the nearer Mn 0.6 + 1.2 of it wide, the further 0.6; each atom's arcs placed on it)
   const f = 10 / 16, rings = [...svg.matchAll(/<circle cx="([\d.]+)" cy="100" r="([\d.]+)" fill="#ffffff" stroke="#111111" stroke-width="([\d.]+)"\/>/g)].map(found => found.slice(1).map(Number));
   const [mnNear, mnFar] = [rings.find(([x]) => x === 60), rings.find(([x]) => x === 140)];
   assert.ok(near(mnNear[2], 1.8 * f, 0.01) && near(mnNear[1], 10 + 0.9 * f, 0.01), JSON.stringify(mnNear));
   assert.ok(near(mnFar[2], 0.6 * f, 0.01) && near(mnFar[1], 10 + 0.3 * f, 0.01), JSON.stringify(mnFar));
   assert.equal([...svg.matchAll(/<use xlink:href="#m0" x="(60|140)" y="100"\/>/g)].length, 2);
+  assert.equal([...svg.matchAll(/<use xlink:href="#m1" x="100" y="100"\/>/g)].length, 1);
   // (the bond: a band from where it leaves the Mn to where it meets the F, wider at the Mn's end, nearer the eye)
   const band = /<path d="M([-\d. L]+)z" fill="#111111"\/>/.exec(svg)[1].split('L').map(p => p.split(' ').map(Number));
   const [atMn, atF] = [Math.hypot(band[0][0] - band[3][0], band[0][1] - band[3][1]), Math.hypot(band[1][0] - band[2][0], band[1][1] - band[2][1])];
@@ -105,10 +124,10 @@ test('the drawing: each species its fill, those with moments hatched in circles 
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140 120L140 109\.98" stroke="#111111" stroke-width="[\d.]+"\/>/);
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140 90\.02L140 85" stroke="#111111" stroke-width="[\d.]+"\/>/);
   assert.match(svg, /<path d="M140 75L(?:138\.5 85L141\.5|141\.5 85L138\.5) 85z" fill="#111111" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round" paint-order="stroke"\/>/);
-  // (the key: a small atom of each, its fill, its name in italic, the hatched first)
+  // (the key: a small atom of each, its tone, its name in italic, the darkest first)
   const key = /<g id="key">([\s\S]*?)<\/g>/.exec(svg)[1];
   assert.deepEqual([...key.matchAll(/font-style="italic" fill="#111111">([^<]+)</g)].map(found => found[1]), ['Mn', 'F']);
-  assert.equal((key.match(/<use xlink:href="#k0"/g) ?? []).length, 1);
+  assert.deepEqual([...key.matchAll(/<use xlink:href="#(k\d)"/g)].map(found => found[1]), ['k0', 'k1']);
 });
 
 test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled where it is turned from the light, the closer the more; a plane finely ruled', () => {

@@ -1479,7 +1479,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(errors(browser.logs), []);
 });
 
-test('a drawing: the Save card\'s Drawing; ink on white, the Mn hatched in circles and the F open, named in a key, the cell\'s hidden edges dashed', { skip }, async () => {
+test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in circles, the Mn dark and the F light, named in a key, the cell\'s hidden edges dashed', { skip }, async () => {
   await show(browser, '01_MnF2_collinear.mcif');
   const view = '.viewer:not(.bz, .tv)';
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
@@ -1495,14 +1495,16 @@ test('a drawing: the Save card\'s Drawing; ink on white, the Mn hatched in circl
   const drawn = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     return JSON.stringify({ root: root.nodeName, error: root.querySelectorAll('parsererror').length, size: [root.getAttribute('width'), root.getAttribute('height')],
       inks: [...new Set([...root.querySelectorAll('[fill], [stroke]')].flatMap(e => [e.getAttribute('fill'), e.getAttribute('stroke')]).filter(c => c && c !== 'none'))].sort(),
-      key: [...root.querySelectorAll('#key text')].map(t => t.textContent), hatched: root.querySelectorAll('#drawing use').length,
+      key: [...root.querySelectorAll('#key text')].map(t => t.textContent), hatched: root.querySelectorAll('#drawing use').length, marks: new Set([...root.querySelectorAll('#drawing use')].map(use => use.getAttribute('xlink:href'))).size,
+      tones: [...root.querySelectorAll('#key use')].map(use => use.getAttribute('xlink:href')),
       dashed: root.querySelectorAll('#drawing path[stroke-dasharray]').length, text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join('') }); })`));
   assert.equal(drawn.root, 'svg');
   assert.equal(drawn.error, 0);
   assert.deepEqual(drawn.size.map(Number), await browser.evaluate(`[document.querySelector('${view} .viewer-stage').clientWidth, document.querySelector('${view} .viewer-stage').clientHeight]`));
   assert.deepEqual(drawn.inks, ['#111111', '#ffffff']);  // (ink and paper alone)
   assert.deepEqual(drawn.key, ['Mn', 'F']);  // (the atoms with moments first)
-  assert.ok(drawn.hatched >= 9, `${drawn.hatched} atoms hatched`);  // (the cell's nine Mn, at the least)
+  assert.ok(drawn.hatched >= 9 && drawn.marks === 2, `${drawn.hatched} atoms (or their pieces) hatched, ${drawn.marks} tones`);  // (every atom, F too)
+  assert.equal(drawn.tones.length, 2);  // (each species' tone in the key)
   assert.ok(drawn.dashed >= 1, `${drawn.dashed} hidden edges`);
   assert.equal(drawn.text, 'abc');
   // (and PNG again, for the tests after)

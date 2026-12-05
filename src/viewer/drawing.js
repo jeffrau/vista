@@ -5,9 +5,10 @@
 // atom's and stick's outline, where a face or an atom cuts them), drawn otherwise:
 // - an atom: a white disc, its outline the heavier the nearer it is (the user's drawings: fluorite and rutile); its
 //   species told by its fill, which a key beside the drawing names: hatched in circles (arcs about its middle where
-//   its picture is dark, the wider the darker, none where the light falls), open, ruled, shadowed (a black crescent
-//   on its dark side), solid, cross-ruled. The species with moments first, then the larger. (Stippled, dots where it
-//   is dark, was the first: kept, not used.)
+//   its picture is dark, the wider the darker, none where the light falls), each species darker or lighter: black
+//   (white arcs on black), dark, mid, light, open (one thin arc at its rim); past five, ruled, cross-ruled, shadowed
+//   (a black crescent on its dark side). The species with moments the darkest, then the fewer. (Stippled, dots where it is dark, was the
+//   first: kept, not used.)
 // - a bond: one line, wider at its nearer end; a hydrogen bond, dashed; an arrow (a moment): a line and a slim
 //   solid head.
 // - a line or a bond before another: a white margin along it, so that the one behind is broken where it passes.
@@ -28,7 +29,11 @@ const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // 
 const tenth = n => String(Number(n.toFixed(1))).replace(/^(-?)0\./, '$1.');
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const INK = '#111111', PAPER = '#ffffff';
-export const STYLES = ['arced', 'open', 'ruled', 'shadowed', 'solid', 'crossed'];
+// Each species' fill, by how many there are: hatched in circles, from the darkest down (TONES), open the lightest;
+// past five, ruled, cross-ruled and shadowed too. Black and solid are black discs.
+const LADDERS = [[], ['mid'], ['dark', 'light'], ['dark', 'mid', 'light'], ['black', 'dark', 'mid', 'light'], ['black', 'dark', 'mid', 'light', 'open']];
+export const STYLES = [...LADDERS[5], 'ruled', 'crossed', 'shadowed'];
+const black = style => style === 'black' || style === 'solid';
 
 // A sequence of numbers in [0, 1) from a seed, the same each time (mulberry32): a drawing saved twice is one file.
 function random(seed) {
@@ -118,35 +123,53 @@ export function stipple(R, seed) {
 }
 
 // A sphere hatched in circles (the user's, 5 December: "Could we do like a circular hatching instead of a stipple for
-// the atoms?"; the stippling above kept, not used): arcs about its middle, `gap` apart from just within its outline
-// in, each drawn where the sphere is darker than half (dark as covered() takes it, 1 − lit / 0.92), as wide there as
-// it is darker than that, to W at the darkest. On a ring about the middle the light is a constant and a cosine of the
-// angle from the dark side (towards −LIGHT): lit = −0.75 s cos φ + 0.66 √(1 − s²), s the ring's radius over R; so
-// the dark stretch runs to ±φ₀ from the dark side, and a line as wide as the dark is beyond the half is the crescent
-// between two circles through its ends, their middles δ / 2 either way along the dark side (width δ (cos φ − cos φ₀)
-// to first order): tapered to nothing at its ends, as an engraver's line is. Filled, with a hairline round it. Each
-// circle written as two arcs, to the dark side and on: one arc of nearly half a circle would be found from its
-// radius poorly (written to 0.01 px, its middle 0.3 px off).
-const HALF = 0.5;  // (how dark a line begins at)
-export function hatching(R) {
-  const gap = Math.max(1.5, R / 7.5), W = 0.45 * gap, dark = [-LIGHT[0], -LIGHT[1]], towards = Math.atan2(dark[1], dark[0]);
-  let d = '';
-  for (let ring = R - 0.55 * gap; ring > 0.5 * gap; ring -= gap) {
-    const s = ring / R, A = 0.75 * s / 0.92, shade = 1 - HALF - 0.66 * Math.sqrt(1 - s * s) / 0.92;
-    const from = Math.max(-1, -shade / A);  // (cos φ₀)
-    if (A <= 0 || from >= 1 || W * A * (1 - from) / (1 - HALF) < 0.12) continue;
-    const spread = Math.acos(from), delta = W * A / (1 - HALF);
-    const P = [ring * Math.cos(towards + spread), ring * Math.sin(towards + spread)], Q = [ring * Math.cos(towards - spread), ring * Math.sin(towards - spread)];
-    // (round the outer circle from P to Q through the dark side, the angle going down; back round the inner, up)
-    const point = p => `${fixed(p[0])} ${fixed(p[1])}`, circle = shift => {
-      const r = Math.hypot(P[0] - shift * dark[0], P[1] - shift * dark[1]);
-      return { r: fixed(r), middle: [(shift + r) * dark[0], (shift + r) * dark[1]] };
-    };
-    const [outer, inner] = [circle(delta / 2), circle(-delta / 2)];
-    d += `M${point(P)}A${outer.r} ${outer.r} 0 0 0 ${point(outer.middle)}A${outer.r} ${outer.r} 0 0 0 ${point(Q)}`
-      + `A${inner.r} ${inner.r} 0 0 1 ${point(inner.middle)}A${inner.r} ${inner.r} 0 0 1 ${point(P)}z`;
-  }
-  return d;
+// the atoms?"; the stippling above kept, not used; and every species so, told apart by how dark: "Is it possible to do
+// it on all of the atoms?… different levels of circular hatching to get the same darkness effect"): arcs about its
+// middle, `gap` apart from just within its outline in, each drawn where the sphere is darker than the tone's `from`
+// and as wide as it is darker than that, to `width` gaps where it is darkest. Dark here runs evenly with the light,
+// from 0 where the light falls full on (lit 0.92, the SVG's light) to 1 on the rim on the dark side (lit −0.75): on a
+// ring about the middle the light is a constant and a cosine of the angle from the dark side (towards −LIGHT), lit =
+// −0.75 s cos φ + 0.66 √(1 − s²), s the ring's radius over R; so the dark stretch runs to ±φ₀ from the dark side, and
+// a line as wide as the dark is beyond `from` is the crescent between two circles through its ends, their middles δ / 2
+// either way along the dark side (width δ (cos φ − cos φ₀) to first order): tapered to nothing at its ends, as an
+// engraver's line is. Filled, with a hairline round it. Each circle written as two arcs, to the dark side and on: one
+// arc of nearly half a circle would be found from its radius poorly (written to 0.01 px, its middle 0.3 px off).
+// The tones (ink over the disc, at R 20 px): open one thin line at the rim, for which way the light is (the user's,
+// 5 December: "I would actually still have a single thin line sort of at the edge… there's still an indication of
+// direction"); light 0.06, mid 0.13; dark 0.27, a second line between each two where it is darker than 0.25 (an
+// engraver's interlining); black a black disc with white arcs where it is lighter than 0.88, 0.83. `from` above the
+// middle's own dark (0.16; its light 0.84), so that no line closes into a ring.
+export const TONES = {
+  open: { from: 0.45, width: 0.4, rings: 1 },
+  light: { from: 0.38, width: 0.6 },
+  mid: { from: 0.22, width: 0.8 },
+  dark: { from: 0.2, width: 0.95, between: 0.25 },
+  black: { from: 0.88, width: 0.7, white: true },
+};
+export function hatching(R, tone = TONES.mid) {
+  const gap = Math.max(1.5, R / 7.5), way = tone.white ? LIGHT : [-LIGHT[0], -LIGHT[1]], towards = Math.atan2(way[1], way[0]);
+  const lines = (first, from) => {
+    const W = tone.width * gap;
+    let d = '';
+    for (let ring = R - first * gap, n = 0; ring > 0.5 * gap && n < (tone.rings ?? Infinity); ring -= gap, n++) {
+      // (how far past `from` it is along the ring: shade + A cos φ, φ from `way`)
+      const s = ring / R, A = 0.75 * s / 1.67, steady = 0.66 * Math.sqrt(1 - s * s), shade = (tone.white ? 0.75 + steady : 0.92 - steady) / 1.67 - from;
+      const end = -shade / A;  // (cos φ₀)
+      if (end >= 1 || end <= -1 || W * A * (1 - end) / (1 - from) < 0.12) continue;
+      const spread = Math.acos(end), delta = W * A / (1 - from);
+      const P = [ring * Math.cos(towards + spread), ring * Math.sin(towards + spread)], Q = [ring * Math.cos(towards - spread), ring * Math.sin(towards - spread)];
+      // (round the outer circle from P to Q through the dark side, the angle going down; back round the inner, up)
+      const point = p => `${fixed(p[0])} ${fixed(p[1])}`, circle = shift => {
+        const r = Math.hypot(P[0] - shift * way[0], P[1] - shift * way[1]);
+        return { r: fixed(r), middle: [(shift + r) * way[0], (shift + r) * way[1]] };
+      };
+      const [outer, inner] = [circle(delta / 2), circle(-delta / 2)];
+      d += `M${point(P)}A${outer.r} ${outer.r} 0 0 0 ${point(outer.middle)}A${outer.r} ${outer.r} 0 0 0 ${point(Q)}`
+        + `A${inner.r} ${inner.r} 0 0 1 ${point(inner.middle)}A${inner.r} ${inner.r} 0 0 1 ${point(P)}z`;
+    }
+    return d;
+  };
+  return lines(0.55, tone.from) + (tone.between === undefined ? '' : lines(1.05, tone.between));
 }
 
 // Chords across a disc of radius R (px), at `angle` (degrees, from the picture's x, down positive), `gap` apart,
@@ -180,7 +203,8 @@ function crescent(R) {
 
 // A species' fill as a shape drawn once (defs) and placed on each of its atoms: its marks for an atom of radius R.
 function marks(style, R, id, seed) {
-  if (style === 'arced') return [`<path id="${id}" d="${hatching(R)}" fill="${INK}" stroke="${INK}" stroke-width=".25" stroke-linejoin="round"/>`];
+  const tone = TONES[style], line = tone?.white ? PAPER : INK;
+  if (tone) return [`<path id="${id}" d="${hatching(R, tone)}" fill="${line}" stroke="${line}" stroke-width=".25" stroke-linejoin="round"/>`];
   if (style === 'stippled') return [0, 1, 2].map(n => `<path id="${id}${'abc'[n]}" d="${stipple(R, seed + 97 * n)}" stroke="${INK}" stroke-width="${fixed(2 * DOT)}" stroke-linecap="round" fill="none"/>`);
   if (style === 'ruled') return [`<path id="${id}" d="${ruling(R, -45, Math.max(1.8, R / 9))}" stroke="${INK}" stroke-width=".6" fill="none"/>`];
   if (style === 'crossed') return [`<path id="${id}" d="${ruling(R, -45, Math.max(1.8, R / 9))}${ruling(R, 45, Math.max(1.8, R / 9))}" stroke="${INK}" stroke-width=".55" fill="none"/>`];
@@ -218,12 +242,14 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   const { order } = ordered(prepared(given), view, { limit });
   const defs = [], body = [];
   let serial = 0;
-  // (the species drawn: those with moments first, then the larger, then as the file has them; each its style)
+  // (the species drawn: those with moments first, then the fewer (the darker, so that the many are drawn light), then
+  // the larger, then as the file has them; each its style)
   const balls = order.filter(piece => piece.kind === 'ball'), pictures = new Map(balls.map(ball => [ball.id, ballPicture(ball, view)]));
   const present = [...new Set(balls.map(ball => ball.species ?? 0))], magnetic = new Set(given.filter(piece => piece.role === 'arrow' && piece.species !== undefined).map(piece => piece.species));
   const sizeOf = species => Math.max(...balls.filter(ball => (ball.species ?? 0) === species).map(ball => pictures.get(ball.id).rx));
-  const ranked = present.sort((p, q) => (magnetic.has(q) - magnetic.has(p)) || (sizeOf(q) - sizeOf(p)) || (p - q));
-  const styleOf = new Map(ranked.map((species, n) => [species, STYLES[n % STYLES.length]]));
+  const countOf = species => balls.filter(ball => (ball.species ?? 0) === species).length;
+  const ranked = present.sort((p, q) => (magnetic.has(q) - magnetic.has(p)) || (countOf(p) - countOf(q)) || (sizeOf(q) - sizeOf(p)) || (p - q));
+  const ladder = LADDERS[ranked.length] ?? STYLES, styleOf = new Map(ranked.map((species, n) => [species, ladder[n % ladder.length]]));
   // (how near the eye, 1 the nearest atom, 0 the furthest; the lines' weights by it, all a little heavier where the
   // atoms are drawn large)
   const depths = balls.map(ball => view.depth(ball.centre)), [near, far] = depths.length ? [Math.min(...depths), Math.max(...depths)] : [0, 1];
@@ -292,7 +318,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const picture = pictures.get(piece.id), { x, y, rx, ry, angle } = picture, style = styleOf.get(piece.species ?? 0);
       // (its outline a band just outside its rim, as wide as its weight: the line along the ellipse half that much
       // further out; a whole atom's filled too, under it, so that the atom is one shape)
-      const w = f * (0.6 + 1.2 * nearness(piece.centre)), fill = style === 'solid' ? INK : PAPER;
+      const w = f * (0.6 + 1.2 * nearness(piece.centre)), fill = black(style) ? INK : PAPER;
       const ring = fillIt => (Math.abs(rx - ry) < 0.01 ? `<circle cx="${fixed(x)}" cy="${fixed(y)}" r="${fixed(rx + w / 2)}"`
         : `<ellipse cx="${fixed(x)}" cy="${fixed(y)}" rx="${fixed(rx + w / 2)}" ry="${fixed(ry + w / 2)}" transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y)})"`)
         + ` fill="${fillIt}" stroke="${INK}" stroke-width="${fixed(w)}"/>`;
@@ -307,7 +333,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       let inside = '';
       if (marked) { defs.push(`<clipPath id="c${++serial}"><path d="${d}"/></clipPath>`); inside = `<g clip-path="url(#c${serial})">${marked}</g>`; }
       const edge = stretches === null ? ring('none') : stretches.length ? `<path d="${banded(cut.curves[0], stretches, w / 2)}" fill="none" stroke="${INK}" stroke-width="${fixed(w)}"/>` : '';
-      body.push(`<path d="${d}" fill="${fill}"${style === 'solid' ? ` stroke="${INK}"` : ''}/>${inside}${edge}`);
+      body.push(`<path d="${d}" fill="${fill}"${black(style) ? ` stroke="${INK}"` : ''}/>${inside}${edge}`);
     } else if (piece.kind === 'rod' && (piece.role === 'bond' || piece.role === 'hbond')) {
       const span = kept(piece);
       if (!span) continue;
@@ -389,7 +415,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const made = marks(style, KEY_R, id, 3 + 7919 * species);
     defs.push(...made);
     const mark = made.length ? `<use xlink:href="#${made.length === 3 ? `${id}a` : id}" x="${fixed(keyX)}" y="${fixed(y)}"/>` : '';
-    return `<circle cx="${fixed(keyX)}" cy="${fixed(y)}" r="${KEY_R}" fill="${style === 'solid' ? INK : PAPER}" stroke="${INK}" stroke-width="1"/>${mark}`
+    return `<circle cx="${fixed(keyX)}" cy="${fixed(y)}" r="${KEY_R}" fill="${black(style) ? INK : PAPER}" stroke="${INK}" stroke-width="1"/>${mark}`
       + `<text x="${fixed(keyX + KEY_R + 8)}" y="${fixed(y + 5)}" font-size="15" font-style="italic" fill="${INK}">${escaped(names[species])}</text>`;
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">

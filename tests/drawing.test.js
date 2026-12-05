@@ -10,6 +10,20 @@ import { covered, drawingImage, faceInk, hatching, stipple, TONES } from '../src
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
 const near = (x, y, tolerance) => Math.abs(x - y) < tolerance;
+// (a path's points, as SVG writes them: M, L and l, and a's ends; z)
+const pathPoints = d => {
+  const points = [];
+  let at = [0, 0];
+  for (const [, kind, args] of d.matchAll(/([MLlaz])([^MLlaz]*)/g)) {
+    const numbers = (args.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number), size = kind === 'a' ? 7 : 2;
+    for (let n = 0; n + size <= numbers.length; n += size) {
+      const [x, y] = numbers.slice(n + size - 2, n + size);
+      at = kind === 'M' || kind === 'L' ? [x, y] : [Number((at[0] + x).toFixed(2)), Number((at[1] + y).toFixed(2))];
+      points.push(at);
+    }
+  }
+  return points;
+};
 // (a stipple's dots, from its path: the first M, then each m from the last, each a line of no length)
 const dotsOf = d => {
   const dots = [];
@@ -123,12 +137,45 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   // through its atom, each piece on a white margin; its head a slim triangle 0.75 of its radius across each way)
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 120L140\.45 109\.98L139\.55 109\.98L139\.55 120z" fill="#111111"\/>/);
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 90\.02L140\.45 85L139\.55 85L139\.55 90\.02z" fill="#111111"\/>/);
-  // (its white margin along its two sides alone, not across its base, where the shaft meets it)
-  assert.match(svg, /<path d="M(?:138\.5 85L140 75L141\.5|141\.5 85L140 75L138\.5) 85" fill="none" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round"\/><path d="M140 75L(?:138\.5 85L141\.5|141\.5 85L138\.5) 85z" fill="#111111"\/>/);
+  // (side on, its cone's outline a triangle from its base to its tip; its white margin along its two sides alone, not
+  // across its base, where the shaft meets it)
+  const head = /<path d="M(?:138\.5 85L140 75L141\.5|141\.5 85L140 75L138\.5) 85" fill="none" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round"\/><path d="([^"]+)" fill="#111111"\/>/.exec(svg);
+  assert.ok(head, 'the head and its margin');
+  assert.deepEqual(pathPoints(head[1]).map(p => p.join(' ')).sort(), ['138.5 85', '140 75', '141.5 85']);
   // (the key: a small atom of each, its tone, its name in italic, the darkest first)
   const key = /<g id="key">([\s\S]*?)<\/g>/.exec(svg)[1];
   assert.deepEqual([...key.matchAll(/font-style="italic" fill="#111111">([^<]+)</g)].map(found => found[1]), ['Mn', 'F']);
   assert.deepEqual([...key.matchAll(/<use xlink:href="#(k\d)"/g)].map(found => found[1]), ['k0', 'k1']);
+});
+
+test('an arrow\'s head foreshortened: its cone\'s outline, its base round as the eye sees it, not a flat triangle as wide; its margin not across its shaft', () => {
+  // An arrow turned 60 degrees from the picture towards the eye: its shaft 2 Å from the origin, its head 1 Å, 0.4 Å
+  // round (drawn 0.75 of that: 3 px). On the picture the head's base at (100, 90), its tip at (100, 85); its base an
+  // ellipse 3 px across and 3 sin 60 = 2.6 px along, round behind its middle, where a flat triangle's ended at it.
+  const d = [0, 0.5, Math.sqrt(3) / 2], at = k => d.map(x => k * x);
+  const arrow = (a, b, c) => [{ kind: 'rod', a, b, radius: 0.06, colour: '#333333', role: 'arrow' }, { kind: 'cone', a: b, b: c, radius: 0.4, colour: '#333333', role: 'arrow' }];
+  const { svg } = drawingImage({ width: 200, height: 200, view, pieces: arrow([0, 0, 0], at(2), at(3)) });
+  const head = /<path d="([^"]+)" fill="none" stroke="#ffffff" stroke-width="1\.4" stroke-linejoin="round"\/><path d="([^"]+)" fill="#111111"\/>/.exec(svg);
+  assert.ok(head, svg);
+  const radii = [...head[2].matchAll(/a([\d.]+) ([\d.]+) /g)].map(found => [Number(found[1]), Number(found[2])].sort((p, q) => q - p));
+  assert.ok(radii.length > 0 && radii.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3 * Math.sqrt(3) / 2, 0.02)), JSON.stringify(radii));
+  const margin = pathPoints(head[1]), tip = [100, 85];
+  assert.ok(margin.some(([x, y]) => near(x, tip[0], 0.01) && near(y, tip[1], 0.01)) && Math.max(...margin.map(p => p[1])) > 91.5, JSON.stringify(margin));
+  // (its margin open where the shaft leaves it: the shaft 1.3 px wide (its least), from (100, 90) down; no point of the
+  // margin within 0.65 + 1.2 px of its line, nor any step of it across that line, behind the base or within 1.2 px)
+  assert.ok(!head[1].includes('z'));
+  assert.ok(margin.every(([x, y]) => !(y > 88.8 && Math.abs(x - 100) < 1.85)), JSON.stringify(margin));
+  const runs = head[1].split('M').filter(Boolean).map(run => pathPoints(`M${run}`));
+  for (const run of runs) for (let n = 1; n < run.length; n++) {
+    const [[x1, y1], [x2, y2]] = [run[n - 1], run[n]];
+    if ((x1 - 100) * (x2 - 100) < 0) assert.ok(y1 + (y2 - y1) * (100 - x1) / (x2 - x1) < 88.8, JSON.stringify(run));
+  }
+  // Seen end on, pointing at the eye: a disc 3 px round, the tip within it, its margin all round (the shaft behind).
+  const { svg: endOn } = drawingImage({ width: 200, height: 200, view, pieces: arrow([0, 0, 0], [0, 0, 2], [0, 0, 3]) });
+  const disc = /<path d="([^"]+)" fill="none" stroke="#ffffff" stroke-width="1\.4" stroke-linejoin="round"\/><path d="([^"]+)" fill="#111111"\/>/.exec(endOn);
+  assert.ok(disc && disc[1].endsWith('z'), endOn);
+  const round = [...disc[2].matchAll(/a([\d.]+) ([\d.]+) /g)].map(found => [Number(found[1]), Number(found[2])]);
+  assert.ok(round.length > 0 && round.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3, 0.02)), JSON.stringify(round));
 });
 
 test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled as heavily as the atoms\' light leaves it dark, evenly; a plane finely ruled', () => {

@@ -330,6 +330,25 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const m = add(line.a, sub(line.b, line.a), 0.5), on = box.filter(face => Math.abs(dot(face.normal, m) - face.offset) < face.tolerance);
     return on.length > 0 && !on.some(face => view.facing(face.normal, face.offset));
   };
+  // (an arrow's shaft by where it meets its head, its radius (0.3 of the head's, as the screen's are, where none is
+  // found); a head's white margin round its outline's steps, but not those its shaft crosses (`crossed`, of a step's
+  // two ends): an open path round the rest, or closed where none are)
+  const keyOf = point => point.map(v => v.toFixed(4)).join(' ');
+  const shafts = new Map(given.filter(piece => piece.kind === 'rod' && piece.role === 'arrow').map(piece => [keyOf(piece.b), piece.radius]));
+  const haloOf = (outline, crossed) => {
+    const count = outline.length, out = outline.map((p, n) => crossed(p, outline[(n + 1) % count])), start = out.indexOf(true);
+    const point = p => `${fixed(p[0])} ${fixed(p[1])}`;
+    let d = '';
+    if (start < 0) d = `M${outline.map(point).join('L')}z`;
+    else {
+      let run = [];
+      for (let n = 1; n <= count; n++) {
+        const k = (start + n) % count;
+        if (out[k]) { if (run.length) d += `M${[...run, outline[k]].map(point).join('L')}`; run = []; } else run.push(outline[k]);
+      }
+    }
+    return d ? `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round"/>` : '';
+  };
   for (const piece of order) {
     if (piece.kind === 'ball') {
       const picture = pictures.get(piece.id), { x, y, rx, ry, angle } = picture, style = styleOf.get(piece.species ?? 0);
@@ -373,21 +392,26 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
       body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
-      // (an arrow's head: a slim flat triangle, from its base to its tip, as a drafted arrow's is, a white margin along
-      // its two sides but not its base, where its shaft meets it (the user's, 5 December: "they have a white line
-      // between the head and the tail, which they shouldn't have"); seen nearly end on, the head's own outline, the
-      // margin all round)
-      const [base, tip] = [view.at(piece.a), view.at(piece.b)], L = Math.hypot(tip[0] - base[0], tip[1] - base[1]), half = 0.75 * piece.radius * view.scaleAt(piece.a);
-      const margin_ = `stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round"`;
-      if (L > 1.5 * half) {
-        const n = [-(tip[1] - base[1]) / L, (tip[0] - base[0]) / L], point = p => `${fixed(p[0])} ${fixed(p[1])}`;
-        const [left, right] = [[base[0] + n[0] * half, base[1] + n[1] * half], [base[0] - n[0] * half, base[1] - n[1] * half]];
-        body.push(`<path d="M${point(left)}L${point(tip)}L${point(right)}" fill="none" ${margin_}/><path d="M${point(tip)}L${point(left)}L${point(right)}z" fill="${INK}"/>`);
-      } else {
-        const outline = coneOutline(piece, view);
-        if (outline.length < 3) continue;
-        body.push(`<path d="${written(outline)}" fill="${INK}" ${margin_} paint-order="stroke"/>`);
-      }
+      // (an arrow's head: the outline of a cone 0.75 as wide as its own, as its shaft is, its base round as the eye sees
+      // it (the user's, 5 December: "There's some weird squashing going on, the way you're drawing them": a flat
+      // triangle had been as wide and as square at its base seen end on as side on). A white margin round it but not
+      // where its shaft leaves it (the user's, 5 December: "they have a white line between the head and the tail,
+      // which they shouldn't have"): not on the outline within the shaft's band, back from its base)
+      const outline = coneOutline({ ...piece, radius: 0.75 * piece.radius }, view);
+      if (outline.length < 3) continue;
+      const [base, tip] = [view.at(piece.a), view.at(piece.b)], L = Math.hypot(tip[0] - base[0], tip[1] - base[1]);
+      const shaft = shafts.get(keyOf(piece.a)) ?? 0.3 * piece.radius, reach = 0.7 * f + 0.5, band = Math.max(1.3 * f, 1.5 * shaft * view.scaleAt(piece.a)) / 2 + reach;
+      const back = L < 1e-6 ? null : [(base[0] - tip[0]) / L, (base[1] - tip[1]) / L];
+      // (a step the shaft's band crosses, or comes within the margin's reach of: either end within it, or the two either
+      // side of its line; back from the base, where the shaft is)
+      const crossed = (p, q) => {
+        if (!back) return false;
+        const [ap, aq] = [p, q].map(r => (r[0] - base[0]) * back[0] + (r[1] - base[1]) * back[1]);
+        const [cp, cq] = [p, q].map(r => (r[0] - base[0]) * back[1] - (r[1] - base[1]) * back[0]);
+        if ((ap > -reach && Math.abs(cp) < band) || (aq > -reach && Math.abs(cq) < band)) return true;
+        return (cp < 0) !== (cq < 0) && ap + (aq - ap) * cp / (cp - cq) > -reach;
+      };
+      body.push(`${haloOf(outline, crossed)}<path d="${written(outline, outline.curves)}" fill="${INK}"/>`);
     } else if (piece.kind === 'face') {
       const points = piece.points.map(view.at);
       if (piece.role === 'polyhedron') {

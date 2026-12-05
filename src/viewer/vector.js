@@ -403,6 +403,12 @@ function clipped(p, d, outline) {
   return [lo, hi];
 }
 const inside = (point, outline) => clipped(point, [0, 0], outline) !== null;
+// A flat polygon's normal (Newell's: from all its sides, whatever three of its corners are in a line), its sense its
+// corners' order's.
+const newell = points => unit(points.reduce((n, p, k) => {
+  const q = points[(k + 1) % points.length];
+  return [n[0] + (p[1] - q[1]) * (p[2] + q[2]), n[1] + (p[2] - q[2]) * (p[0] + q[0]), n[2] + (p[0] - q[0]) * (p[1] + q[1])];
+}, [0, 0, 0]));
 // How far within a convex outline a point is, from the nearest of its edges but those along its rim, the chords
 // between two of its points on curve 0 and no other curve.
 function clearance(point, outline) {
@@ -786,7 +792,7 @@ function fan(id) {
 //   { kind: 'ball', centre, radius | matrix (rows; the unit ball's image), colour, opacity }
 //   { kind: 'rod', a, b, radius, colour, opacity }           a cylinder
 //   { kind: 'cone', a (its base's middle), b (its tip), radius, colour, opacity }
-//   { kind: 'face', points, colour, opacity }                a flat polygon
+//   { kind: 'face', points, colour, opacity, lit }           a flat polygon; lit, shaded by the light (a polyhedron's face)
 //   { kind: 'line', a, b, colour, width (px), opacity, dash: [on, off] (px) }
 // texts: [{ x, y, text, size, colour, italic, bold, anchor, halo }], over everything; background: a colour or none.
 // The look (the Save card's, for an SVG): shading, 'gradient' (each atom, stick and head shaded round, lit from the
@@ -936,8 +942,9 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     }
     return bands.get(key);
   };
-  // (a flat end's tone, a stick's or a cone's base: by how far it faces the light, which is at the upper left and
-  // before the picture: full on, lighter by a third; edge on to it, darker by as much)
+  // (a flat end's tone, a stick's or a cone's base, or a polyhedron's face: by how far it faces the light, which is at
+  // the upper left (where the atoms' highlights are) and before the picture: full on, lighter by a third; edge on to
+  // it, darker by as much)
   const SUN = [-0.45, 0.6, 0.66];  // (to the right, up, towards the eye)
   const faced = (colour, normal) => {
     const tone = -0.3 + 0.65 * Math.max(0, dot(normal, view.right) * SUN[0] + dot(normal, view.up) * SUN[1] + dot(normal, view.eye) * SUN[2]);
@@ -1110,8 +1117,16 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       const shaded = `<g clip-path="url(#c${serial})"><path d="${d}" fill="${c}"/><use xlink:href="#k" transform="matrix(${placed} ${fixed(tip[0])} ${fixed(tip[1])})"/>${disc}</g>`;
       body.push(under.length || rimLine ? together(piece, under, shaded, rimLine ? [rimLine] : []) : shaded.replace('>', `${seen(piece)}>`));
     } else if (piece.kind === 'face') {
+      // (a face lit on the screen, a polyhedron's (the user's, 5 December: "the polyhedra look a little empty… flat
+      // shading mostly, based on a light source"): one tone, as a flat end has, its side towards the eye's; a plane's,
+      // unlit there, its colour)
       const opacity = piece.opacity ?? 1;
-      body.push(`<path d="${path(piece.points.map(view.at))}" fill="${piece.colour}"${opacity < 0.999 ? ` fill-opacity="${fixed(opacity)}"` : ''}/>`);
+      let fill = piece.colour;
+      if (piece.lit) {
+        const normal = newell(piece.points);
+        fill = faced(piece.colour, view.facing(normal, dot(normal, piece.points[0])) ? normal : normal.map(x => -x));
+      }
+      body.push(`<path d="${path(piece.points.map(view.at))}" fill="${fill}"${opacity < 0.999 ? ` fill-opacity="${fixed(opacity)}"` : ''}/>`);
     } else if (piece.kind === 'line') {
       const [from, to] = [view.at(piece.a), view.at(piece.b)];
       if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.05) continue;

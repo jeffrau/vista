@@ -4006,8 +4006,9 @@ export async function createViewer(container, data, options = {}) {
         for (let n = 0; n + 2 < count; n += 3) {
           const points = [corner(n), corner(n + 1), corner(n + 2)];
           const [u, v] = [1, 2].map(k => points[k].map((x, i) => x - points[0][i]));
-          // (a face a little clearer than on the screen, where the light brightens it: flat colour laid over flat colour darkens faster)
-          if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1 });
+          // (a face a little clearer than on the screen, where the light brightens it: flat colour laid over flat colour
+          // darkens faster; lit where the screen lights it, a polyhedron's, not a plane's)
+          if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-8) pieces.push({ kind: 'face', points, colour, opacity: opacity < 0.999 ? 0.6 * opacity : 1, lit: !material.isMeshBasicMaterial });
         }
       }
     });

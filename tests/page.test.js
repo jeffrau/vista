@@ -1409,7 +1409,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
       fans: [count('defs > g[id=k]'), count('defs > g[id=k] path'), count('#structure use')],
       // (outlines written as arcs: the cut atoms' clips, the sticks)
       arcs: [[...root.querySelectorAll('#structure > path[fill^="url(#g"]')], [...root.querySelectorAll('#structure > path[fill^="url(#s"]')]].map(paths => paths.filter(p => /a[\\d.]/.test(p.getAttribute('d'))).length),
-      faces: count('#structure path[fill-opacity]'), lines: count('#structure path[stroke]'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
+      faces: count('#structure path[fill-opacity]'), tones: new Set([...root.querySelectorAll('#structure path[fill-opacity]')].map(face => face.getAttribute('fill'))).size, lines: count('#structure path[stroke]'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
       // (lines that end at an atom's middle: a cell's edge at its corner's Mn, an octahedron's at its F)
       ends: [...root.querySelectorAll('#structure path[stroke]')].filter(line => { const [x1, y1, x2, y2] = line.getAttribute('d').match(/-?[\d.]+/g).map(Number);
         return [...places].some(place => { const [x, y] = place.split(',').map(Number); return Math.hypot(x - x1, y - y1) < 1 || Math.hypot(x - x2, y - y2) < 1; }); }).length,
@@ -1425,6 +1425,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(made.fans, [1, 32, 9]);  // (drawn once, 32 wedges; placed on each of the nine heads)
   assert.ok(made.discs > 0, 'an arrow\'s open end towards the eye: a disc');
   assert.ok(made.faces >= 72, `${made.faces} faces' pieces of nine octahedra`);
+  assert.ok(made.tones >= 4, `${made.tones} tones`);  // (lit, each by how far it faces the light: the user's "flat shading mostly")
   assert.ok(made.lines >= 12, `${made.lines} lines: the cell's edges and the polyhedra's`);
   assert.equal(made.ends, 0);  // (a line stops where it enters an atom: none is drawn to an atom's middle, across it)
   assert.ok(made.cut > 0 && made.cuts > 0, 'atoms the faces pass through, cut');

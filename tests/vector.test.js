@@ -177,6 +177,26 @@ test('a stick\'s open end: a flat disc where it faces the eye, in one tone; none
 
 // A line among the atoms and sticks (the user's, La2CuO4: "is this line supposed to be crossing the atom?": a cell's
 // edge was painted whole, over the atom at its corner and over those on it, wherever its own middle was the nearer).
+test('a polyhedron\'s face: lit, one tone by how far it faces the light at the upper left, as a flat end is; its side towards the eye; a plane\'s, its colour', () => {
+  // (the user's, 5 December: "the polyhedra look a little empty… flat shading mostly, based on a light source"). The
+  // light towards (−0.45, 0.6, 0.66) (right, up, towards the eye), the highlights' way: square to it, lighter by
+  // 0.35; facing the eye, by 0.65 × 0.66 − 0.3 = 0.129; turned from it, darker by 0.3.
+  const tone = (normal, more = {}) => {
+    const [u, v] = Math.abs(normal[2]) < 0.9 ? [[normal[1], -normal[0], 0], [0, 0, 1]] : [[1, 0, 0], [0, 1, 0]];
+    const w = [normal[1] * u[2] - normal[2] * u[1], normal[2] * u[0] - normal[0] * u[2], normal[0] * u[1] - normal[1] * u[0]];
+    const corners = [[0, 0], [1, 0], [0, 1]].map(([s, t]) => [0, 1, 2].map(i => s * u[i] + t * w[i]));
+    const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [face(corners, { opacity: 1, colour: '#808080', lit: true, ...more })] });
+    return /<path d="[^"]*" fill="(#[0-9a-f]{6})"\/>/.exec(svg)?.[1];
+  };
+  const grey = t => `#${Math.round(128 + (t >= 0 ? (255 - 128) * t : 128 * t)).toString(16).padStart(2, '0').repeat(3)}`;
+  assert.equal(tone([-0.45, 0.6, 0.66]), grey(0.35));
+  assert.equal(tone([0, 0, 1]), grey(0.65 * 0.66 - 0.3));
+  assert.equal(tone([0, 0, -1]), grey(0.65 * 0.66 - 0.3));  // (its corners the other way round: the same face)
+  assert.equal(tone([0.6, -0.48, 0.64]), grey(-0.3));  // (towards the eye, and the lower right)
+  assert.notEqual(grey(0.35), grey(-0.3));
+  assert.equal(tone([-0.45, 0.6, 0.66], { lit: false }), '#808080');
+});
+
 test('a line among atoms and sticks: it stops where it enters one; before one, painted after it, and behind one, first, wherever its own middle is', () => {
   const line = (a, b, more = {}) => ({ kind: 'line', a, b, colour: '#5a5a5a', ...more });
   const kinds = made => made.order.map(piece => piece.kind);

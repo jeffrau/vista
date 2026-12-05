@@ -373,19 +373,21 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
       body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
-      // (an arrow's head: a slim flat triangle, from its base to its tip, as a drafted arrow's is; seen nearly end on,
-      // the head's own outline. A white margin round it)
+      // (an arrow's head: a slim flat triangle, from its base to its tip, as a drafted arrow's is, a white margin along
+      // its two sides but not its base, where its shaft meets it (the user's, 5 December: "they have a white line
+      // between the head and the tail, which they shouldn't have"); seen nearly end on, the head's own outline, the
+      // margin all round)
       const [base, tip] = [view.at(piece.a), view.at(piece.b)], L = Math.hypot(tip[0] - base[0], tip[1] - base[1]), half = 0.75 * piece.radius * view.scaleAt(piece.a);
-      let d;
+      const margin_ = `stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round"`;
       if (L > 1.5 * half) {
-        const n = [-(tip[1] - base[1]) / L, (tip[0] - base[0]) / L];
-        d = `M${fixed(tip[0])} ${fixed(tip[1])}L${fixed(base[0] + n[0] * half)} ${fixed(base[1] + n[1] * half)}L${fixed(base[0] - n[0] * half)} ${fixed(base[1] - n[1] * half)}z`;
+        const n = [-(tip[1] - base[1]) / L, (tip[0] - base[0]) / L], point = p => `${fixed(p[0])} ${fixed(p[1])}`;
+        const [left, right] = [[base[0] + n[0] * half, base[1] + n[1] * half], [base[0] - n[0] * half, base[1] - n[1] * half]];
+        body.push(`<path d="M${point(left)}L${point(tip)}L${point(right)}" fill="none" ${margin_}/><path d="M${point(tip)}L${point(left)}L${point(right)}z" fill="${INK}"/>`);
       } else {
         const outline = coneOutline(piece, view);
         if (outline.length < 3) continue;
-        d = written(outline);
+        body.push(`<path d="${written(outline)}" fill="${INK}" ${margin_} paint-order="stroke"/>`);
       }
-      body.push(`<path d="${d}" fill="${INK}" stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round" paint-order="stroke"/>`);
     } else if (piece.kind === 'face') {
       const points = piece.points.map(view.at);
       if (piece.role === 'polyhedron') {

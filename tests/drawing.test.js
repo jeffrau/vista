@@ -120,11 +120,11 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   // (under it a white margin, short of its ends)
   assert.match(svg, /<path d="M[-\d. ]+L[-\d. ]+" stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M[-\d. L]+z" fill="#111111"\/>/);
   // (the arrow: its shaft a band 0.75 as wide as it is (0.06 Å round, 10 px to the Å: 0.9 px), hidden where it goes
-  // through its atom, each piece on a white margin; its head a slim triangle 0.75 of its radius across each way, with
-  // a white margin)
+  // through its atom, each piece on a white margin; its head a slim triangle 0.75 of its radius across each way)
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 120L140\.45 109\.98L139\.55 109\.98L139\.55 120z" fill="#111111"\/>/);
   assert.match(svg, /stroke="#ffffff" stroke-width="[\d.]+"\/><path d="M140\.45 90\.02L140\.45 85L139\.55 85L139\.55 90\.02z" fill="#111111"\/>/);
-  assert.match(svg, /<path d="M140 75L(?:138\.5 85L141\.5|141\.5 85L138\.5) 85z" fill="#111111" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round" paint-order="stroke"\/>/);
+  // (its white margin along its two sides alone, not across its base, where the shaft meets it)
+  assert.match(svg, /<path d="M(?:138\.5 85L140 75L141\.5|141\.5 85L140 75L138\.5) 85" fill="none" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round"\/><path d="M140 75L(?:138\.5 85L141\.5|141\.5 85L138\.5) 85z" fill="#111111"\/>/);
   // (the key: a small atom of each, its tone, its name in italic, the darkest first)
   const key = /<g id="key">([\s\S]*?)<\/g>/.exec(svg)[1];
   assert.deepEqual([...key.matchAll(/font-style="italic" fill="#111111">([^<]+)</g)].map(found => found[1]), ['Mn', 'F']);

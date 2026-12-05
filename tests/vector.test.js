@@ -99,16 +99,49 @@ test('an outline as arcs: a cut atom\'s rim and its cut; a stick\'s ends and its
   assert.deepEqual(round.steps.map(step => step.arcs?.length), [3]);
   const edgeOn = outlineOf(prepared([{ kind: 'rod', a: [0, 0, 0], b: [3, 0, 0], radius: 0.2, colour: '#c4c4c9' }])[0]);
   assert.ok(edgeOn.steps.every(step => !step.arcs));
-  // In the SVG: the half atom's clip two arcs of r 20 and two of 20 by 14.14; a cone its base's arcs and its tip.
+  // In the SVG: each half of the atom a path, two arcs of r 20 and two of 20 by 14.14; a cone its base's arcs and its tip.
   const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2), face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]),
     { kind: 'cone', a: [5, 0, 0], b: [5, 2, 1], radius: 0.5, colour: '#4a4650' }] });
-  const clips = [...svg.matchAll(/<clipPath id="c\d+"><path d="([^"]*)"/g)].map(found => found[1]);
-  const atoms = clips.filter(d => /a20 20 0 0 [01] /.test(d));
+  const atoms = [...svg.matchAll(/<path d="([^"]*)" fill="url\(#g1\)"\/>/g)].map(found => found[1]);
   assert.equal(atoms.length, 2);
   for (const d of atoms) assert.ok((d.match(/a20 20 0 0/g) ?? []).length === 2 && (d.match(/a20 14\.14 /g) ?? []).length === 2 && !d.includes('l'), d);
-  const cone = clips.find(d => !/a20 /.test(d));
+  const clips = [...svg.matchAll(/<clipPath id="c\d+"><path d="([^"]*)"/g)].map(found => found[1]);
+  assert.equal(clips.length, 1);  // (the cone's alone: an atom's piece is its own shape, not the atom's circle clipped)
   // (from where its side leaves its base, 5 by 5/√5 px, to its tip at (150, 80) and back down, then round the base's near half)
-  assert.ok(/^M145\.03 99\.75l4\.97-19\.75 4\.97 19\.75(a5 2\.24 0 0 1 [-\d. ]+){3}z$/.test(cone), cone);
+  assert.ok(/^M145\.03 99\.75l4\.97-19\.75 4\.97 19\.75(a5 2\.24 0 0 1 [-\d. ]+){3}z$/.test(clips[0]), clips[0]);
+});
+
+// An atom in pieces (the user's: "build it. If it doesn't change the output, then keep it, but make sure to test it"):
+// each piece a path of its own, filled from the atom's shading set down where the atom is. The whole atom's is in its
+// shape's own box (cx 0.36, cy 0.32, r 0.7 of it); the piece's is that, in the picture's own measure.
+test('an atom in pieces: each a path filled from the atom\'s own gradient, placed as the whole atom\'s is; an ellipsoid\'s by a transform', () => {
+  const sheet = face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]);
+  // A sphere of 20 px at (100, 100), cut in two: one gradient for the atom, its colours its colour's (by reference),
+  // its middle 0.28 r left of the atom's and 0.36 r above, its reach 1.4 r; both halves filled from it; no circle.
+  const { svg } = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2), sheet] });
+  assert.match(svg, /<radialGradient id="b1" cx="0\.36" cy="0\.32" r="0\.7"><stop /);
+  assert.match(svg, /<radialGradient id="g1" xlink:href="#b1" gradientUnits="userSpaceOnUse" cx="94\.4" cy="92\.8" r="28"\/>/);
+  assert.equal((svg.match(/fill="url\(#g1\)"/g) ?? []).length, 2);
+  assert.equal((svg.match(/<radialGradient /g) ?? []).length, 2);
+  assert.ok(!svg.includes('<circle') && !svg.includes('clip-path') && svg.includes('xmlns:xlink='));
+  // Seen through: each piece as faded as the atom.
+  assert.equal((vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2, { opacity: 0.4 }), sheet] }).svg.match(/fill="url\(#g1\)" opacity="\.4"\/>/g) ?? []).length, 2);
+  // Whole, the atom is its circle still, shaded in its own box: nothing placed, nothing referred to.
+  const whole = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 2)] }).svg;
+  assert.match(whole, /<circle cx="100" cy="100" r="20" fill="url\(#b1\)"\/>/);
+  assert.ok(!whole.includes('xlink'));
+  // An ellipsoid, 30 px by 10 on the picture and turned 30° on it, cut in two: its box's shading carried to where it is
+  // (the box, 60 by 20 from its corner, then the turn about its middle, the same turn the whole ellipse is written
+  // with: its long axis's, 150° here), and its halves paths, not its ellipse clipped (a clip is taken in the clipped
+  // shape's own turned space: the halves had been cut askew).
+  const turn = Math.PI / 6, [c, w] = [Math.cos(turn), Math.sin(turn)];
+  const turned = vectorImage({ width: 200, height: 200, view, pieces: [{ kind: 'ball', centre: [0, 0, 0], matrix: [[3 * c, -w, 0], [3 * w, c, 0], [0, 0, 2]], colour: '#9c7ac7' }, sheet] }).svg;
+  assert.match(turned, /<radialGradient id="g1" xlink:href="#b1" gradientUnits="userSpaceOnUse" gradientTransform="rotate\(150 100 100\) translate\(70 90\) scale\(60 20\)"\/>/);
+  // (whole, the same ellipsoid: its ellipse with that turn, shaded in its own box)
+  assert.match(vectorImage({ width: 200, height: 200, view, pieces: [{ kind: 'ball', centre: [0, 0, 0], matrix: [[3 * c, -w, 0], [3 * w, c, 0], [0, 0, 2]], colour: '#9c7ac7' }] }).svg,
+    /<ellipse cx="100" cy="100" rx="30" ry="10" transform="rotate\(150 100 100\)" fill="url\(#b1\)"\/>/);
+  assert.equal((turned.match(/<path d="[^"]*" fill="url\(#g1\)"\/>/g) ?? []).length, 2);
+  assert.ok(!turned.includes('<ellipse') && !turned.includes('clip-path'));
 });
 
 // A stick's open end (the user's: "the ends of the arrows are not drawn as little discs"): the flat disc it is, where

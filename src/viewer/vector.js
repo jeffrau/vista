@@ -19,6 +19,10 @@
 //     arrow's head, and where it enters and leaves the atom or the stick itself: each length is then wholly before
 //     it, behind it or within it. What is within is left out (kept, and painted first, where the atom is seen
 //     through), and each length is painted after everything it is before and ahead of everything it is behind.
+//   - A piece of a cut atom is a shape of its own: its outline, filled from the atom's shading set down where the
+//     atom is (a gradient an atom, its colours its colour's by reference), so that every piece of one atom is shaded
+//     as the whole atom would be there. (Not the atom's circle with the outline as its clip: the two edges lay on
+//     each other and were smoothed twice, and an ellipsoid's clip was taken in the ellipse's own turned space.)
 //   - A curved piece's outline is written as what it is: arcs of the ellipses its edges are on the picture (the
 //     atom's rim, the curve a plane cuts on it, a stick's end), straight between them. Its points are still taken
 //     along each curve, 0.04 px from it at most, to find which of them the outline is made of; where a stick's side
@@ -629,7 +633,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const flat = pieces.filter(piece => piece.flat);  // (lines given on the picture itself, px: over everything)
   const { order, cuts } = ordered(prepared(pieces.filter(piece => !piece.flat)), view, { limit });
   const defs = [], body = [];
-  let serial = 0, fanned = false;
+  let serial = 0, fanned = false, linked = false;  // (linked: something in the file refers to another by xlink:href)
   // (an outline: its first point, then each step from the one before it, as SVG lets a path be written; a stretch
   // along an ellipse as arcs of it or as the outline's own points (traced()), whichever is the shorter to write: a
   // few points of a small curve are; the points themselves rounded first, so that nothing drifts)
@@ -666,8 +670,9 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     return `${text}z`;
   };
   const seen = attributes => (attributes.opacity !== undefined && attributes.opacity < 0.999 ? ` opacity="${fixed(attributes.opacity)}"` : '');
-  // (an atom's shading: one gradient a colour, in the shape's own box)
-  const shades = new Map();
+  // (an atom's shading: one gradient a colour, in the shape's own box; and, for an atom in pieces, that gradient set
+  // down where the atom is: placedShades, by the atom's number)
+  const shades = new Map(), placedShades = new Map();
   const shadeOf = colour => {
     if (!shades.has(colour)) {
       shades.set(colour, `b${shades.size + 1}`);
@@ -714,8 +719,20 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       if (!piece.planes.length) { body.push(`${shape}${fill}/>`); continue; }
       const cut = pictured(piece, view);
       if (!cut) continue;
-      defs.push(`<clipPath id="c${++serial}"><path d="${path(cut.outline, cut.curves)}"/></clipPath>`);
-      body.push(`${shape}${fill} clip-path="url(#c${serial})"/>`);
+      // (a piece of a cut atom: its outline, filled as the whole atom is there. The whole atom's shading is in its own
+      // box, its circle's or its ellipse's; a piece has a smaller box, so the atom's shading is set down once where
+      // that box is (its colours its colour's gradient's, by reference), and every piece of the atom is filled from it.
+      // It had been the atom's whole circle with the outline as its clip: the circle's edge and the clip's lay on
+      // each other and were smoothed twice, and a drawing program had a clipped circle where it now has a shape)
+      if (!placedShades.has(piece.id)) {
+        const [X, Y, RX, RY] = [x, y, rx, ry].map(v => Number(v.toFixed(2)));  // (as the whole atom's shape is written)
+        placedShades.set(piece.id, `g${placedShades.size + 1}`);
+        linked = true;
+        defs.push(`<radialGradient id="${placedShades.get(piece.id)}" xlink:href="#${shadeOf(piece.colour)}" gradientUnits="userSpaceOnUse"`
+          + (rx - ry < 0.01 ? ` cx="${fixed(X - 0.28 * RX)}" cy="${fixed(Y - 0.36 * RX)}" r="${fixed(1.4 * RX)}"/>`
+            : ` gradientTransform="rotate(${fixed(angle)} ${fixed(X)} ${fixed(Y)}) translate(${fixed(X - RX)} ${fixed(Y - RY)}) scale(${fixed(2 * RX)} ${fixed(2 * RY)})"/>`));
+      }
+      body.push(`<path d="${path(cut.outline, cut.curves)}" fill="url(#${placedShades.get(piece.id)})"${seen(piece)}/>`);
     } else if (piece.kind === 'rod') {
       const cut = pictured(piece, view);
       if (!cut) continue;
@@ -755,7 +772,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
       // (how far out the outline reaches, in the two sides' own measure)
       const reach = 1.03 * Math.max(...outline.map(p => ((p[0] - tip[0]) * (dark[1] - light[1]) - (p[1] - tip[1]) * (dark[0] - light[0])) / det));
       const placed = [light[0], light[1], dark[0], dark[1]].map(x => String(Number((x * reach / 100).toFixed(4))).replace(/^(-?)0\./, '$1.')).join(' ');
-      if (!fanned) { fanned = true; defs.push(fan('k')); }
+      if (!fanned) { fanned = true; linked = true; defs.push(fan('k')); }
       defs.push(`<clipPath id="c${++serial}"><path d="${path(outline)}"/></clipPath>`);
       const away = dot(sub(piece.b, piece.a), view.eye) < -0.05 * len(sub(piece.b, piece.a));  // (its base towards the eye)
       const rim = ellipseOf(outline.curves[0].p, outline.curves[0].q);  // (its base, towards the eye: an ellipse)
@@ -774,7 +791,7 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
     `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
     + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
   const over = flat.map(({ flat: [from, to], colour, width: wide = 1 }) => `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${fanned ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${linked ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">
 ${body.join('\n')}

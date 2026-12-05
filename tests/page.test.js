@@ -1316,16 +1316,20 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
     const { svg, shapes, cuts } = window.vista.viewer.vector('#ffffff');
     const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml'), root = parsed.documentElement;
     const count = selector => root.querySelectorAll(selector).length;
-    // (the atoms' own circles: those of the picture's body, each atom's place once however many pieces it is in)
-    const places = new Set([...root.querySelectorAll('#structure circle')].map(c => c.getAttribute('cx') + ',' + c.getAttribute('cy')));
+    // (the atoms' places: a whole atom's circle; an atom in pieces by its own gradient, set down 0.28 r left of its
+    // middle and 0.36 r above, reaching 1.4 r)
+    const places = new Set([...[...root.querySelectorAll('#structure circle')].map(c => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]),
+      ...[...root.querySelectorAll('radialGradient[gradientUnits]')].map(g => { const r = Number(g.getAttribute('r')) / 1.4; return [Number(g.getAttribute('cx')) + 0.28 * r, Number(g.getAttribute('cy')) + 0.36 * r]; })]
+      .map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)));
     return JSON.stringify({ root: root.nodeName, error: count('parsererror'), size: [root.getAttribute('width'), root.getAttribute('height')], shapes, cuts, bytes: svg.length,
-      places: places.size, cut: count('#structure circle[clip-path]'), balls: count('radialGradient'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
+      places: places.size, cut: count('#structure > path[fill^="url(#g"]'), balls: count('radialGradient:not([gradientUnits])'), sticks: count('linearGradient'), cones: count('#structure g[clip-path]'),
+      clipped: count('#structure circle[clip-path]'),
       // (flat ends drawn as discs: the tails of the arrows that point away, the bases of their heads)
       discs: count('#structure ellipse'),
       // (the arrows' heads' shading: the one fan, and a use of it a head)
       fans: [count('defs > g[id=k]'), count('defs > g[id=k] path'), count('#structure use')],
       // (outlines written as arcs: the cut atoms' clips, the sticks)
-      arcs: [[...root.querySelectorAll('clipPath path')], [...root.querySelectorAll('#structure > path[fill^=url]')]].map(paths => paths.filter(p => /a[\\d.]/.test(p.getAttribute('d'))).length),
+      arcs: [[...root.querySelectorAll('#structure > path[fill^="url(#g"]')], [...root.querySelectorAll('#structure > path[fill^="url(#s"]')]].map(paths => paths.filter(p => /a[\\d.]/.test(p.getAttribute('d'))).length),
       faces: count('#structure path[fill-opacity]'), lines: count('#structure path[stroke]'), text: [...root.querySelectorAll('#text text')].map(t => t.textContent).join(''),
       // (lines that end at an atom's middle: a cell's edge at its corner's Mn, an octahedron's at its F)
       ends: [...root.querySelectorAll('#structure path[stroke]')].filter(line => { const [x1, y1, x2, y2] = line.getAttribute('d').match(/-?[\d.]+/g).map(Number);
@@ -1345,6 +1349,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.ok(made.lines >= 12, `${made.lines} lines: the cell's edges and the polyhedra's`);
   assert.equal(made.ends, 0);  // (a line stops where it enters an atom: none is drawn to an atom's middle, across it)
   assert.ok(made.cut > 0 && made.cuts > 0, 'atoms the faces pass through, cut');
+  assert.equal(made.clipped, 0);  // (a piece of an atom: a path of its own, filled from the atom's gradient; no circle clipped)
   assert.ok(made.arcs[0] > 0.9 * made.cut && made.arcs[1] > 0, `${made.arcs[0]} of ${made.cut} cut atoms' outlines in arcs, ${made.arcs[1]} sticks'`);
   assert.equal(made.text, 'abc');
   assert.equal(made.background, '#ffffff');

@@ -142,9 +142,10 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   const head = /<path d="M(?:138\.5 85L140 75L141\.5|141\.5 85L140 75L138\.5) 85" fill="none" stroke="#ffffff" stroke-width="[\d.]+" stroke-linejoin="round"\/><path d="([^"]+)" fill="#111111"\/>/.exec(svg);
   assert.ok(head, 'the head and its margin');
   assert.deepEqual(pathPoints(head[1]).map(p => p.join(' ')).sort(), ['138.5 85', '140 75', '141.5 85']);
-  // (the key: a small atom of each, its tone, its name in italic, the darkest first)
+  // (the key: a small atom of each, its tone, its name upright (the user's, 5 December), the darkest first)
   const key = /<g id="key">([\s\S]*?)<\/g>/.exec(svg)[1];
-  assert.deepEqual([...key.matchAll(/font-style="italic" fill="#111111">([^<]+)</g)].map(found => found[1]), ['Mn', 'F']);
+  assert.deepEqual([...key.matchAll(/<text [^>]+>([^<]+)</g)].map(found => found[1]), ['Mn', 'F']);
+  assert.doesNotMatch(key, /italic/);
   assert.deepEqual([...key.matchAll(/<use xlink:href="#(k\d)"/g)].map(found => found[1]), ['k0', 'k1']);
 });
 
@@ -178,10 +179,28 @@ test('an arrow\'s head foreshortened: its cone\'s outline, its base round as the
   assert.ok(round.length > 0 && round.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3, 0.02)), JSON.stringify(round));
 });
 
+test('a bond\'s white margin: none within the atoms it joins, up to their outlines, so that each outline is whole where the bond leaves it', () => {
+  // From an atom at the middle (10 px round, the further: its outline 0.6 f = 0.375 px) to one 3 Å along and 3 nearer
+  // (its outline 1.8 f = 1.125 px): the bond leaves the first at 7 px from its middle, within its picture; its margin
+  // from its outline, 110.38, to the second's, 118.88 (the user's, 5 December: "how thick that white thing is around
+  // the bond and how it goes over the atom, and it doesn't even go to the end": it had begun 2 f past the bond's end,
+  // 108.24, across the outline), 0.7 f = 0.44 px either side of it.
+  const pieces = [{ kind: 'ball', centre: [0, 0, 0], radius: 1, colour: '#9c7ac7', species: 0 }, { kind: 'ball', centre: [3, 0, 3], radius: 1, colour: '#9c7ac7', species: 0 },
+    { kind: 'rod', a: [0, 0, 0], b: [3, 0, 3], radius: 0.15, colour: '#888', role: 'bond' }];
+  const { svg } = drawingImage({ width: 200, height: 200, view, pieces });
+  const found = /<path d="M([\d.]+) 100L([\d.]+) 100" stroke="#ffffff" stroke-width="([\d.]+)"\/><path d="([^"]+)" fill="#111111"\/>/.exec(svg);
+  assert.ok(found, svg.slice(0, 800));
+  const [from, to, width] = found.slice(1, 4).map(Number), band = pathPoints(found[4]);
+  assert.ok(near(from, 110.38, 0.01) && near(to, 118.88, 0.01) && band[0][0] < 107.5, found[0]);
+  // (as wide as the bond at its wider end, and 0.44 px either side)
+  const wide = Math.max(Math.abs(band[0][1] - band[3][1]), Math.abs(band[1][1] - band[2][1]));
+  assert.ok(near(width, wide + 2 * 0.7 * 0.625, 0.015), `${width} for ${wide}`);
+});
+
 test('an arrow turned away from the eye, its shaft painted after its head: the shaft\'s white margin stops short of the head, none within it', () => {
   // Up the picture and 60 degrees away from the eye, from an atom 8 px round (f 0.6): the head's base 3 px round, seen
-  // 2.6 px deep, its middle at y 85, its nearest point at 87.6; the margin (1.1 f = 0.66 px) stops that much past it,
-  // 88.26 (it had stopped 2 f short of the base's middle, 86.2: 1.4 px within the head, white either side of the shaft).
+  // 2.6 px deep, its middle at y 85, its nearest point at 87.6; the margin (0.7 f = 0.42 px) stops that much past it,
+  // 88.02 (it had stopped 2 f short of the base's middle, 86.2: 1.4 px within the head, white either side of the shaft).
   const t = Math.PI / 3, at = s => [0, s * Math.cos(t), -s * Math.sin(t)];
   const pieces = [{ kind: 'ball', centre: [0, 0, 0], radius: 0.8, colour: '#9c7ac7', species: 0 },
     { kind: 'rod', a: [0, 0, 0], b: at(3), radius: 0.12, colour: '#333', role: 'arrow', species: 0 },
@@ -189,8 +208,10 @@ test('an arrow turned away from the eye, its shaft painted after its head: the s
   for (const fill of ['hatching', 'stipple']) {
     const { svg } = drawingImage({ width: 200, height: 200, view, pieces, fill });
     const head = svg.indexOf('stroke-linejoin="round"/><path'), found = /<path d="M100 ([\d.]+)L100 ([\d.]+)" stroke="#ffffff"/.exec(svg);
+    // (and from the atom's outline: its picture 8 px round and its outline, f (0.6 + 1.2 · 0.5) = 0.72 px, out to 91.28)
+    assert.ok(found && near(Number(found[1]), 100 - 8 - 0.72, 0.02), `${fill}: ${found?.[0]}`);
     assert.ok(head > 0 && found && found.index > head, fill);  // (the head first)
-    assert.ok(near(Number(found[2]), 85 + 3 * Math.sin(t) + 0.66, 0.02), `${fill}: ${found[0]}`);
+    assert.ok(near(Number(found[2]), 85 + 3 * Math.sin(t) + 0.42, 0.02), `${fill}: ${found[0]}`);
   }
 });
 
@@ -373,18 +394,18 @@ test('the Drawing\'s Size: a page or a column wide, its marks heavier to print, 
   // (the key's atoms and names k times as large; the corner's arrow from k times as far from the corner, k times as
   // long, its letter too; the label k times as large about its middle)
   assert.match(column, new RegExp(`<circle cx="[\\d.]+" cy="[\\d.]+" r="${(7 * k).toFixed(2).replace(/0$/, '')}" fill="#ffffff" stroke="#111111" stroke-width="2\\.02"/>`));
-  assert.match(column, /font-size="30\.33" font-style="italic" fill="#111111">Mn</);
+  assert.match(column, /font-size="30\.33" fill="#111111">Mn</);
   assert.match(column, new RegExp(`<path d="M${(52 * k).toFixed(2).replace(/0$/, '')} ${(728 - 52 * k).toFixed(2).replace(/0$/, '')}L`));
   assert.match(column, new RegExp(`<text x="${(94 * k).toFixed(2).replace(/0$/, '')}" y="[\\d.]+" font-size="32\\.36" fill="#111111" text-anchor="middle" font-style="italic">a</text>`));
   const label = /<text x="300" y="([\d.]+)" font-size="32\.36"[^>]*>Mn1</.exec(column);
   assert.ok(label && near(Number(label[1]), 100 + 0.34 * 16 * k, 0.02), label?.[0]);
-  // (a white margin along a cell's edge as on the screen, 1.1 f = 0.69 px, not k times: 1.01 px a column wide, the least
+  // (a white margin along a cell's edge as on the screen, 0.7 f = 0.44 px, not k times: 1.01 px a column wide, the least
   // line (the user's, 5 December: "The white outlines seem a little aggressive in column mode"); Mn3Ge's (f 1.5)
-  // 1.65 px, where it had been 3.34)
+  // 1.05 px, where it had been 3.34)
   const edge = { kind: 'line', role: 'cell', a: [-12, 6, 4], b: [12, 6, 4] };
   const margins = svg => [...svg.matchAll(/stroke="#ffffff" stroke-width="([\d.]+)"\/><path d="M[-\d. ]+L[-\d. ]+" stroke="#111111" stroke-width="([\d.]+)"\/>/g)].map(found => (Number(found[1]) - Number(found[2])) / 2);
   const [onScreen, inColumn] = ['screen', 'column'].map(size => margins(drawingImage({ width: 986, height: 728, view, pieces: [...pieces, edge], texts, names: ['Mn', 'F'], size }).svg));
-  assert.ok(onScreen.length === 1 && near(onScreen[0], 1.1 * 0.625, 0.01), JSON.stringify(onScreen));
+  assert.ok(onScreen.length === 1 && near(onScreen[0], 0.7 * 0.625, 0.01), JSON.stringify(onScreen));
   assert.ok(inColumn.length === 1 && near(inColumn[0], least, 0.01), JSON.stringify(inColumn));
   // (stippled, its dots k times as large)
   assert.match(drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'], size: 'column', fill: 'stipple' }).svg, /stroke-width="2\.02" stroke-linecap="round"/);

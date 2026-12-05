@@ -4023,7 +4023,7 @@ export async function createViewer(container, data, options = {}) {
       const corner = [52, height - 52];
       [[a, 'a'], [b, 'b'], [c, 'c']].forEach(([axis, name]) => {
         const d = axis.clone().normalize().toArray(), end = [d[0] * view.right[0] + d[1] * view.right[1] + d[2] * view.right[2], -(d[0] * view.up[0] + d[1] * view.up[1] + d[2] * view.up[2])];
-        pieces.push({ kind: 'line', flat: [corner, [corner[0] + 30 * end[0], corner[1] + 30 * end[1]]], colour: '#111111', width: 1 });
+        pieces.push({ kind: 'line', flat: [corner, [corner[0] + 30 * end[0], corner[1] + 30 * end[1]]], colour: '#111111', width: 1, head: { long: 0.28, wide: 2.1 } });
         texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true, corner: true });
       });
     }
@@ -4037,7 +4037,25 @@ export async function createViewer(container, data, options = {}) {
     if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
     else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
   }
-  const saving = savePopover(panel.querySelector('[data-save]'), save, { signal });  // (the one way: U3)
+  // A Drawing previewed (the user's, 5 December: "Do number 1", a Preview button on the Save card): the file Save would
+  // write, over the view at its size (a Page's or a Column's marks as heavy as they print, against the screen's), drawn
+  // once the card has gone; a click or Escape closes it.
+  let previewed = null;
+  function preview({ shading, fill, size }) {
+    previewed?.();
+    requestAnimationFrame(() => setTimeout(() => {
+      if (disposed) return;
+      const url = URL.createObjectURL(new Blob([vector('#ffffff', { drawing: true, shading, fill, size }).svg], { type: 'image/svg+xml' }));
+      const cover = Object.assign(document.createElement('div'), { className: 'viewer-preview' });
+      cover.append(Object.assign(document.createElement('img'), { src: url, alt: `${panel.dataset.name || 'cell'} drawing` }));
+      const ends = new AbortController(), close = () => { cover.remove(); URL.revokeObjectURL(url); ends.abort(); previewed = null; };
+      cover.addEventListener('click', close);
+      window.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); close(); } }, { signal: AbortSignal.any([signal, ends.signal]) });
+      stage.append(cover);
+      previewed = close;
+    }));
+  }
+  const saving = savePopover(panel.querySelector('[data-save]'), save, { signal, preview });  // (the one way: U3)
 
   // The sidebar's pages (U1), each one kind of thing: Structure, what it is (the selection, then the page's own
   // sections, options.sections: its facts and sites); Symmetry, where there is symmetry to show (the selection, the

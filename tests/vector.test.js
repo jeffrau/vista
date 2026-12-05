@@ -481,3 +481,14 @@ test('in perspective, far away: as orthographic', () => {
     assert.ok(a.length >= 3 && a.length === b.length && a.every((x, n) => near(x, b[n], 0.021)), `${a} ${b}`);
   }
 });
+
+test('the SVG\'s axes: arrows, as the screen\'s are, each a line to a head 0.28 of it long and 2.1 px either side', () => {
+  // (a, along the picture's x, 30 px from (52, 148); one turned towards the eye, 10 px long, its head 2.8 px of it)
+  const { svg } = vectorImage({ width: 200, height: 200, view, background: '#ffffff',
+    pieces: [{ kind: 'line', flat: [[52, 148], [82, 148]], colour: '#111111', width: 1, head: { long: 0.28, wide: 2.1 } },
+      { kind: 'line', flat: [[52, 148], [52, 138]], colour: '#111111', width: 1, head: { long: 0.28, wide: 2.1 } },
+      { kind: 'line', flat: [[10, 10], [20, 10]], colour: '#111111', width: 1 }] });
+  assert.match(svg, /<path d="M52 148L73\.6 148" stroke="#111111"\/><path d="M82 148L73\.6 150\.1L73\.6 145\.9z" fill="#111111"\/>/);
+  assert.match(svg, /<path d="M52 148L52 140\.8" stroke="#111111"\/><path d="M52 138L54\.1 140\.8L49\.9 140\.8z" fill="#111111"\/>/);
+  assert.match(svg, /<path d="M10 10L20 10" stroke="#111111"\/>\n/);  // (a line without a head as it was)
+});

@@ -27,6 +27,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = a => Math.hypot(a[0], a[1], a[2]);
 const unit = a => { const l = len(a); return [a[0] / l, a[1] / l, a[2] / l]; };
+const apply = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];  // m: rows
 const fixed = n => String(Number(n.toFixed(2))).replace(/^(-?)0\./, '$1.');  // (two places, no zero before the point)
 const tenth = n => String(Number(n.toFixed(1))).replace(/^(-?)0\./, '$1.');
 const escaped = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -415,8 +416,8 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   const nearness = point => (far - near < 1e-6 ? 0.5 : Math.max(0, Math.min(1, (far - view.depth(point)) / (far - near))));
   const radii = balls.map(ball => pictures.get(ball.id).rx).sort((p, q) => p - q), f = k * (radii.length ? Math.max(0.6, Math.min(1.5, radii[Math.floor(radii.length / 2)] / 16)) : 1);
   // (the white margins' unit: the screen's, not k times it, for print (the user's, 5 December: "The white outlines seem
-  // a little aggressive in column mode"); none under the least line, 0.25 pt)
-  const paper = Math.max(f / k, least / 1.1);
+  // a little aggressive in column mode"); a margin (0.7 of it) none under the least line, 0.25 pt)
+  const paper = Math.max(f / k, least / 0.7);
   // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
   const symbols = new Map();
   for (const species of ranked) {
@@ -434,13 +435,40 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const [m11, m12, m22] = [c * c * sx + s * s * sy, c * s * (sx - sy), s * s * sx + c * c * sy];
     return `<use xlink:href="#${id}" transform="matrix(${[m11, m12, m12, m22, x, y].map(fixed).join(' ')})"/>`;
   };
-  // (a line on the picture with a white margin under it, short of its ends (of q by `end`), and itself)
-  const margin = 1.1 * paper, short = 2 * f;
-  const halo = (p, q, wide, end = short) => {
+  // (a line's white margin, under it: 0.7 of `paper` either side, as a head's is (the user's, 5 December: "how thick
+  // that white thing is around the bond and how it goes over the atom, and it doesn't even go to the end"); along it, a
+  // to b in space (p to q on the picture), but not within an atom it ends in or passes through: up to its outline, so
+  // that the outline is whole where a bond, an arrow or a cell's edge leaves it. Short of a free end by `short`, so as
+  // not to cut the lines that meet there; of q by `end`, where an arrow's head is)
+  const margin = 0.7 * paper, short = 2 * f;
+  const atoms = [...new Map(balls.map(ball => [ball.id, ball])).values()];
+  // (whether a to b meets an atom in space: within its ellipsoid somewhere)
+  const meets = (ball, a, b) => {
+    const u = apply(ball.inverse, sub(a, ball.centre)), v = apply(ball.inverse, sub(b, a)), vv = dot(v, v);
+    return len(add(u, v, vv < 1e-12 ? 0 : Math.max(0, Math.min(1, -dot(u, v) / vv)))) <= 1 + 1e-6;
+  };
+  // (where along p to q, 0 to 1, the line is within an atom's picture and its outline: [from, to], or none)
+  const inAtom = (ball, p, q) => {
+    const { x, y, rx, ry, angle } = pictures.get(ball.id), w = f * (0.6 + 1.2 * nearness(ball.centre)), turn = -angle * Math.PI / 180;
+    const local = ([px, py]) => [(Math.cos(turn) * (px - x) - Math.sin(turn) * (py - y)) / (rx + w), (Math.sin(turn) * (px - x) + Math.cos(turn) * (py - y)) / (ry + w)];
+    const [u, v] = [local(p), local(q)], d = [v[0] - u[0], v[1] - u[1]];
+    const A = d[0] * d[0] + d[1] * d[1], B = 2 * (u[0] * d[0] + u[1] * d[1]), C = u[0] * u[0] + u[1] * u[1] - 1, D = B * B - 4 * A * C;
+    if (A < 1e-12 || D <= 0) return null;
+    const [t0, t1] = [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)];
+    return t1 > 0 && t0 < 1 ? [t0, t1] : null;
+  };
+  const halo = (a, b, p, q, wide, end = short) => {
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    if (L < short + end + 1) return '';
-    const [ux, uy] = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
-    return `<path d="M${fixed(p[0] + ux * short)} ${fixed(p[1] + uy * short)}L${fixed(q[0] - ux * end)} ${fixed(q[1] - uy * end)}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>`;
+    if (L < 1) return '';
+    let runs = [[0, 1]];
+    const cut = ([t0, t1]) => { runs = runs.flatMap(([s, e]) => [[s, Math.min(e, t0)], [Math.max(s, t1), e]].filter(([from, to]) => to > from)); };
+    const within_ = atoms.filter(ball => meets(ball, a, b)).map(ball => inAtom(ball, p, q)).filter(Boolean);
+    within_.forEach(cut);
+    if (!within_.some(([t0]) => t0 <= 0)) cut([-1, short / L]);
+    if (!within_.some(([, t1]) => t1 >= 1) || end !== short) cut([1 - end / L, 2]);
+    const at = t => `${fixed(p[0] + t * (q[0] - p[0]))} ${fixed(p[1] + t * (q[1] - p[1]))}`;
+    const d = runs.filter(([s, e]) => (e - s) * L >= 1).map(([s, e]) => `M${at(s)}L${at(e)}`).join('');
+    return d ? `<path d="${d}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>` : '';
   };
   // (a stick's axis where its planes keep it: [from, to] along it, or none)
   const kept = piece => {
@@ -531,11 +559,11 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       if (!span) continue;
       const [p, q] = span.map(view.at), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
       if (L < 0.3) continue;
-      if (piece.role === 'hbond') { body.push(`${halo(p, q, 0.8 * f)}<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(0.8 * f)}" stroke-dasharray="${fixed(2 * f)} ${fixed(2 * f)}"/>`); continue; }
+      if (piece.role === 'hbond') { body.push(`${halo(...span, p, q, 0.8 * f)}<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(0.8 * f)}" stroke-dasharray="${fixed(2 * f)} ${fixed(2 * f)}"/>`); continue; }
       // (wider at its nearer end: a band from one width to the other)
       const [wa, wb] = span.map(point => f * (0.8 + 2.4 * nearness(point))), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
-      body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
+      body.push(`${halo(...span, p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'rod') {
       // (an arrow's shaft: a band 0.75 as wide as its picture, as its head is (the user's, 5 December: "the tails of the
       // arrows are probably too narrow"; a line 1.3 f px wide had been a quarter of the screen's), 1.3 f px at the
@@ -548,7 +576,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
       const head = heads.get(keyOf(span[1]));
       const end = head ? Math.max(short, baseReach(head, q, [(p[0] - q[0]) / L, (p[1] - q[1]) / L]) + margin) : short;
-      body.push(`${halo(p, q, Math.max(wa, wb), end)}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
+      body.push(`${halo(...span, p, q, Math.max(wa, wb), end)}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
       // (an arrow's head: the outline of a cone 0.75 as wide as its own, as its shaft is, its base round as the eye sees
       // it (the user's, 5 December: "There's some weird squashing going on, the way you're drawing them": a flat
@@ -611,7 +639,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       // (dashes carried on from where the line began, as the SVG's are)
       const offset = dash ? ((piece.start ?? 0) * view.scaleAt(middle)) % (dash[0] + dash[1]) : 0;
       const line = `<path d="M${fixed(p[0])} ${fixed(p[1])}L${fixed(q[0])} ${fixed(q[1])}" stroke="${INK}" stroke-width="${fixed(wide)}"${dash ? ` stroke-dasharray="${dash.map(fixed).join(' ')}"${offset > 0.005 ? ` stroke-dashoffset="${fixed(offset)}"` : ''}` : ''}/>`;
-      body.push(`${piece.role === 'edge' ? '' : halo(p, q, wide)}${line}`);
+      body.push(`${piece.role === 'edge' ? '' : halo(piece.a, piece.b, p, q, wide)}${line}`);
     }
   }
   // (the axes in the corner: arrows; printed, k times as large, from the picture's corner (the lower left), and so
@@ -630,8 +658,8 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     return `<text x="${fixed(x)}" y="${fixed(y + 0.34 * size * k)}" font-size="${fixed(size * k)}" fill="${INK}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
       + `${haloed ? ` stroke="${PAPER}" stroke-width="${fixed(3 * k)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`;
   });
-  // (the key, at the lower right: each species' mark on a small atom, its name beside it, italic; printed, k times as
-  // large)
+  // (the key, at the lower right: each species' mark on a small atom, its name beside it, upright (the user's, 5
+  // December: "Can you not italicize the element names?"); printed, k times as large)
   const KEY_R = 7 * k, rows = ranked.filter(species => names[species] !== undefined);
   const longest = Math.max(0, ...rows.map(species => String(names[species]).length)), keyX = width - k * (24 + 8.5 * longest + 14 + 8);
   const key = rows.map((species, n) => {
@@ -640,7 +668,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     defs.push(...made);
     const mark = made.length ? `<use xlink:href="#${made.length === 3 ? `${id}a` : id}" x="${fixed(keyX)}" y="${fixed(y)}"/>` : '';
     return `<circle cx="${fixed(keyX)}" cy="${fixed(y)}" r="${fixed(KEY_R)}" fill="${black(style) ? INK : PAPER}" stroke="${INK}" stroke-width="${fixed(k)}"/>${mark}`
-      + `<text x="${fixed(keyX + KEY_R + 8 * k)}" y="${fixed(y + 5 * k)}" font-size="${fixed(15 * k)}" font-style="italic" fill="${INK}">${escaped(names[species])}</text>`;
+      + `<text x="${fixed(keyX + KEY_R + 8 * k)}" y="${fixed(y + 5 * k)}" font-size="${fixed(15 * k)}" fill="${INK}">${escaped(names[species])}</text>`;
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${cm ? `${cm}cm` : fixed(width)}" height="${cm ? `${fixed(cm * height / width)}cm` : fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('\n')}</defs>

@@ -24,8 +24,8 @@ const LENGTHS = [[10, '10 s'], [20, '20 s'], [40, '40 s']];  // (a turn's, in se
 
 // A card of choices by its button: a row of segmented choices for each [label, options, key, shown] of `choices`, then
 // its actions; under the button, or over it (above). An option [value, name, open] is offered only where open(choices)
-// (or always, without one), a row only where shown(choices); a choice no longer offered becomes the nearest offered
-// before it in its row (2160p, a GIF chosen: 1080p).
+// (or always, without one), a row only where shown(choices), an action [text, act, shown] too; a choice no longer
+// offered becomes the nearest offered before it in its row (2160p, a GIF chosen: 1080p).
 function choiceCard(button, { label, rows, actions, choices, checks = null, slider = null, above = false, end = false, signal }) {
   let card = null, shows = [];
   const close = () => { card?.remove(); card = null; shows = []; button.setAttribute('aria-expanded', 'false'); };
@@ -91,16 +91,17 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
     card = Object.assign(document.createElement('div'), { className: 'save-card side-card', role: 'dialog' });
     card.setAttribute('aria-label', label);
     const actions_ = Object.assign(document.createElement('div'), { className: end ? 'side-actions side-actions-end' : 'side-actions' });  // (end: its buttons at the card's right)
-    actions_.append(...actions.map(([text, act]) => {
+    actions_.append(...actions.map(([text, act, shown = null]) => {
       const go = Object.assign(document.createElement('button'), { type: 'button', className: 'side-button', textContent: text });
       go.addEventListener('click', () => { close(); act(); });
+      if (shown) shows.push(() => { go.hidden = !shown(choices); });
       return go;
     }));
     card.append(...rows.map(segmented), ...(checks ? [checkRow(checks)] : []), ...(slider ? [sliderRow(slider)] : []), actions_);
     document.body.append(card);
     refresh();
     button.setAttribute('aria-expanded', 'true');
-    actions_.firstChild.focus();
+    [...actions_.children].find(go => !go.hidden)?.focus();
   };
   button.setAttribute('aria-haspopup', 'dialog');
   document.addEventListener('pointerdown', event => { if (card && !card.contains(event.target) && !button.contains(event.target)) close(); }, { capture: true, signal });
@@ -119,12 +120,13 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 // (lines) or Stipple (dots), the atoms' and the polyhedra's. And its size (the user's, 5 December, of a weight for
 // print: "Do #1"): Screen, or a journal's Page or Column, its marks heavier to print at that width
 // (src/viewer/drawing.js, printWeight()). At first Gradient, Stipple and Column (the user's, 5 December: "defaults
-// should be gradient stipple column").
+// should be gradient stipple column"). A Drawing previewed (the user's, 5 December, of "a Preview button on the Save
+// card": "Do number 1"): the file Save would write, over the view (`preview`, the viewer's).
 const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG'], ['drawing', 'Drawing']];
 const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']], FILLS = [['hatching', 'Hatching'], ['stipple', 'Stipple']];
 const SIZES = [['screen', 'Screen'], ['page', 'Page'], ['column', 'Column']];
 const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false, fill: 'stipple', size: 'column' };
-export function savePopover(button, onSave, { signal } = {}) {
+export function savePopover(button, onSave, { signal, preview = null } = {}) {
   const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
   if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
@@ -138,7 +140,7 @@ export function savePopover(button, onSave, { signal } = {}) {
     rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background', picked => picked.format !== 'drawing'],
       ['Shading', SHADINGS, 'shading', picked => svg(picked) || drawn(picked)], ['Fill', FILLS, 'fill', drawn], ['Size', SIZES, 'size', drawn]],
     checks: ['Show', [['highlight', 'Highlight']], svg],
-    actions: [['Save', () => onSave({ ...choices })]],
+    actions: [...(preview ? [['Preview', () => preview({ ...choices }), drawn]] : []), ['Save', () => onSave({ ...choices })]],
   });
   button.addEventListener('click', card.toggle);
   return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, IMAGE_DEFAULTS); } };

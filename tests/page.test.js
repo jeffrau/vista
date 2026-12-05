@@ -1479,7 +1479,7 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   assert.deepEqual(errors(browser.logs), []);
 });
 
-test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in circles, the Mn dark and the F light, named in a key, the cell\'s hidden edges dashed; Flat and Stipple, every atom and face dotted; a column wide', { skip }, async () => {
+test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in circles, the Mn dark and the F light, named in a key, the cell\'s hidden edges dashed; Flat and Stipple, every atom and face dotted; a column wide; previewed', { skip }, async () => {
   await show(browser, '01_MnF2_collinear.mcif');
   const view = '.viewer:not(.bz, .tv)';
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
@@ -1529,10 +1529,26 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   assert.ok(/^[\d.]+cm$/.test(dotted.size[1]) && dotted.viewBox === `0 0 ${drawn.size.join(' ')}`, JSON.stringify(dotted));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   for (const label of ['Gradient', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
+  // Previewed (the user's, 5 December: "Do number 1"): Preview beside Save, a Drawing's alone; the file Save writes, over
+  // the view, as large as it; a click closes it.
+  const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => !b.hidden).map(b => b.textContent)`;
+  assert.deepEqual(await browser.evaluate(actions), ['Preview', 'Save']);
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Preview').click()`);
+  await browser.waitFor(`document.querySelector('${view} .viewer-preview img')?.complete`, { timeout: 10000 });
+  const shown = JSON.parse(await browser.evaluate(`(cover => fetch(cover.querySelector('img').src).then(r => r.text()).then(svg => JSON.stringify({ svg,
+    cover: [cover.clientWidth, cover.clientHeight], stage: [cover.parentNode.clientWidth, cover.parentNode.clientHeight], card: !!document.querySelector('.save-card') })))(document.querySelector('${view} .viewer-preview'))`));
+  assert.ok(!shown.card && shown.cover.join() === shown.stage.join(), JSON.stringify({ ...shown, svg: undefined }));
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
-  // (and PNG again, for the tests after)
+  await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
+  await pause(300);
+  assert.equal(shown.svg, await browser.evaluate('window.blobs.at(-1).text()'));
+  assert.match(shown.svg, /width="8\.6cm"/);
+  await browser.evaluate(`document.querySelector('${view} .viewer-preview').click()`);
+  assert.equal(await browser.evaluate(`document.querySelectorAll('${view} .viewer-preview').length`), 0);
+  // (and PNG again, for the tests after: Save alone)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
+  assert.deepEqual(await browser.evaluate(actions), ['Save']);
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   assert.deepEqual(errors(browser.logs), []);
 });

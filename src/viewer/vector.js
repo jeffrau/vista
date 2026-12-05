@@ -1163,7 +1163,15 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   const words = texts.map(({ x, y, text, size = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false }) =>
     `<text x="${fixed(x)}" y="${fixed(y)}" font-size="${fixed(size)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
     + `${halo ? ' stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"' : ''}>${escaped(text)}</text>`);
-  const over = flat.map(({ flat: [from, to], colour, width: wide = 1 }) => `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`);
+  // (lines on the picture; an arrow's, a head at its end as the screen's axes have (the user's, 5 December: "the basis
+  // vectors in SVG aren't arrows; they're just lines"): 0.28 of the line long as it is turned, head.wide px either side)
+  const over = flat.map(({ flat: [from, to], colour, width: wide = 1, head = null }) => {
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]], L = Math.hypot(dx, dy);
+    if (!head || L < 0.5) return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(to[0])} ${fixed(to[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`;
+    const base = [to[0] - head.long * dx, to[1] - head.long * dy], [nx, ny] = [-dy / L * head.wide, dx / L * head.wide];
+    return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${colour}"${wide === 1 ? '' : ` stroke-width="${fixed(wide)}"`}/>`
+      + `<path d="M${fixed(to[0])} ${fixed(to[1])}L${fixed(base[0] + nx)} ${fixed(base[1] + ny)}L${fixed(base[0] - nx)} ${fixed(base[1] - ny)}z" fill="${colour}"/>`;
+  });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg"${linked ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} viewBox="0 0 ${fixed(width)} ${fixed(height)}" width="${fixed(width)}" height="${fixed(height)}" font-family="'STIX Two Text', 'Times New Roman', serif">
 ${title ? `<title>${escaped(title)}</title>\n` : ''}<defs>${defs.join('')}</defs>
 ${background ? `<rect width="100%" height="100%" fill="${background}"/>\n` : ''}<g id="structure">

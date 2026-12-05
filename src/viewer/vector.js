@@ -32,6 +32,7 @@
 //     along each curve, 0.04 px from it at most, to find which of them the outline is made of; where a stick's side
 //     or a cone's leaves its end, and where two cuts cross, the point is the exact one.
 // Nothing here knows three.js or the page: positions are [x, y, z] in Å, colours '#rrggbb'.
+import { wordWidth } from './pdf.js';  // (a word's width, to place grown words apart)
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
 const sub = (a, b) => add(a, b, -1);
@@ -908,6 +909,56 @@ export const aheadOf = view => (!view.camera ? piece => [piece] : piece => {
   return [a ? { ...piece, b: at } : { ...piece, a: at, start: (piece.start ?? 0) + len(sub(at, piece.a)) }];
 });
 
+// Words grown for print that would run into one another (the user's, 5 December, of a distance's label and an angle's
+// run together at Column: "fix it, do it"): each a box about its middle, turned as it is: as wide as its letters
+// (wordWidth()) and 0.45 of its size more, 1.2 of its size high: its letters from their accents to their
+// descenders and its halo, and a little room (0.1 of its size round it: MnF2's 55.90° had only just cleared 3.300 Å).
+// Two that overlap (on any of the four sides' ways, the separating axes, the least the overlap) pushed apart along
+// that way by as much, and a hundredth of a pixel: half each, or all of it the one not held (the axes' letters, held
+// in their corner). Again, until none overlaps, 40 times at most. boxes: [{ x, y (its middle), wide, high, angle
+// (degrees), held }]; each one's middle.
+const sides = angle => { const a = angle * Math.PI / 180; return [[Math.cos(a), Math.sin(a)], [-Math.sin(a), Math.cos(a)]]; };
+function clash(p, q) {
+  const d = [q.x - p.x, q.y - p.y], reach = (box, n) => { const [u, v] = sides(box.angle); return box.wide / 2 * Math.abs(u[0] * n[0] + u[1] * n[1]) + box.high / 2 * Math.abs(v[0] * n[0] + v[1] * n[1]); };
+  let best = null;
+  for (const n of [...sides(p.angle), ...sides(q.angle)]) {
+    const along = d[0] * n[0] + d[1] * n[1], over = reach(p, n) + reach(q, n) - Math.abs(along);
+    if (over <= 0) return null;
+    if (!best || over < best.over) best = { over, n: along >= 0 ? n : [-n[0], -n[1]] };
+  }
+  return [best.n[0] * (best.over + 0.01), best.n[1] * (best.over + 0.01)];
+}
+export function apart(boxes) {
+  const at = boxes.map(box => ({ ...box }));
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    for (let i = 0; i < at.length; i++) {
+      for (let j = i + 1; j < at.length; j++) {
+        if (at[i].held && at[j].held) continue;
+        const push = clash(at[i], at[j]);
+        if (!push) continue;
+        const [pi, pj] = at[i].held ? [0, 1] : at[j].held ? [1, 0] : [0.5, 0.5];
+        at[i].x -= pi * push[0]; at[i].y -= pi * push[1];
+        at[j].x += pj * push[0]; at[j].y += pj * push[1];
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return at.map(box => [box.x, box.y]);
+}
+// Each word's middle as printed (texts as vectorImage's): k times as large, the axes' letters (corner) from the
+// picture's corner (cornered), every other about where it was; grown (k > 1), moved apart where they would overlap.
+export function wordPlaces(texts, k, cornered) {
+  const middles = texts.map(({ x, y, size = 16, corner = false }) => (corner ? cornered([x, y - 0.34 * size]) : [x, y - 0.34 * size]));
+  if (k <= 1 || texts.length < 2) return middles;
+  const boxes = texts.map(({ text, size = 16, italic = false, bold = false, anchor = 'middle', angle = 0, corner = false }, n) => {
+    const wide = (wordWidth(String(text), { italic, bold }) + 0.45) * size * k, [u] = sides(angle), shift = { start: 0.5, end: -0.5 }[anchor] ?? 0;
+    return { x: middles[n][0] + shift * wide * u[0], y: middles[n][1] + shift * wide * u[1], wide, high: 1.2 * size * k, angle, held: corner };
+  });
+  return apart(boxes).map(([x, y], n) => [middles[n][0] + x - boxes[n].x, middles[n][1] + y - boxes[n].y]);
+}
+
 // The Save card's Size (the user's, 5 December, of a weight for print: "Do #1"): a picture as wide as a journal's
 // figure, APS's (Physical Review's) two widths, a page's (7 in, 17.8 cm) and a column's (3⅜ in, 8.6 cm), or the
 // screen's. Printed so, a pixel of it is that width over the picture's in points; its marks are made heavier (k, at
@@ -1188,9 +1239,10 @@ export function vectorImage({ width, height, view, pieces, texts = [], backgroun
   // letters (`corner`); every other word k times as large about where it was, its middle (0.34 of its size above its
   // baseline) where it was)
   const cornered = ([x, y]) => [k * x, height - k * (height - y)];
-  // (a word turned, `angle` degrees about its middle: a distance's, along its line)
-  const words = texts.map(({ x, y, text, size: font = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false, angle = 0, corner = false }) => {
-    const [mx, my] = corner ? cornered([x, y - 0.34 * font]) : [x, y - 0.34 * font], base = my + 0.34 * font * k;
+  // (a word turned, `angle` degrees about its middle: a distance's, along its line; grown, apart: wordPlaces())
+  const places = wordPlaces(texts, k, cornered);
+  const words = texts.map(({ text, size: font = 16, colour = '#111111', italic = false, bold = false, anchor = 'middle', halo = false, angle = 0 }, n) => {
+    const [mx, my] = places[n], base = my + 0.34 * font * k;
     return `<text x="${fixed(mx)}" y="${fixed(base)}" font-size="${fixed(font * k)}" fill="${colour}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
       + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(mx)} ${fixed(my)})"` : ''}`
       + `${halo ? ` stroke="#ffffff" stroke-width="${fixed(3 * k)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`;

@@ -431,6 +431,13 @@ test('the Drawing\'s Size: a page or a column wide, its marks heavier to print, 
   assert.match(column, new RegExp(`<text x="${(94 * k).toFixed(2).replace(/0$/, '')}" y="[\\d.]+" font-size="32\\.36" fill="#111111" text-anchor="middle" font-style="italic">a</text>`));
   const label = /<text x="300" y="([\d.]+)" font-size="32\.36"[^>]*>Mn1</.exec(column);
   assert.ok(label && near(Number(label[1]), 100 + 0.34 * 16 * k, 0.02), label?.[0]);
+  // (and a second label 16 px under it, not overlapping on the screen: grown, they would; moved apart, 1.2 of the size
+  // k times as large, and a hundredth of a pixel, between their middles, half each)
+  const pair = [{ x: 300, y: 105.44, text: 'Mn1', size: 16 }, { x: 300, y: 121.44, text: 'Mn2', size: 16 }];
+  const baselines = svg => [...svg.matchAll(/<text x="300" y="([\d.]+)"[^>]*>Mn[12]</g)].map(found => Number(found[1]));
+  assert.deepEqual(baselines(drawingImage({ width: 986, height: 728, view, pieces, texts: pair, names: ['Mn', 'F'] }).svg), [105.44, 121.44]);
+  const [upper, lower] = baselines(drawingImage({ width: 986, height: 728, view, pieces, texts: pair, names: ['Mn', 'F'], size: 'column' }).svg);
+  assert.ok(near(lower - upper, 1.2 * 16 * k + 0.01, 0.02) && near((upper + lower) / 2, 113.44 - 0.34 * 16 + 0.34 * 16 * k, 0.02), `${upper} ${lower}`);
   // (a white margin along a cell's edge as on the screen, 0.7 f = 0.44 px, not k times: 1.01 px a column wide, the least
   // line (the user's, 5 December: "The white outlines seem a little aggressive in column mode"); Mn3Ge's (f 1.5)
   // 1.05 px, where it had been 3.34)

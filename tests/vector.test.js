@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { area, ordered, orthographic, perspective, pictured, prepared, traced, vectorImage } from '../src/viewer/vector.js';
+import { wordWidth } from '../src/viewer/pdf.js';
+import { apart, area, ordered, orthographic, perspective, pictured, prepared, traced, vectorImage, wordPlaces } from '../src/viewer/vector.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -416,6 +417,35 @@ test('a vector image a column wide: its lines, words, axes and marks heavier, it
   assert.match(column, /<text x="192\.8" y="403\.6" font-size="32\.82" fill="#111111" text-anchor="middle" font-style="italic">a<\/text>/);
   assert.match(column, /<text x="300" y="205\.72" font-size="32\.82" fill="#111111" text-anchor="middle" transform="rotate\(30 300 194\.56\)" stroke="#ffffff" stroke-width="6\.15"/);
   assert.match(screen, /<text x="300" y="200" font-size="16" fill="#111111" text-anchor="middle" transform="rotate\(30 300 194\.56\)" stroke="#ffffff" stroke-width="3"/);
+});
+
+test('words grown for print moved apart where they would overlap: by the least that clears them, half each; the axes\' letters held', () => {
+  const at = boxes => apart(boxes).map(place => place.map(v => Number(v.toFixed(3)) + 0));
+  // (two boxes 40 by 10 px, their middles 30 apart across and 4 down: overlapping 10 across and 6 down; pushed apart
+  // down the page, 6.01, half each; one held, the other all of it; apart already, as they were)
+  const two = [{ x: 0, y: 0, wide: 40, high: 10, angle: 0 }, { x: 30, y: 4, wide: 40, high: 10, angle: 0 }];
+  assert.deepEqual(at(two), [[0, -3.005], [30, 7.005]]);
+  assert.deepEqual(at([{ ...two[0], held: true }, two[1]]), [[0, 0], [30, 10.01]]);
+  assert.deepEqual(at([two[0], { ...two[1], y: 10.5 }]), [[0, 0], [30, 10.5]]);
+  // (one upright, 10 across and 40 down, its middle 22 across: overlapping 3 across, 25 down; across, then)
+  assert.deepEqual(at([two[0], { x: 22, y: 0, wide: 40, high: 10, angle: 90 }]), [[-1.505, 0], [23.505, 0]]);
+  // (three on one place: none overlapping after)
+  const three = apart([0, 1, 2].map(() => ({ x: 50, y: 50, wide: 40, high: 10, angle: 0 })));
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert.ok(Math.abs(three[i][0] - three[j][0]) >= 40 || Math.abs(three[i][1] - three[j][1]) >= 10, JSON.stringify(three));
+  // A distance's label upright beside an angle's, as MnF2's 3.300 Å and 55.90° measured (the user's, 5 December: of
+  // them run together at Column, "fix it, do it"): on the screen (k 1) where they were, though near; twice as large,
+  // apart (their boxes as wordPlaces() takes them: Times's widths and 0.45 of the size, 1.2 of it high), and the
+  // axis's letter in its corner as it was.
+  const texts = [{ x: 600, y: 300, text: '3.300 Å', size: 13, angle: 90 }, { x: 585, y: 330, text: '55.90°', size: 13 }, { x: 94, y: 453, text: 'a', size: 16, italic: true, corner: true }];
+  const cornered = ([x, y]) => [2 * x, 500 - 2 * (500 - y)];
+  assert.deepEqual(wordPlaces(texts, 1, place => place), texts.map(({ x, y, size }) => [x, y - 0.34 * size]));
+  const [upright, level, letter] = wordPlaces(texts, 2, cornered);
+  assert.deepEqual(letter, cornered([94, 453 - 0.34 * 16]));
+  const box = (place, text, size, angle) => ({ x: place[0], y: place[1], wide: (wordWidth(text) + 0.45) * size * 2, high: 1.2 * size * 2, angle });
+  const after = apart([box(upright, '3.300 Å', 13, 90), box(level, '55.90°', 13, 0)]);
+  assert.deepEqual(after.map(place => place.map(v => Number(v.toFixed(6)))), [upright, level].map(place => place.map(v => Number(v.toFixed(6)))));  // (nothing left to move)
+  const before = apart([box([600, 300 - 0.34 * 13], '3.300 Å', 13, 90), box([585, 330 - 0.34 * 13], '55.90°', 13, 0)]);
+  assert.ok(Math.hypot(before[0][0] - 600, before[0][1] - 295.58) > 1, 'they had overlapped');
 });
 
 // In perspective (the user's, 5 December: "The SVG should follow the view. That's the whole point."): the eye 10 Å

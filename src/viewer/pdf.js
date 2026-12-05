@@ -54,6 +54,9 @@ function runsOf(text, face) {
   }
   return { runs, width };
 }
+// A word's width, of its size (in Times, as a PDF sets it; STIX Two Text's, the SVG's, near it): where words are
+// placed apart (src/viewer/vector.js, wordPlaces()).
+export const wordWidth = (text, { italic = false, bold = false } = {}) => runsOf(text, bold ? (italic ? 'boldItalic' : 'bold') : italic ? 'italic' : 'regular').width / 1000;
 
 // The SVG read: its elements as { name, attrs, children } (a word's text as { text }).
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };

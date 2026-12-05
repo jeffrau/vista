@@ -19,7 +19,7 @@
 //   spread evenly, as many as cover as much. A plane: finely ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
-import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, printWeight, LIGHT, SUN } from './vector.js';
+import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, printWeight, wordPlaces, LIGHT, SUN } from './vector.js';
 export { printWeight, PRINT_WIDTHS } from './vector.js';  // (the Save card's Size, the Drawing's and a Vector's)
 
 const add = (a, b, s = 1) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
@@ -681,9 +681,11 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const tip = [[to[0], to[1]], [base[0] - h * uy, base[1] + h * ux], [base[0] + h * uy, base[1] - h * ux]];
     return `<path d="M${fixed(from[0])} ${fixed(from[1])}L${fixed(base[0])} ${fixed(base[1])}" stroke="${INK}" stroke-width="${fixed(0.9 * k)}"/><path d="M${tip.map(([hx, hy]) => `${fixed(hx)} ${fixed(hy)}`).join('L')}z" fill="${INK}"/>`;
   }).filter(Boolean);
-  const words = texts.map(({ x, y, text, size = 16, italic = false, bold = false, anchor = 'middle', halo: haloed = false, corner = false, angle = 0 }) => {
+  // (grown, moved apart where they would overlap: wordPlaces())
+  const places = wordPlaces(texts, k, cornered);
+  const words = texts.map(({ text, size = 16, italic = false, bold = false, anchor = 'middle', halo: haloed = false, angle = 0 }, n) => {
     // (a word's y its baseline, 0.34 of its size below its middle; a distance's turned along its line, about its middle)
-    [x, y] = corner ? cornered([x, y - 0.34 * size]) : [x, y - 0.34 * size];
+    const [x, y] = places[n];
     return `<text x="${fixed(x)}" y="${fixed(y + 0.34 * size * k)}" font-size="${fixed(size * k)}" fill="${INK}" text-anchor="${anchor}"${italic ? ' font-style="italic"' : ''}${bold ? ' font-weight="bold"' : ''}`
       + `${angle ? ` transform="rotate(${fixed(angle)} ${fixed(x)} ${fixed(y)})"` : ''}`
       + `${haloed ? ` stroke="${PAPER}" stroke-width="${fixed(3 * k)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${escaped(text)}</text>`;

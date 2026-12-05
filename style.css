@@ -523,6 +523,7 @@ button, .button {
 .side-table .c { text-align: center; }
 .side-actions { display: flex; gap: 6px; margin-top: 6px; }
 .side-actions-end { justify-content: flex-end; }  /* (the Save card's: its button at the far right) */
+.side-actions .side-button[hidden] { display: none; }  /* (an action offered only with some choices: Preview, a Drawing's) */
 /* The sidebar's pages (Viewer, Symmetry) and the Symmetry page: the elements of G, the chosen one's Γ and U;
    the part of the operation being shown is tinted as its marks in the figure: g red, U blue. */
 .viewer-side .side-pages { display: flex; margin: 0; }

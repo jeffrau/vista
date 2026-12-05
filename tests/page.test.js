@@ -1531,7 +1531,7 @@ test('a drawing: the Save card\'s Drawing; ink on white, every atom hatched in c
   for (const label of ['Gradient', 'Stipple', 'Column']) await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === '${label}').click()`);
   // Previewed (the user's, 5 December: "Do number 1"): Preview beside Save, a Drawing's alone; the file Save writes, over
   // the view, as large as it; a click closes it.
-  const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => !b.hidden).map(b => b.textContent)`;
+  const actions = `[...${card}.querySelectorAll('.side-actions button')].filter(b => b.getClientRects().length).map(b => b.textContent)`;  // (those on the screen)
   assert.deepEqual(await browser.evaluate(actions), ['Preview', 'Save']);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Preview').click()`);
   await browser.waitFor(`document.querySelector('${view} .viewer-preview img')?.complete`, { timeout: 10000 });

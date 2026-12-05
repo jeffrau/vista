@@ -31,7 +31,7 @@ import { fraction, triplet } from '../symmetry/elements.js';  // (fraction: a Se
 import { spinPartNames } from '../symmetry/spin-symbol.js';  // (a site's or a bond's own operations' U, in the spin group)
 import { filmPopover, savePopover, turnPopover } from '../ui/save.js';
 import { FORMATS, filmSize, rateOf, steppedClock, writer as filmWriter } from './film.js';
-import { orthographic, vectorImage } from './vector.js';
+import { orthographic, perspective as perspectiveView, vectorImage } from './vector.js';  // (perspective: the camera's name here)
 import { remembered, remember } from '../ui/remember.js';
 import { colourPicker, isColour } from '../ui/colour.js';
 import { bottomSheet } from '../ui/sheet.js';
@@ -3925,7 +3925,8 @@ export async function createViewer(container, data, options = {}) {
   // polyhedra's edges, an ellipsoid's rings), every label text; then the axes in the corner. Left out: what is drawn
   // over the view rather than in it (marks, glyphs, sprites), the floor, the octants' shading. (The outlines are not
   // read as meshes: each outlined mesh is marked, userData.outlined, and the image draws its own.)
-  // Orthographic always: from a perspective view, the same direction, as large as the view's middle is. The look, the
+  // Orthographic or in perspective, as the view is: in perspective from the camera, its field of view and zoom, the
+  // picture's middle the stage's (the user's, 5 December: "The SVG should follow the view. That's the whole point."). The look, the
   // Save card's: shading (Gradient or Flat), highlight (a glint on each atom); and the view's Outlines, as
   // wide on the picture as on the screen, round what has them there (the atoms, the bonds, the moments' arrows).
   function vector(background = settings.background, { shading = 'gradient', highlight = false } = {}) {
@@ -3933,10 +3934,13 @@ export async function createViewer(container, data, options = {}) {
     scene.updateMatrixWorld(true);
     const width = stage.clientWidth, height = stage.clientHeight;
     const e = camera.matrixWorld.elements, target = controls.target, spot = target.clone().project(camera);
-    const scale = camera.isOrthographicCamera ? height * camera.zoom / (camera.top - camera.bottom)
-      : height / (2 * camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    const view = orthographic({ centre: target.toArray(), origin: [(spot.x + 1) / 2 * width, (1 - spot.y) / 2 * height],
-      right: [e[0], e[1], e[2]], up: [e[4], e[5], e[6]], eye: [e[8], e[9], e[10]], scale });
+    const [right, up, eye] = [[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]];
+    const view = camera.isPerspectiveCamera
+      ? perspectiveView({ camera: [e[12], e[13], e[14]], origin: [width / 2, height / 2], right, up, eye, centre: target.toArray(),
+        focal: height / 2 * camera.zoom / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), near: camera.near })
+      : orthographic({ centre: target.toArray(), origin: [(spot.x + 1) / 2 * width, (1 - spot.y) / 2 * height], right, up, eye,
+        scale: height * camera.zoom / (camera.top - camera.bottom) });
+    const scale = view.scale;  // (px to the Å; in perspective, where the view's centre is)
     const pieces = [], texts = [];
     const whole = new THREE.Matrix4(), own_ = new THREE.Matrix4(), tint = new THREE.Color(), each = new THREE.Color(), point = new THREE.Vector3();
     const hex = (color, by = null) => `#${(by ? tint.copy(color).multiply(by) : color).getHexString()}`;

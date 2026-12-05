@@ -1342,6 +1342,49 @@ test('two atoms clicked are measured, and the image is what the screen shows, la
   assert.deepEqual(errors(browser.logs), []);
 });
 
+// The vector image in perspective (the user's, 5 December: "The SVG should follow the view. That's the whole point."):
+// drawn from the camera, as the screen is. The file drawn into a canvas and laid on the screen's picture: what is
+// drawn on either (darker than 250 of 255), on one and not the other under 1 % of it (MnF2 with its bonds, 0.2 %;
+// the screen's picture moved 2 px, 2.4 %: the measure is that sharp). The atoms' axes and the moments' globe in the
+// corners left out. And the nearer atoms larger: the whole atoms' circles of one colour not all one size.
+test('a vector image in perspective: drawn from the camera, as the screen is, the nearer atoms larger', { skip }, async () => {
+  await show(browser, '01_MnF2_collinear.mcif');
+  const view = '.viewer:not(.bz, .tv)';
+  await browser.evaluate(`document.querySelector('${view} [data-bonds]').click()`);
+  await browser.evaluate(`document.querySelector('${view} [data-projection=perspective]').click()`);
+  await pause(800);
+  const laid = JSON.parse(await browser.evaluate(`(async () => {
+    const shot = window.vista.viewer.image(1), { svg } = window.vista.viewer.vector('#ffffff'), picture = new Image();
+    picture.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    await picture.decode();
+    const [w, h] = [shot.width, shot.height], canvas = () => Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
+    const [screen, file] = [canvas(), canvas()];
+    screen.drawImage(shot, 0, 0);
+    file.fillStyle = '#fff';
+    file.fillRect(0, 0, w, h);
+    file.drawImage(picture, 0, 0, w, h);
+    const [a, b] = [screen, file].map(pen => pen.getImageData(0, 0, w, h).data);
+    const dark = (d, n) => 0.299 * d[n] + 0.587 * d[n + 1] + 0.114 * d[n + 2] < 250;
+    let [apart, either, moved, eitherMoved] = [0, 0, 0, 0];
+    for (let y = 0; y < h; y++) for (let x = 2; x < w; x++) {
+      if ((y < 130 && x > w - 130) || (y > h - 130 && x < 130)) continue;
+      const n = 4 * (y * w + x), [p, q, r] = [dark(a, n), dark(b, n), dark(a, n - 8)];
+      if (p || q) either++;
+      if (p !== q) apart++;
+      if (r || q) eitherMoved++;
+      if (r !== q) moved++;
+    }
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, fills = new Map();
+    for (const shape of root.querySelectorAll('#structure > circle[fill^="url(#b"], #structure > ellipse[fill^="url(#b"]')) {
+      const fill = shape.getAttribute('fill'), r = Number(shape.getAttribute('r') ?? shape.getAttribute('rx'));
+      fills.set(fill, [...(fills.get(fill) ?? []), r]);
+    }
+    return JSON.stringify({ apart: apart / either, moved: moved / eitherMoved, size: [w, h], spread: [...fills.values()].map(radii => Math.max(...radii) / Math.min(...radii)) });
+  })()`));
+  assert.ok(laid.apart < 0.01 && laid.moved > 0.015, `${(100 * laid.apart).toFixed(2)} % apart, ${(100 * laid.moved).toFixed(2)} % moved 2 px (${laid.size})`);
+  assert.ok(laid.spread.length >= 1 && laid.spread.every(ratio => ratio > 1.1), `${laid.spread}`);  // (F's, 1.27: Mn's are all cut by the octahedra's faces)
+});
+
 // A24: the view as a vector image, an SVG of shapes (src/viewer/vector.js), from the Save card's Format.
 test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks and arrows shaded, faces, the axes\' letters as text', { skip }, async () => {
   await show(browser, '01_MnF2_collinear.mcif');

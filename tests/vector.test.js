@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { area, ordered, orthographic, pictured, prepared, traced, vectorImage } from '../src/viewer/vector.js';
+import { area, ordered, orthographic, perspective, pictured, prepared, traced, vectorImage } from '../src/viewer/vector.js';
 
 // Looking down −z, x to the right, y up, 10 px to the Å, the origin at (100, 100).
 const view = orthographic({ centre: [0, 0, 0], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], scale: 10 });
@@ -347,4 +347,103 @@ test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, o
   assert.ok(near(arcs[0][0], arcs[1][2], 0.02) && near(arcs[0][1], arcs[1][3], 0.02) && near(arcs[0][2], arcs[1][0], 0.02) && near(arcs[0][3], arcs[1][1], 0.02), JSON.stringify(arcs));
   for (const [x, y] of arcs) assert.ok(near(Math.hypot(x - 100, y - 100), 10.75, 0.02));
   assert.ok(near(arcs[0][0], 100, 0.02) && near(Math.abs(arcs[0][1] - 100), 10.75, 0.02), 'the cut meets the rim at its top and its bottom');
+});
+
+// In perspective (the user's, 5 December: "The SVG should follow the view. That's the whole point."): the eye 10 Å
+// up the z axis, looking down it, the picture 100 px before it, its middle at (100, 100).
+const lens = (camera = [0, 0, 10], more = {}) => perspective({ camera, origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], focal: 100, centre: [camera[0], camera[1], 0], ...more });
+// (the eye's ray through a place on the picture, from the eye; how near it passes a line a + s u)
+const rayAt = ([x, y], focal = 100, origin = [100, 100]) => [(x - origin[0]) / focal, -(y - origin[1]) / focal, -1];
+const skew = (from, way, a, u) => {
+  const n = [way[1] * u[2] - way[2] * u[1], way[2] * u[0] - way[0] * u[2], way[0] * u[1] - way[1] * u[0]], l = Math.hypot(...n);
+  return Math.abs((a[0] - from[0]) * n[0] + (a[1] - from[1]) * n[1] + (a[2] - from[2]) * n[2]) / l;
+};
+const missBy = (from, way, centre, radius) => {  // (how far outside the ball the ray passes; less than 0, through it)
+  const w = [centre[0] - from[0], centre[1] - from[1], centre[2] - from[2]], l = Math.hypot(...way), along = (w[0] * way[0] + w[1] * way[1] + w[2] * way[2]) / l;
+  return Math.sqrt(Math.max(0, w[0] ** 2 + w[1] ** 2 + w[2] ** 2 - along * along)) - radius;
+};
+
+test('in perspective: an atom off the axis is the cone of rays that graze it; a stick\'s sides graze it; nearer, larger', () => {
+  // An atom 3 Å right and 1 up: its picture an ellipse, long towards the picture's middle and away; just inside it the
+  // eye's rays meet the atom, just outside they miss it (0.03 px, beyond the file's rounding to 0.01).
+  const { svg } = vectorImage({ width: 200, height: 200, view: lens(), pieces: [ball([3, 1, 0], 1)] });
+  const [, cx, cy, rx, ry, angle] = /<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)" ry="([\d.]+)" transform="rotate\(([-\d.]+) /.exec(svg).map(Number);
+  assert.ok(rx > ry + 0.3 && near(Math.tan(angle * Math.PI / 180), -1 / 3, 0.01), `${rx} ${ry} ${angle}`);
+  for (let k = 0; k < 72; k++) {
+    const s = k * Math.PI / 36, a = angle * Math.PI / 180, edge = d => [cx + (rx + d) * Math.cos(s) * Math.cos(a) - (ry + d) * Math.sin(s) * Math.sin(a), cy + (rx + d) * Math.cos(s) * Math.sin(a) + (ry + d) * Math.sin(s) * Math.cos(a)];
+    assert.ok(missBy([0, 0, 10], rayAt(edge(-0.03)), [3, 1, 0], 1) < 0 && missBy([0, 0, 10], rayAt(edge(0.03)), [3, 1, 0], 1) > 0, `at ${k * 5}°`);
+  }
+  // (one down and to the left: long at −33.69°, the picture's way to it, written as a box turned that far, upright
+  // within 45°, rather than 146.31°, so that its shading's bright spot stays at the upper left)
+  const left = vectorImage({ width: 200, height: 200, view: lens(), pieces: [ball([-3, -2, 0], 1)] }).svg;
+  const [, lx, ly] = /<ellipse [^>]*rx="([\d.]+)" ry="([\d.]+)" transform="rotate\(-33.69 /.exec(left).map(Number);
+  assert.ok(lx > ly + 0.3, left);
+  // A stick across the picture, 2 Å up: the rays through its outline's two long lines graze it (pass its axis at its
+  // radius), and the lines close in on each other towards its far end (it leans away)
+  const stick = { kind: 'rod', a: [-2, 2, 1], b: [2, 2, -1], radius: 0.4, colour: '#808080' };
+  const { outline } = pictured(prepared([stick])[0], lens());
+  const long = outline.map((p, n) => [p, outline[(n + 1) % outline.length]]).sort(([p, q], [r, t]) => Math.hypot(r[0] - t[0], r[1] - t[1]) - Math.hypot(p[0] - q[0], p[1] - q[1])).slice(0, 2);
+  const u = [4 / Math.sqrt(20), 0, -2 / Math.sqrt(20)];
+  for (const [p, q] of long) for (const f of [0.25, 0.5, 0.75]) {
+    const at = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])];
+    assert.ok(near(skew([0, 0, 10], rayAt(at), stick.a, u), 0.4, 1e-6), `${skew([0, 0, 10], rayAt(at), stick.a, u)}`);
+  }
+  const across = x => { const ys = long.map(([p, q]) => p[1] + (x - p[0]) * (q[1] - p[1]) / (q[0] - p[0])); return Math.abs(ys[0] - ys[1]); };
+  assert.ok(across(115) < across(85) - 0.5, `${across(85)} ${across(115)}`);
+  // Two atoms alike, 8 Å and 12 Å from the eye: the nearer 12 / 8 times as large (√(d² − 1) to a part in 200)
+  const two = vectorImage({ width: 200, height: 200, view: lens(), pieces: [ball([0, 0, 2], 1), ball([0, 0, -2], 1)] }).svg;
+  const radii = [...two.matchAll(/<circle cx="100" cy="100" r="([\d.]+)"/g)].map(found => Number(found[1]));
+  assert.ok(radii.length === 2 && near(radii[1] / radii[0], Math.sqrt(143 / 63), 0.005), `${radii}`);
+});
+
+test('in perspective: a plane\'s near side is the side the eye is on; a line behind an atom is cut where the rays grazing it reach it', () => {
+  // A sheet edge on to the eye's direction, x = 0, and an atom either side: the eye 3 Å to its right sees the left one
+  // through it (orthographic, edge on, either order would do)
+  const sheet = face([[0, -3, -3], [0, 3, -3], [0, 0, 3]]);
+  const { order } = ordered(prepared([ball([1, 0, 0], 0.5, { colour: '#111111' }), sheet, ball([-1, 0, 0], 0.5, { colour: '#222222' })]), lens([3, 0, 10]));
+  assert.deepEqual(order.map(piece => piece.colour ?? piece.kind), ['#222222', '#9c7ac7', '#111111']);
+  // A line that comes from before an atom of 1 Å (its near end 8.9 Å from the eye, the atom 10) and passes behind it
+  // (2 Å behind at x = 0): cut where the ray that grazes the atom's left side reaches it (x = −1.096 Å, z = −0.904, on
+  // the picture 100 / √99 = 10.05 px left of the middle, where the atom's picture ends; orthographic, it would be cut
+  // at x = −1, 10 px), the length before it painted after the atom and the rest before it.
+  const line = { kind: 'line', a: [-8, 0, 6], b: [8, 0, -10], colour: '#000000', width: 1 };
+  const { svg } = vectorImage({ width: 200, height: 200, view: lens(), pieces: [ball([0, 0, 0], 1), line] });
+  assert.match(svg, /<path d="M89.95 100L140 100" stroke="#000000"\/>\n<circle cx="100" cy="100" r="10.05" fill="url\(#b1\)"\/>\n<path d="M-100 100L89.95 100" stroke="#000000"\/>/);
+});
+
+test('in perspective: only what is before the eye\'s near plane, a line cut there', () => {
+  // The eye at z = 10, its near plane 0.5 before it (z = 9.5): an atom reaching z = 9.4 drawn, one reaching 9.9 not,
+  // nor a stick that reaches 10; a line from z = 10 Å before the eye to 2 behind it cut just before the plane (0.5005
+  // Å from the eye: (10 − 0.5005) / 12 of the way, x = 0.7916 Å, 100 + 100 · 0.7916 / 0.5005 px)
+  const close = perspective({ camera: [0, 0, 10], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], focal: 100, centre: [0, 0, 0], near: 0.5 });
+  const { svg } = vectorImage({ width: 200, height: 200, view: close, pieces: [ball([0, 2, 9.1], 0.3, { colour: '#111111' }), ball([0, -2, 9.5], 0.4, { colour: '#222222' }),
+    { kind: 'rod', a: [2, 0, 0], b: [2, 0, 9.8], radius: 0.2, colour: '#333333' }, { kind: 'line', a: [0, 0, 0], b: [1, 0, 12], colour: '#000000', width: 1 }] });
+  assert.ok(svg.includes('#111111') && !svg.includes('#222222') && !svg.includes('#333333') && !/NaN|Infinity/.test(svg), svg);
+  const [, x1, , x2] = /<path d="M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)" stroke="#000000"/.exec(svg).map(Number), t = (10 - 0.5005) / 12;
+  assert.ok(x1 === 100 && near(x2, 100 + 100 * t / 0.5005, 0.01), `${x1} ${x2}`);
+});
+
+test('in perspective, far away: as orthographic', () => {
+  // The eye 10⁵ Å off, the picture 10⁶ px before it: 10 px to the Å at the middle, as `view`. The pieces in the same
+  // order, cut alike; each one's picture as large to a part in 10⁴; the same shapes in the file, a whole atom's
+  // within 0.02 px.
+  const far = perspective({ camera: [0, 0, 1e5], origin: [100, 100], right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1], focal: 1e6, centre: [0, 0, 0] });
+  const pieces = [ball([0, 0, 0], 1.5, { outlined: true }), ball([3, 1, -1], 1), ball([-3, 3.5, 2], 0.8, { outlined: true }), { kind: 'rod', a: [0, 0, 0], b: [3, 1, -1], radius: 0.2, colour: '#808080', outlined: true },
+    { kind: 'rod', a: [-3, -2, 1], b: [-1, -3, 2], radius: 0.25, colour: '#4a4650', outlined: true }, { kind: 'cone', a: [-1, -3, 2], b: [-0.5, -3.5, 3.2], radius: 0.5, colour: '#4a4650', outlined: true },
+    face([[-4, 2, -1], [4, 2, -1], [0, -1, 1.5]]), { kind: 'line', a: [-5, -5, 0], b: [5, 5, 0.5], colour: '#000000', width: 1, dash: [4, 2] }];
+  const [flat, deep] = [view, far].map(seen => ordered(prepared(pieces), seen).order);
+  assert.deepEqual(deep.map(piece => [piece.kind, piece.id, piece.planes?.length]), flat.map(piece => [piece.kind, piece.id, piece.planes?.length]));
+  flat.forEach((piece, n) => {
+    if (piece.kind !== 'ball' && piece.kind !== 'rod') return;
+    const [a, b] = [pictured(piece, view), pictured(deep[n], far)].map(seen => area(seen.outline));
+    assert.ok(near(a / b, 1, 1e-4), `${piece.kind} ${piece.id}: ${a} ${b}`);
+  });
+  for (const look of [{}, { shading: 'flat', highlight: true, outline: 1.5 }]) {
+    const [one, other] = [view, far].map(seen => vectorImage({ width: 200, height: 200, view: seen, pieces, ...look }).svg);
+    const kinds = svg => ['<circle', '<ellipse', '<path', '<g', 'Gradient id'].map(kind => svg.split(kind).length);
+    assert.deepEqual(kinds(other), kinds(one));
+    const circles = svg => [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].flatMap(found => found.slice(1).map(Number));
+    const [a, b] = [circles(one), circles(other)];
+    assert.ok(a.length >= 3 && a.length === b.length && a.every((x, n) => near(x, b[n], 0.021)), `${a} ${b}`);
+  }
 });

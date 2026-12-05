@@ -131,7 +131,7 @@ test('the drawing: each species its tone, those with moments the darkest, named 
   assert.deepEqual([...key.matchAll(/<use xlink:href="#(k\d)"/g)].map(found => found[1]), ['k0', 'k1']);
 });
 
-test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled as heavily as the screen\'s light leaves it dark, evenly; a plane finely ruled', () => {
+test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled as heavily as the atoms\' light leaves it dark, evenly; a plane finely ruled', () => {
   // A box 4 Å across seen from above, the right and in front: the three edges at its far lower left corner hidden.
   const eye = [0.3, 0.4, 1].map(x => x / Math.hypot(0.3, 0.4, 1)), right = [eye[2], 0, -eye[0]].map(x => x / Math.hypot(eye[2], eye[0]));
   const up = [eye[1] * right[2] - eye[2] * right[1], eye[2] * right[0] - eye[0] * right[2], eye[0] * right[1] - eye[1] * right[0]];
@@ -143,39 +143,37 @@ test('the drawing: the cells\' edges dashed where the box hides them; a polyhedr
   const lines = [...svg.matchAll(/<path d="M[-\d. ]+L[-\d. ]+" stroke="#111111"[^>]*\/>/g)].map(found => found[0]);
   assert.equal(lines.length, 12);
   assert.equal(lines.filter(line => line.includes('stroke-dasharray')).length, 3);
-  // A polyhedron's face, lit as the screen's Studio light lights it (from (0, 0.6, 1) in the view's frame; Ambient 0.4,
-  // the sky above, the ground 0.254 of it): ruled across, 2.8 px apart (f 1, no atoms), its lines as heavy as the
-  // screen draws it dark. White, facing the sun: none; turned from it: (1 − shade^(1 / 2.2)) 0.55 of the gap, times its
-  // opacity; a darker colour's, heavier.
+  // A polyhedron's face, lit as the atoms are (from (−0.45, 0.6, 0.66) in the view's frame: up and left, before the
+  // picture): ruled across, 2.8 px apart (f 1, no atoms), its lines 0.3 of the gap times how dark it is, (0.92 − lit) /
+  // 1.67, as the atoms' hatching takes it. Facing the light: none; neither its colour nor how opaque it is counts.
   const facing = normal => {  // (a triangle square to `normal` through (0, 0, 0), its corners anticlockwise round it)
     const u = [normal[1], -normal[0], 0].map(x => x / Math.hypot(normal[0], normal[1])), w = [normal[1] * u[2] - normal[2] * u[1], normal[2] * u[0] - normal[0] * u[2], normal[0] * u[1] - normal[1] * u[0]];
     return [[0, 0], [3, 0], [0, 3]].map(([s, t]) => [0, 1, 2].map(i => s * u[i] + t * w[i]));
   };
   const face = (normal, opacity = 1, colour = '#ffffff') => drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: facing(normal), colour, opacity, role: 'polyhedron' }] }).svg;
   const ruling = svg => { const found = /<path d="([^"]+)" stroke="#111111" stroke-width="([\d.]+)"\/>/.exec(svg); return found ? { ys: [...found[1].matchAll(/M[-\d.]+ ([-\d.]+)L/g)].map(m => Number(m[1])), width: Number(found[2]) } : null; };
-  const sun = [0, 0.6, 1].map(x => x / Math.hypot(0.6, 1));
-  const lit = face(sun);
+  const sun = [-0.45, 0.6, 0.66].map(x => x / Math.hypot(0.45, 0.6, 0.66)), lit = face(sun);
   assert.equal(ruling(lit), null);
   assert.match(lit, /<path d="M[-\d. L]+z" fill="#ffffff"\/>/);  // (opaque: white)
-  const away = [0.6, -0.48, 0.64], cosine = away[1] * sun[1] + away[2] * sun[2], shade = 0.6 * cosine + 0.4 * (0.254 + 0.746 * (0.5 + 0.5 * away[1]));
-  const dark = face(away, 0.8), { ys, width } = ruling(dark);
+  const away = [0.6, -0.48, 0.64], darkness = (0.92 - (-0.45 * away[0] + 0.6 * away[1] + 0.66 * away[2])) / 1.67;
+  const dark = face(away, 0.3), { ys, width } = ruling(dark);
   assert.ok(ys.length >= 5 && ys.every((y, n) => n === 0 || near(y - ys[n - 1], 2.8, 0.02)), JSON.stringify(ys));
-  assert.ok(near(width, 0.8 * 0.55 * (1 - shade ** (1 / 2.2)) * 2.8, 0.006), `${width} wide, for ${0.8 * 0.55 * (1 - shade ** (1 / 2.2)) * 2.8}`);
-  // (a grey face, its luminance 0.2159 (#808080): (1 − (0.2159 shade)^(1 / 2.2)) 0.55 of the gap; lit by the sun full on,
-  // ruled too)
-  assert.ok(near(ruling(face(away, 1, '#808080')).width, 0.55 * (1 - (0.2159 * shade) ** (1 / 2.2)) * 2.8, 0.006));
-  assert.ok(ruling(face(sun, 1, '#808080')).width > 0.3);
+  assert.ok(near(width, 0.3 * darkness * 2.8, 0.006), `${width} wide, for ${0.3 * darkness * 2.8}`);
   assert.ok(!/fill="#ffffff"\/>/.test(dark.split('<g id="drawing">')[1]));  // (seen through: no white)
-  // (turned from the sun little by little, its lines heavier little by little: no jump from none to many)
+  assert.equal(ruling(face(away, 1, '#000000')).width, width);  // (black, opaque: the same)
+  // (turned from the light little by little, its lines heavier little by little: no jump from none to many)
   const widths = Array.from({ length: 41 }, (_, n) => {
-    const t = n / 40 * 0.55 * Math.PI, normal = [0, sun[1] * Math.cos(t) - sun[2] * Math.sin(t), sun[2] * Math.cos(t) + sun[1] * Math.sin(t)];
-    return ruling(face(normal))?.width ?? 0;
+    const t = n / 40 * 0.55 * Math.PI, axis = [0.8, 0.6, 0];  // (turned about an axis square to the light)
+    const c = Math.cos(t), s = Math.sin(t), k = [axis[1] * sun[2] - axis[2] * sun[1], axis[2] * sun[0] - axis[0] * sun[2], axis[0] * sun[1] - axis[1] * sun[0]];
+    const across = (axis[0] * sun[0] + axis[1] * sun[1]) * (1 - c);
+    return ruling(face(sun.map((v, i) => v * c + k[i] * s + axis[i] * across)))?.width ?? 0;
   });
   assert.ok(widths.every((w, n) => n === 0 || (w >= widths[n - 1] - 0.005 && w - widths[n - 1] < 0.15)), JSON.stringify(widths));
   assert.ok(widths[0] === 0 && widths.at(-1) > 0.4, JSON.stringify(widths));
-  assert.equal(faceInk([0, 0, 1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0, ground: 0 }), 0);  // (the sun full on, no sky: white)
-  assert.equal(faceInk([0, 0, 1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0, ground: 0 }, { colour: '#000000' }), 0.55);  // (black: 0.55)
-  assert.ok(near(faceInk([0, 0, -1], { sun: [0, 0, 1], sky: [0, 1, 0], ambient: 0.4, ground: 0.254 }), 0.55 * (1 - (0.4 * (0.254 + 0.746 * 0.5)) ** (1 / 2.2)), 1e-9));
+  const square = { right: [1, 0, 0], up: [0, 1, 0], eye: [0, 0, 1] };
+  assert.ok(near(faceInk([0, 0, 1], square), 0.3 * (0.92 - 0.66) / 1.67, 1e-9));  // (square to the eye: 0.047)
+  assert.equal(faceInk([0.6, -0.8, 0], square), 0.3);  // (the light grazing it from behind: the most)
+  assert.equal(faceInk(sun, square), 0);
   const plane = drawingImage({ width: 200, height: 200, view, pieces: [{ kind: 'face', points: [[-3, -3, 0], [3, -3, 0], [3, 3, 0]], colour: '#8c8c8c', opacity: 0.1, role: 'plane' }] }).svg;
   assert.match(plane, /stroke="#111111" stroke-width="\.35"/);
 });

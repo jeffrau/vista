@@ -14,8 +14,8 @@
 // - a line or a bond before another: a white margin along it, so that the one behind is broken where it passes.
 // - the cells' edges: solid, but dashed where the box hides them.
 // - a polyhedron's face: ruled, its lines the heavier the darker it is, from none where the light falls full on;
-//   opaque where the screen's are, else only the faces towards the eye ruled; lit by the screen's own light. A plane:
-//   finely ruled, seen through.
+//   opaque where the screen's are, else only the faces towards the eye ruled; lit as the atoms are. A plane: finely
+//   ruled, seen through.
 // - the axes: arrows, their letters italic.
 // Colours, shading, highlights, outlines, the background and the light are the screen's and are not used.
 import { ordered, prepared, pictured, written, coneOutline, ballPicture, banded, rimStretches, newell, aheadOf, LIGHT, SUN } from './vector.js';
@@ -214,29 +214,21 @@ function marks(style, R, id, seed) {
   return [];
 }
 
-// A polyhedron's face: how much of it the ink covers, by how dark the screen's light makes it (the user's, 5 December:
-// "the hatching on the polyhedra goes from 0 to 60 too quickly. The variations in intensity for the different
-// polyhedra is fairly subtle in the renderer"; and a face the screen drew pale was ruled close: the drawing had lit
-// faces with the SVG's own light, from the upper left, the screen's Studio light being from straight above the eye).
-// The screen's light on it, as three.js gives it, without its reflections: the sun, (1 − ambient) of it, by the cosine
-// to it; the light from all round, from the ground's share to the sky's by its normal's height in the sky's frame. That
-// on its colour (its luminance, in linear light), as the screen shows it (to the power 1 / 2.2), on white as much as
-// it is opaque; the ink 0.55 of how far that is from white: lines on one grid, FACE_GAP f px apart, from none (where
-// they would be under 0.12 px) to 0.36 of the gap for a white face where it is darkest, 0.55 for a black one, evenly.
-// `light`: the sun's way and the sky's up (in the crystal's frame, as the view's), Ambient, the ground's share.
-const FACE_GAP = 2.8, FACE_INK = 0.55;
-const linear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const luminance = hex => { const v = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return Number.isNaN(v) ? 1 : 0.2126 * linear((v >> 16 & 255) / 255) + 0.7152 * linear((v >> 8 & 255) / 255) + 0.0722 * linear((v & 255) / 255); };
-export function faceInk(normal, { sun, sky, ambient, ground }, { colour = '#ffffff', opacity = 1 } = {}) {
-  const shade = (1 - ambient) * Math.max(0, dot(normal, sun)) + ambient * (ground + (1 - ground) * (0.5 + 0.5 * dot(normal, sky)));
-  return FACE_INK * Math.min(1, Math.max(0, opacity)) * (1 - Math.min(1, Math.max(0, luminance(colour) * shade)) ** (1 / 2.2));
+// A polyhedron's face: how much of it the ink covers, by how dark it is (the user's, 5 December: "the hatching on the
+// polyhedra goes from 0 to 60 too quickly. The variations in intensity for the different polyhedra is fairly subtle
+// in the renderer"; then, of the screen's own light, tried for it: "it shouldn't follow the screen light, because if
+// it follows the screen light, it'll be inconsistent with the atoms. So it should be fixed, and it should be fixed by
+// the atoms"; and of its opacity, tried with it: "I don't think you can use opacity for the hatching. This is supposed
+// to be a line drawing"; nor its colour, then). Dark as the atoms' hatching takes it (hatching()), by the same light:
+// 0 where the light falls full on (lit 0.92), 1 where it grazes from behind (lit −0.75), evenly; a face as dark as the
+// point of a sphere that faces its way. The ink 0.3 of that: lines on one grid, FACE_GAP f px apart, from none (where
+// they would be under 0.12 px) to 0.3 of the gap, evenly (a face square to the eye 0.05 of it, one turned right and
+// down from it by 45° 0.18).
+const FACE_GAP = 2.8, FACE_INK = 0.3;
+export function faceInk(normal, view) {
+  const lit = SUN[0] * dot(normal, view.right) + SUN[1] * dot(normal, view.up) + SUN[2] * dot(normal, view.eye);
+  return FACE_INK * Math.min(1, Math.max(0, (0.92 - lit) / 1.67));
 }
-// (the screen's default light: Studio, from (0, 0.6, 1) in the view's frame; the sky above; Ambient 0.4; the ground
-// 0x8a8a8a of the sky, in linear light 0.254)
-const studio = view => {
-  const d = [0, 0.6, 1].map(x => x / Math.hypot(0.6, 1)), sun = [0, 1, 2].map(i => d[0] * view.right[i] + d[1] * view.up[i] + d[2] * view.eye[i]);
-  return { sun, sky: view.up, ambient: 0.4, ground: 0.254 };
-};
 
 // The cells' box, from their edges: its six faces (normal, offset; outwards), where the edges run three ways; none else.
 function boxOf(lines) {
@@ -261,7 +253,7 @@ function boxOf(lines) {
 // (its number in names); a stick its role, 'bond', 'hbond' or 'arrow' (an arrow's, its atom's species too); a head's
 // 'arrow'; a line's 'cell' (the cells' edges) or 'edge' (a polyhedron's); a face's 'polyhedron' or 'plane'. names:
 // the species' names, for the key.
-export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit, light = studio(view) }) {
+export function drawingImage({ width, height, view, pieces, texts = [], title = '', names = [], limit }) {
   const flat = pieces.filter(piece => piece.flat);
   const given = pieces.filter(piece => !piece.flat).flatMap(aheadOf(view));
   const { order } = ordered(prepared(given), view, { limit });
@@ -403,8 +395,8 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
         const opaque = (piece.opacity ?? 1) > 0.999;
         if (!opaque && !towards) continue;
         if (!towards) normal = normal.map(v => -v);
-        // (ruled across, every face on the one grid, its lines as heavy as the screen draws it dark: see faceInk())
-        const wide = faceInk(normal, light, piece) * FACE_GAP * f, lines = wide >= 0.12 ? ruled(points, 0, FACE_GAP * f) : '';
+        // (ruled across, every face on the one grid, its lines as heavy as it is dark: see faceInk())
+        const wide = faceInk(normal, view) * FACE_GAP * f, lines = wide >= 0.12 ? ruled(points, 0, FACE_GAP * f) : '';
         body.push(`${opaque ? `<path d="M${points.map(([px, py]) => `${fixed(px)} ${fixed(py)}`).join('L')}z" fill="${PAPER}"/>` : ''}${lines ? `<path d="${lines}" stroke="${INK}" stroke-width="${fixed(wide)}"/>` : ''}`);
       } else {
         const lines = ruled(points, 60, 2.4 * f);

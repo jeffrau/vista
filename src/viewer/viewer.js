@@ -4027,12 +4027,7 @@ export async function createViewer(container, data, options = {}) {
         texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true });
       });
     }
-    // (the Drawing's faces lit as the screen's are: its sun, its sky's up, Ambient, the ground's share)
-    if (drawing) {
-      frameLight();
-      const light = { sun: lightFrom().toArray(), sky: sky.position.clone().normalize().toArray(), ambient: settings.ambient, ground: GROUND.r };
-      return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)), light });
-    }
+    if (drawing) return drawingImage({ width, height, view, pieces, texts, title: panel.dataset.name || '', names: data.species.map(name => String(name)) });
     return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
       shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
   }

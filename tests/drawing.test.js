@@ -178,6 +178,22 @@ test('an arrow\'s head foreshortened: its cone\'s outline, its base round as the
   assert.ok(round.length > 0 && round.every(([rx, ry]) => near(rx, 3, 0.02) && near(ry, 3, 0.02)), JSON.stringify(round));
 });
 
+test('an arrow turned away from the eye, its shaft painted after its head: the shaft\'s white margin stops short of the head, none within it', () => {
+  // Up the picture and 60 degrees away from the eye, from an atom 8 px round (f 0.6): the head's base 3 px round, seen
+  // 2.6 px deep, its middle at y 85, its nearest point at 87.6; the margin (1.1 f = 0.66 px) stops that much past it,
+  // 88.26 (it had stopped 2 f short of the base's middle, 86.2: 1.4 px within the head, white either side of the shaft).
+  const t = Math.PI / 3, at = s => [0, s * Math.cos(t), -s * Math.sin(t)];
+  const pieces = [{ kind: 'ball', centre: [0, 0, 0], radius: 0.8, colour: '#9c7ac7', species: 0 },
+    { kind: 'rod', a: [0, 0, 0], b: at(3), radius: 0.12, colour: '#333', role: 'arrow', species: 0 },
+    { kind: 'cone', a: at(3), b: at(4.2), radius: 0.4, colour: '#333', role: 'arrow', species: 0 }];
+  for (const fill of ['hatching', 'stipple']) {
+    const { svg } = drawingImage({ width: 200, height: 200, view, pieces, fill });
+    const head = svg.indexOf('stroke-linejoin="round"/><path'), found = /<path d="M100 ([\d.]+)L100 ([\d.]+)" stroke="#ffffff"/.exec(svg);
+    assert.ok(head > 0 && found && found.index > head, fill);  // (the head first)
+    assert.ok(near(Number(found[2]), 85 + 3 * Math.sin(t) + 0.66, 0.02), `${fill}: ${found[0]}`);
+  }
+});
+
 test('the drawing: the cells\' edges dashed where the box hides them; a polyhedron\'s face ruled as heavily as the atoms\' light leaves it dark, evenly; a plane finely ruled', () => {
   // A box 4 Å across seen from above, the right and in front: the three edges at its far lower left corner hidden.
   const eye = [0.3, 0.4, 1].map(x => x / Math.hypot(0.3, 0.4, 1)), right = [eye[2], 0, -eye[0]].map(x => x / Math.hypot(eye[2], eye[0]));
@@ -362,6 +378,14 @@ test('the Drawing\'s Size: a page or a column wide, its marks heavier to print, 
   assert.match(column, new RegExp(`<text x="${(94 * k).toFixed(2).replace(/0$/, '')}" y="[\\d.]+" font-size="32\\.36" fill="#111111" text-anchor="middle" font-style="italic">a</text>`));
   const label = /<text x="300" y="([\d.]+)" font-size="32\.36"[^>]*>Mn1</.exec(column);
   assert.ok(label && near(Number(label[1]), 100 + 0.34 * 16 * k, 0.02), label?.[0]);
+  // (a white margin along a cell's edge as on the screen, 1.1 f = 0.69 px, not k times: 1.01 px a column wide, the least
+  // line (the user's, 5 December: "The white outlines seem a little aggressive in column mode"); Mn3Ge's (f 1.5)
+  // 1.65 px, where it had been 3.34)
+  const edge = { kind: 'line', role: 'cell', a: [-12, 6, 4], b: [12, 6, 4] };
+  const margins = svg => [...svg.matchAll(/stroke="#ffffff" stroke-width="([\d.]+)"\/><path d="M[-\d. ]+L[-\d. ]+" stroke="#111111" stroke-width="([\d.]+)"\/>/g)].map(found => (Number(found[1]) - Number(found[2])) / 2);
+  const [onScreen, inColumn] = ['screen', 'column'].map(size => margins(drawingImage({ width: 986, height: 728, view, pieces: [...pieces, edge], texts, names: ['Mn', 'F'], size }).svg));
+  assert.ok(onScreen.length === 1 && near(onScreen[0], 1.1 * 0.625, 0.01), JSON.stringify(onScreen));
+  assert.ok(inColumn.length === 1 && near(inColumn[0], least, 0.01), JSON.stringify(inColumn));
   // (stippled, its dots k times as large)
   assert.match(drawingImage({ width: 986, height: 728, view, pieces, texts, names: ['Mn', 'F'], size: 'column', fill: 'stipple' }).svg, /stroke-width="2\.02" stroke-linecap="round"/);
 });

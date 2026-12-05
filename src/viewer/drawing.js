@@ -414,6 +414,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   const depths = balls.map(ball => view.depth(ball.centre)), [near, far] = depths.length ? [Math.min(...depths), Math.max(...depths)] : [0, 1];
   const nearness = point => (far - near < 1e-6 ? 0.5 : Math.max(0, Math.min(1, (far - view.depth(point)) / (far - near))));
   const radii = balls.map(ball => pictures.get(ball.id).rx).sort((p, q) => p - q), f = k * (radii.length ? Math.max(0.6, Math.min(1.5, radii[Math.floor(radii.length / 2)] / 16)) : 1);
+  // (the white margins' unit: the screen's, not k times it, for print (the user's, 5 December: "The white outlines seem
+  // a little aggressive in column mode"); none under the least line, 0.25 pt)
+  const paper = Math.max(f / k, least / 1.1);
   // (each species' marks, at the size of its largest atom; each atom's placed by its own size)
   const symbols = new Map();
   for (const species of ranked) {
@@ -431,13 +434,13 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
     const [m11, m12, m22] = [c * c * sx + s * s * sy, c * s * (sx - sy), s * s * sx + c * c * sy];
     return `<use xlink:href="#${id}" transform="matrix(${[m11, m12, m12, m22, x, y].map(fixed).join(' ')})"/>`;
   };
-  // (a line on the picture with a white margin under it, short of its ends, and itself)
-  const margin = 1.1 * f, short = 2 * f;
-  const halo = (p, q, wide) => {
+  // (a line on the picture with a white margin under it, short of its ends (of q by `end`), and itself)
+  const margin = 1.1 * paper, short = 2 * f;
+  const halo = (p, q, wide, end = short) => {
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    if (L < 2 * short + 1) return '';
+    if (L < short + end + 1) return '';
     const [ux, uy] = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
-    return `<path d="M${fixed(p[0] + ux * short)} ${fixed(p[1] + uy * short)}L${fixed(q[0] - ux * short)} ${fixed(q[1] - uy * short)}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>`;
+    return `<path d="M${fixed(p[0] + ux * short)} ${fixed(p[1] + uy * short)}L${fixed(q[0] - ux * end)} ${fixed(q[1] - uy * end)}" stroke="${PAPER}" stroke-width="${fixed(wide + 2 * margin)}"/>`;
   };
   // (a stick's axis where its planes keep it: [from, to] along it, or none)
   const kept = piece => {
@@ -477,6 +480,17 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
   // two ends): an open path round the rest, or closed where none are)
   const keyOf = point => point.map(v => v.toFixed(4)).join(' ');
   const shafts = new Map(given.filter(piece => piece.kind === 'rod' && piece.role === 'arrow').map(piece => [keyOf(piece.b), piece.radius]));
+  // (each head by where its shaft meets it: a shaft's margin stops short of its head's base, as far back along the
+  // shaft as the base reaches on the picture and the margin past that, so that a shaft painted after its head (the
+  // arrow turned away from the eye) leaves no white within the head (the user's, 5 December: "Weird white dots in
+  // MnF2 render"))
+  const heads = new Map(given.filter(piece => piece.kind === 'cone' && piece.role === 'arrow').map(piece => [keyOf(piece.a), piece]));
+  const baseReach = (head, q, back) => {
+    const [curve] = coneOutline({ ...head, radius: 0.75 * head.radius }, view).curves;
+    let most = 0;
+    for (let n = 0; n < 48; n++) { const [x, y] = curve.at(n * Math.PI / 24); most = Math.max(most, (x - q[0]) * back[0] + (y - q[1]) * back[1]); }
+    return most;
+  };
   const haloOf = (outline, crossed) => {
     const count = outline.length, out = outline.map((p, n) => crossed(p, outline[(n + 1) % count])), start = out.indexOf(true);
     const point = p => `${fixed(p[0])} ${fixed(p[1])}`;
@@ -489,7 +503,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
         if (out[k]) { if (run.length) d += `M${[...run, outline[k]].map(point).join('L')}`; run = []; } else run.push(outline[k]);
       }
     }
-    return d ? `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${fixed(1.4 * f)}" stroke-linejoin="round"/>` : '';
+    return d ? `<path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${fixed(1.4 * paper)}" stroke-linejoin="round"/>` : '';
   };
   for (const piece of order) {
     if (piece.kind === 'ball') {
@@ -532,7 +546,9 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       if (L < 0.3) continue;
       const [wa, wb] = span.map(point => Math.max(1.3 * f, 1.5 * piece.radius * view.scaleAt(point))), n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
       const band = [[p, wa, 1], [q, wb, 1], [q, wb, -1], [p, wa, -1]].map(([at, w, side]) => [at[0] + side * n[0] * w / 2, at[1] + side * n[1] * w / 2]);
-      body.push(`${halo(p, q, Math.max(wa, wb))}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
+      const head = heads.get(keyOf(span[1]));
+      const end = head ? Math.max(short, baseReach(head, q, [(p[0] - q[0]) / L, (p[1] - q[1]) / L]) + margin) : short;
+      body.push(`${halo(p, q, Math.max(wa, wb), end)}<path d="M${band.map(([bx, by]) => `${fixed(bx)} ${fixed(by)}`).join('L')}z" fill="${INK}"/>`);
     } else if (piece.kind === 'cone') {
       // (an arrow's head: the outline of a cone 0.75 as wide as its own, as its shaft is, its base round as the eye sees
       // it (the user's, 5 December: "There's some weird squashing going on, the way you're drawing them": a flat
@@ -542,7 +558,7 @@ export function drawingImage({ width, height, view, pieces, texts = [], title = 
       const outline = coneOutline({ ...piece, radius: 0.75 * piece.radius }, view);
       if (outline.length < 3) continue;
       const [base, tip] = [view.at(piece.a), view.at(piece.b)], L = Math.hypot(tip[0] - base[0], tip[1] - base[1]);
-      const shaft = shafts.get(keyOf(piece.a)) ?? 0.3 * piece.radius, reach = 0.7 * f + 0.5, band = Math.max(1.3 * f, 1.5 * shaft * view.scaleAt(piece.a)) / 2 + reach;
+      const shaft = shafts.get(keyOf(piece.a)) ?? 0.3 * piece.radius, reach = 0.7 * paper + 0.5, band = Math.max(1.3 * f, 1.5 * shaft * view.scaleAt(piece.a)) / 2 + reach;
       const back = L < 1e-6 ? null : [(base[0] - tip[0]) / L, (base[1] - tip[1]) / L];
       // (a step the shaft's band crosses, or comes within the margin's reach of: either end within it, or the two either
       // side of its line; back from the base, where the shaft is)

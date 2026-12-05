@@ -1396,14 +1396,39 @@ test('a vector image: the Save card\'s SVG; every atom a shaded circle, sticks a
   const rows = `[...${card}.querySelectorAll('.side-row')].filter(r => !r.hidden).map(r => r.querySelector('.side-label').textContent + ': ' + [...r.querySelectorAll('button')].filter(b => !b.hidden).map(b => b.textContent + (b.classList.contains('active') ? '*' : '')).join(' '))`;
   assert.deepEqual(await browser.evaluate(rows), ['Format: PNG* SVG', 'Resolution: 1× 2×* 4×', 'Background: As Shown* None']);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'SVG').click()`);
-  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None']);
-  await browser.evaluate(`(window.saved = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); })`);
+  assert.deepEqual(await browser.evaluate(rows), ['Format: PNG SVG*', 'Background: As Shown* None', 'Shading: Gradient* Flat']);
+  // An SVG's look (the user's, 5 December): Shading, Gradient or Flat; with Flat, Highlight (a white dot on each atom).
+  const highlight = `${card}.querySelector('.save-checks')`;
+  assert.equal(await browser.evaluate(`${highlight}.closest('.side-row').hidden`), true);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Flat').click()`);
+  assert.deepEqual(await browser.evaluate(`[${highlight}.closest('.side-row').hidden, ${highlight}.textContent, ${highlight}.querySelector('input').checked]`), [false, 'Highlight', false]);
+  await browser.evaluate(`${highlight}.querySelector('input').click()`);
+  await browser.evaluate(`(window.saved = [], window.blobs = [], HTMLAnchorElement.prototype.click = function () { window.saved.push([this.download, this.href.slice(0, 5)]); },
+    URL.createObjectURL = (made => blob => (window.blobs.push(blob), made(blob)))(URL.createObjectURL))`);
   await browser.evaluate(`[...${card}.querySelectorAll('.side-actions button')].find(b => b.textContent === 'Save').click()`);
   await pause(300);
   assert.deepEqual(await browser.evaluate('window.saved'), [['01_MnF2_collinear.svg', 'blob:']]);
   assert.equal(await browser.evaluate(card), null);
-  // (and PNG again, for the tests after)
+  // (the file saved as chosen: no gradient, a dot on each atom drawn)
+  const flat = JSON.parse(await browser.evaluate(`window.blobs[0].text().then(svg => { const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    return JSON.stringify({ gradients: root.querySelectorAll('radialGradient, linearGradient').length, dots: root.querySelectorAll('#structure circle[fill="#fff"]').length }); })`));
+  assert.ok(flat.gradients === 0 && flat.dots >= made.atoms, JSON.stringify(flat));
+  // The view's Outlines (Display's Lighting) drawn too: round the atoms (outside the rim), the bonds and the arrows,
+  // as on the screen.
+  const outlines = value => browser.evaluate(`(input => { input.value = ${value}; input.dispatchEvent(new Event('input')); return true; })([...document.querySelectorAll('${view} [data-page=display] .side-row')].find(r => r.querySelector('.side-label')?.textContent === 'Outlines').querySelector('input'))`);
+  await outlines(0.04);
+  await pause(400);
+  const inked = JSON.parse(await browser.evaluate(`(() => { const root = new DOMParser().parseFromString(window.vista.viewer.vector('#ffffff').svg, 'image/svg+xml').documentElement;
+    return JSON.stringify({ atoms: root.querySelectorAll('#structure .r').length, bonds: root.querySelectorAll('#structure .o').length, style: root.querySelector('style')?.textContent,
+      heads: [...root.querySelectorAll('#structure g[clip-path]')].filter(g => g.previousElementSibling?.classList.contains('o')).length }); })()`));
+  assert.ok(inked.atoms >= made.atoms && inked.bonds > 20, JSON.stringify(inked));
+  assert.equal(inked.heads, 9);  // (the arrows outlined too, on the screen and so here: the user's)
+  assert.match(inked.style, /\.r\{stroke-width:[\d.]+\}/);
+  await outlines(0);
+  await pause(300);
+  // (and Gradient and PNG again, for the tests after)
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
+  await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'Gradient').click()`);
   await browser.evaluate(`[...${card}.querySelectorAll('button')].find(b => b.textContent === 'PNG').click()`);
   await browser.evaluate(`document.querySelector('${view} [data-save]').click()`);
   assert.deepEqual(errors(browser.logs), []);

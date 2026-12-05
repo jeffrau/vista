@@ -258,3 +258,67 @@ test('the SVG: a circle an atom, shaded; a cone shaded by the one fan; text; not
   const plain = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1)] }).svg;
   assert.ok(!plain.includes('xlink') && !plain.includes('id="k"'));
 });
+
+// The look, the Save card's (the user's, 5 December: "gradient and flat, a new row in the card. Support the outlines
+// and highlight checkbox"; "Highlight the little circle maybe").
+test('the look: Flat, one colour a shape; Highlight, a white dot on each atom, once on an atom in pieces; outlines outside the rim and along a stick\'s sides', () => {
+  const stick = { kind: 'rod', a: [0, 0, 0], b: [3, 0, 0], radius: 0.2, colour: '#808080' };
+  const head = { kind: 'cone', a: [0, 2, 0], b: [0, 3, 0], radius: 0.3, colour: '#4a4650' };
+  const pieces = [ball([0, 0, 0], 1), ball([3, 0, 0], 1, { colour: '#7cd63c' }), stick, head];
+  // Flat: each atom, stick and head its colour; no gradient, no fan, no clip, nothing referred to.
+  const flat = vectorImage({ width: 200, height: 200, view, pieces, shading: 'flat' }).svg;
+  assert.ok(!/Gradient|id="k"|clip-path|xlink/.test(flat));
+  assert.match(flat, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/>/);
+  assert.match(flat, /<path d="[^"]*" fill="#808080"\/>/);
+  assert.match(flat, /<path d="[^"]*" fill="#4a4650"\/>/);
+  // Highlight, with Flat: a white dot 0.45 of the way to the rim towards the light (the upper left, (−0.6, −0.8) on
+  // the picture), 0.16 of the radius across, over its atom. With Gradient, none (the shading has its own).
+  const lit = vectorImage({ width: 200, height: 200, view, pieces, shading: 'flat', highlight: true }).svg;
+  assert.match(lit, /<circle cx="100" cy="100" r="10" fill="#9c7ac7"\/><circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff"\/>/);
+  assert.equal((lit.match(/<circle [^>]*fill="#fff"\/>/g) ?? []).length, 2);
+  assert.equal((vectorImage({ width: 200, height: 200, view, pieces, highlight: true }).svg.match(/<circle [^>]*fill="#fff"/g) ?? []).length, 0);
+  // An atom in two: the dot once, with the half whose surface it is on, whole within it; a plane through it: cut by
+  // that half's outline.
+  const sheet = face([[-3, -3, 3], [3, -3, -3], [3, 3, -3], [-3, 3, 3]]);
+  const halves = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), sheet], shading: 'flat', highlight: true }).svg;
+  assert.equal((halves.match(/fill="#fff"/g) ?? []).length, 1);
+  assert.ok(!halves.includes('clip-path'));
+  const n = [0.36, 0.27, 0.05], u1 = [0.27, -0.36, 0].map(x => x / 0.45), l = Math.hypot(...n), nn = n.map(x => x / l);
+  const u2 = [nn[1] * u1[2] - nn[2] * u1[1], nn[2] * u1[0] - nn[0] * u1[2], nn[0] * u1[1] - nn[1] * u1[0]];
+  const through = face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [0, 1, 2].map(i => 3 * s * u1[i] + 3 * t * u2[i])));
+  const across = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1), through], shading: 'flat', highlight: true }).svg;
+  assert.equal((across.match(/fill="#fff"/g) ?? []).length, 1);
+  assert.match(across, /<circle cx="97\.3" cy="96\.4" r="1\.6" fill="#fff" clip-path="url\(#c1\)"\/>/);
+  // Outlines (the view's, px; round what has them there): the style once; a whole atom's a line 1.5 px wide on the
+  // circle 0.75 px further out, under it; a stick's along its two sides and across its ends where it meets the atoms
+  // (the user's: "the places where the bonds touch the atoms, should they have lines"), a line twice as wide under
+  // it; nothing round what has none.
+  const outlined = pieces.map(piece => (piece.kind === 'cone' ? piece : { ...piece, outlined: true }));
+  const inked = vectorImage({ width: 200, height: 200, view, pieces: outlined, outline: 1.5 }).svg;
+  assert.match(inked, /<style>\.o,\.r\{fill:none;stroke:#1b1b1b;stroke-linejoin:round\}\.o\{stroke-width:3\}\.r\{stroke-width:1\.5\}<\/style>/);
+  assert.match(inked, /<circle cx="100" cy="100" r="10\.75" class="r"\/><circle cx="100" cy="100" r="10" fill="url\(#b1\)"\/>/);
+  const round = inked.match(/<path class="o" d="([^"]*)"\/><path d="([^"]*)" fill="url\(#s1\)"\/>/);
+  assert.equal(round[1], round[2]);  // (all the way round: its sides, and its ends seen edge on, lines across it)
+  // Cut by a face across it: each piece's line along its sides and across its end in its atom, not along the cut.
+  const halved = vectorImage({ width: 200, height: 200, view, outline: 1.5,
+    pieces: [...outlined, face([[1.5, -3, -3], [1.5, 3, -3], [1.5, 3, 3], [1.5, -3, 3]])] }).svg;
+  const parts = [...halved.matchAll(/<path class="o" d="([^"]*)"\/>/g)].map(found => found[1]);
+  assert.equal(parts.length, 2);
+  for (const part of parts) assert.ok((part.match(/M/g) ?? []).length === 1 && !part.endsWith('z'), part);
+  assert.equal((inked.match(/class="[or]"/g) ?? []).length, 3);  // (the head has none)
+  assert.ok(!vectorImage({ width: 200, height: 200, view, pieces, outline: 1.5 }).svg.includes('class='));
+  // (an arrow's head outlined, the user's: "Be nice if the moments had outlines": all the way round, under its
+  // shading, which its outline's clip would cut)
+  assert.match(vectorImage({ width: 200, height: 200, view, pieces: [{ ...head, outlined: true }], outline: 1.5 }).svg, /<path class="o" d="([^"]*)"\/><g clip-path="url\(#c1\)"><path d="\1" fill="#4a4650"\/>/);
+  // Faded: the atom and its outline as one.
+  assert.match(vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1, { opacity: 0.4, outlined: true })], outline: 1.5 }).svg,
+    /<g opacity="\.4"><circle [^>]*class="r"\/><circle [^>]*\/><\/g>/);
+  // An atom in two: each half's outline round its own half of the rim alone, an arc 0.75 px out from it; the two meet
+  // where the cut meets the rim, none along the cut.
+  const cut = vectorImage({ width: 200, height: 200, view, pieces: [ball([0, 0, 0], 1, { outlined: true }), sheet], outline: 1.5 }).svg;
+  const arcs = [...cut.matchAll(/<path class="r" d="M([-\d.]+) ([-\d.]+)A10\.75 10\.75 0 [01] [01] ([-\d.]+) ([-\d.]+)"\/>/g)].map(found => found.slice(1).map(Number));
+  assert.equal(arcs.length, 2, cut);
+  assert.ok(near(arcs[0][0], arcs[1][2], 0.02) && near(arcs[0][1], arcs[1][3], 0.02) && near(arcs[0][2], arcs[1][0], 0.02) && near(arcs[0][3], arcs[1][1], 0.02), JSON.stringify(arcs));
+  for (const [x, y] of arcs) assert.ok(near(Math.hypot(x - 100, y - 100), 10.75, 0.02));
+  assert.ok(near(arcs[0][0], 100, 0.02) && near(Math.abs(arcs[0][1] - 100), 10.75, 0.02), 'the cut meets the rim at its top and its bottom');
+});

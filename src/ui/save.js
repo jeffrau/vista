@@ -59,8 +59,8 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
     });
     return row;
   };
-  // (a row of checkboxes: [label, [[key, name], ...]], each on or off)
-  const checkRow = ([text, options]) => {
+  // (a row of checkboxes: [label, [[key, name], ...], shown], each on or off; the row only where shown(choices))
+  const checkRow = ([text, options, shown = null]) => {
     const row = Object.assign(document.createElement('div'), { className: 'side-row side-right' });
     row.append(Object.assign(document.createElement('span'), { className: 'side-label', textContent: text }));
     const group = Object.assign(document.createElement('span'), { className: 'save-checks' });
@@ -72,6 +72,7 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
       group.append(box);
     }
     row.append(group);
+    shows.push(() => { row.hidden = shown !== null && !shown(choices); });
     return row;
   };
   // (a slider: [label, key, least, most, step, format])
@@ -109,19 +110,27 @@ function choiceCard(button, { label, rows, actions, choices, checks = null, slid
 }
 
 // The Save card: PNG (the screen's picture, at a multiple of its size) or SVG (a vector image: shapes, sharp at any
-// size; A24), on the view's background or none.
+// size; A24), on the view's background or none. An SVG's look (the user's, 5 December): its shading, Gradient or Flat
+// (each atom, bond and arrow one colour), and with Flat a glint on each atom (Highlight).
 const IMAGE_FORMATS = [['png', 'PNG'], ['svg', 'SVG']];
+const SHADINGS = [['gradient', 'Gradient'], ['flat', 'Flat']];
+const IMAGE_DEFAULTS = { format: 'png', scale: 2, background: 'shown', shading: 'gradient', highlight: false };
 export function savePopover(button, onSave, { signal } = {}) {
-  const choices = { format: 'png', scale: 2, background: 'shown', ...remembered('save') };
+  const choices = { ...IMAGE_DEFAULTS, ...remembered('save') };
   if (!BACKGROUNDS.some(([value]) => value === choices.background)) choices.background = 'shown';  // (White and Gray, before the view had its own)
   if (!IMAGE_FORMATS.some(([value]) => value === choices.format)) choices.format = 'png';
+  if (!SHADINGS.some(([value]) => value === choices.shading)) choices.shading = 'gradient';
+  choices.highlight = choices.highlight === true;
+  const svg = picked => picked.format === 'svg';
   const card = choiceCard(button, {
     label: 'Save the view as an image', choices, signal, end: true,  // (Save at the far right: the user's)
-    rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background']],
+    rows: [['Format', IMAGE_FORMATS, 'format'], ['Resolution', SCALES, 'scale', picked => picked.format === 'png'], ['Background', BACKGROUNDS, 'background'],
+      ['Shading', SHADINGS, 'shading', svg]],
+    checks: ['Show', [['highlight', 'Highlight']], picked => svg(picked) && picked.shading === 'flat'],
     actions: [['Save', () => onSave({ ...choices })]],
   });
   button.addEventListener('click', card.toggle);
-  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, { format: 'png', scale: 2, background: 'shown' }); } };
+  return { close: card.close, choices: () => ({ ...choices }), reset: () => { Object.assign(choices, IMAGE_DEFAULTS); } };
 }
 
 // A film card's choices: its own at first, those Save as Default kept (under name) where this browser offers them, and

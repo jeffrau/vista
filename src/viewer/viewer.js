@@ -587,7 +587,7 @@ export async function createViewer(container, data, options = {}) {
     arrowPivot: 'centre',  // the arrows through their atoms (centre), or from them (tail)
     headLength: 1,  // the arrowheads' length, against vista's for their size (Head Size): 1 vista's shape, VESTA's 0.58
     ellipsoidStyle: 'octant',  // the ellipsoids: plain; with their principal ellipses; and a shaded octant (ORTEP's)
-    outlines: 0,  // a dark outline round the atoms and bonds, so wide (Å; 0 none)
+    outlines: 0,  // a dark outline round the atoms, bonds and moments' arrows, so wide (Å; 0 none)
     pairs: {},  // a pair of species' bonds as their own (the Display page's Selection), as the atoms are per species (the
                 // user's): 'F–Mn' → { thickness, colour, style, specular, shininess }; the look of every Mn–F bond
                 // (the bond card's Apply to All), kept by Save as Default
@@ -1146,10 +1146,40 @@ export async function createViewer(container, data, options = {}) {
     if (dashed) line.computeLineDistances();
     return line;
   }
-  // Outlines (the user's): round an atom or a bond, its back faces, dark, pushed out along their normals by the width
-  // asked (Å) and drawn behind it, its own instances; faded as it is, and never picked.
+  // Outlines (the user's): round an atom, a bond or an arrow, its back faces, dark, pushed out along their normals by the width
+  // asked (Å) and drawn behind it, its own instances; faded as it is, and never picked. Its shape closed first: where
+  // its faces meet, each has corners of its own (a cone's apex, one a side; a stick's rim, its side's and its end's),
+  // which pushed apart along their own normals left gaps (an arrow's head drawn with a fan of hairs at its tip, the
+  // triangles between its apex's corners being left out of the cone as nothing). Corners at one place are one, their
+  // normal the mean of theirs; kept with the shape and let go with it.
+  const closedShapes = new WeakMap();
+  function closed(geometry) {
+    if (!closedShapes.has(geometry)) {
+      const at = geometry.attributes.position, normals = geometry.attributes.normal, keys = new Map(), one = new Uint32Array(at.count);
+      const places = [], sums = [];
+      for (let n = 0; n < at.count; n++) {
+        const key = `${at.getX(n).toFixed(5)},${at.getY(n).toFixed(5)},${at.getZ(n).toFixed(5)}`;
+        if (!keys.has(key)) { keys.set(key, places.length / 3); places.push(at.getX(n), at.getY(n), at.getZ(n)); sums.push(0, 0, 0); }
+        const k = one[n] = keys.get(key);
+        sums[3 * k] += normals.getX(n); sums[3 * k + 1] += normals.getY(n); sums[3 * k + 2] += normals.getZ(n);
+      }
+      for (let k = 0; k < sums.length; k += 3) {
+        const l = Math.hypot(sums[k], sums[k + 1], sums[k + 2]) || 1;
+        sums[k] /= l; sums[k + 1] /= l; sums[k + 2] /= l;
+      }
+      const corners = geometry.index ? Array.from(geometry.index.array, n => one[n]) : Array.from(one);
+      const made = new THREE.BufferGeometry();
+      made.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
+      made.setAttribute('normal', new THREE.Float32BufferAttribute(sums, 3));
+      made.setIndex(corners);
+      closedShapes.set(geometry, made);
+      geometry.addEventListener('dispose', () => made.dispose());
+    }
+    return closedShapes.get(geometry);
+  }
   function addOutline(mesh) {
     if (!(settings.outlines > 0)) return;
+    mesh.userData.outlined = true;  // (and in the vector image: vector())
     const material = own(new THREE.MeshBasicMaterial({ color: 0x1b1b1b, side: THREE.BackSide }));
     material.onBeforeCompile = shader => {
       shader.uniforms.outlineWidth = { value: settings.outlines };
@@ -1158,13 +1188,13 @@ export async function createViewer(container, data, options = {}) {
         vec3 outward = normal;
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
-          outward = mat3(instanceMatrix) * normal;
+          outward = transpose(inverse(mat3(instanceMatrix))) * normal;  // (a normal's own carrying: a stretched head's or ellipsoid's tilted towards its long axis otherwise)
         #endif
         mvPosition.xyz += normalize(outward) * outlineWidth;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`)}`;
     };
-    const hull = new THREE.InstancedMesh(mesh.geometry, material, mesh.count);
+    const hull = new THREE.InstancedMesh(closed(mesh.geometry), material, mesh.count);
     hull.instanceMatrix = mesh.instanceMatrix;
     hull.frustumCulled = false;
     hull.raycast = () => {};
@@ -1675,6 +1705,8 @@ export async function createViewer(container, data, options = {}) {
         });
         shaft.userData.atoms = head.userData.atoms = members;  // hovering an arrow names its atom
         shaft.userData.outer = head.userData.outer = beyondIt;  // (an outer centre's: shown as it is)
+        addOutline(shaft);  // (the arrows outlined too: the user's, 5 December, "Be nice if the moments had outlines")
+        addOutline(head);
         content.add(shaft, head);
         meshes[species].magnetic.push(shaft, head);
       }
@@ -3219,6 +3251,8 @@ export async function createViewer(container, data, options = {}) {
           shaft.setColorAt(n, colour);
           head.setColorAt(n, colour);
         });
+        addOutline(shaft);
+        addOutline(head);
         focusGroup.add(shaft, head);
       }
       content.add(focusGroup);
@@ -3889,9 +3923,12 @@ export async function createViewer(container, data, options = {}) {
   // ellipsoid by its matrix), every cylinder a stick or an arrow's shaft, every cone a head, every other mesh's
   // triangles flat faces (the polyhedra's, a slab's, a mirror plane's sheet), every line a line (the cells', the
   // polyhedra's edges, an ellipsoid's rings), every label text; then the axes in the corner. Left out: what is drawn
-  // over the view rather than in it (marks, glyphs, sprites), the outlines, the floor, the octants' shading.
-  // Orthographic always: from a perspective view, the same direction, as large as the view's middle is.
-  function vector(background = settings.background) {
+  // over the view rather than in it (marks, glyphs, sprites), the floor, the octants' shading. (The outlines are not
+  // read as meshes: each outlined mesh is marked, userData.outlined, and the image draws its own.)
+  // Orthographic always: from a perspective view, the same direction, as large as the view's middle is. The look, the
+  // Save card's: shading (Gradient or Flat), highlight (a glint on each atom, with Flat); and the view's Outlines, as
+  // wide on the picture as on the screen, round what has them there (the atoms, the bonds, the moments' arrows).
+  function vector(background = settings.background, { shading = 'gradient', highlight = false } = {}) {
     settle();
     scene.updateMatrixWorld(true);
     const width = stage.clientWidth, height = stage.clientHeight;
@@ -3908,14 +3945,14 @@ export async function createViewer(container, data, options = {}) {
     const css = value => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value); return m ? `#${m.slice(1, 4).map(v => Number(v).toString(16).padStart(2, '0')).join('')}` : '#111111'; };
     // (a shape of an instance, or of a mesh alone: `matrix` takes the geometry to the scene)
     const shaped = (object, matrix, colour, opacity, atom = null) => {
-      const g = object.geometry, m = matrix.elements;
+      const g = object.geometry, m = matrix.elements, look = object.userData.outlined ? { opacity, outlined: true } : { opacity };
       if (g.type === 'CylinderGeometry' || g.type === 'ConeGeometry') {  // (an arrow's shaft and head carry their atoms too: by their shape)
         const h = g.parameters.height / 2, wide = Math.hypot(m[0], m[1], m[2]) * (g.type === 'ConeGeometry' ? g.parameters.radius : g.parameters.radiusTop);
         const [from, to] = [-h, h].map(y => point.set(0, y, 0).applyMatrix4(matrix).toArray());
-        if (Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) > 1e-6 && wide > 1e-6) pieces.push({ kind: g.type === 'ConeGeometry' ? 'cone' : 'rod', a: from, b: to, radius: wide, colour, opacity });
+        if (Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) > 1e-6 && wide > 1e-6) pieces.push({ kind: g.type === 'ConeGeometry' ? 'cone' : 'rod', a: from, b: to, radius: wide, colour, ...look });
       } else if (atom || full(g)) {
         const r = full(g) ? g.parameters.radius : 1;
-        pieces.push({ kind: 'ball', centre: [m[12], m[13], m[14]], matrix: [[m[0] * r, m[4] * r, m[8] * r], [m[1] * r, m[5] * r, m[9] * r], [m[2] * r, m[6] * r, m[10] * r]], colour, opacity });
+        pieces.push({ kind: 'ball', centre: [m[12], m[13], m[14]], matrix: [[m[0] * r, m[4] * r, m[8] * r], [m[1] * r, m[5] * r, m[9] * r], [m[2] * r, m[6] * r, m[10] * r]], colour, ...look });
       }
     };
     content.traverseVisible(object => {
@@ -3979,14 +4016,15 @@ export async function createViewer(container, data, options = {}) {
         texts.push({ x: corner[0] + 42 * end[0], y: corner[1] + 42 * end[1] + 5, text: name, size: 16, italic: true });
       });
     }
-    return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '' });
+    return vectorImage({ width, height, view, pieces, texts, background: background === 'none' ? null : background, title: panel.dataset.name || '',
+      shading, highlight, outline: settings.outlines > 0 ? settings.outlines * scale : 0 });
   }
-  function save(format, scale, background) {  // (its background As Shown, the view's; or none)
+  function save({ format, scale, background, shading, highlight }) {  // (its background As Shown, the view's; or none)
     const shown_ = background === 'shown' ? settings.background : background;
-    if (format === 'svg') download(new Blob([vector(shown_).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
+    if (format === 'svg') download(new Blob([vector(shown_, { shading, highlight }).svg], { type: 'image/svg+xml' }), `${panel.dataset.name || 'cell'}.svg`);
     else image(scale, shown_).toBlob(blob => download(blob, `${panel.dataset.name || 'cell'}.png`), 'image/png');
   }
-  const saving = savePopover(panel.querySelector('[data-save]'), ({ format, scale, background }) => save(format, scale, background), { signal });  // (the one way: U3)
+  const saving = savePopover(panel.querySelector('[data-save]'), save, { signal });  // (the one way: U3)
 
   // The sidebar's pages (U1), each one kind of thing: Structure, what it is (the selection, then the page's own
   // sections, options.sections: its facts and sites); Symmetry, where there is symmetry to show (the selection, the
